@@ -44,12 +44,12 @@ sup{font:14px var(--mono);color:var(--green);letter-spacing:0}
 .more,.note a,.prose a:not(.button){font-size:14px;color:var(--green)}
 .tools{margin:22px 0 24px}
 .groups,.search{gap:8px}
-.groups button,select,input{font-size:14px;padding:8px 14px;border:1px solid var(--line);border-radius:7px;color:#ccd0d5;height:39px}
+.groups button,.sets a,select,input{font-size:14px;padding:8px 14px;border:1px solid var(--line);border-radius:7px;color:#ccd0d5;height:39px}
 select,input{background:var(--panel)}
 input{width:218px}
 select{max-width:100%}
-.groups [aria-pressed=true]{background:var(--ink);color:#111;border-color:var(--ink)}
-.groups button:hover{border-color:var(--ink)}
+.groups [aria-pressed=true],.sets [aria-current]{background:var(--ink);color:#111;border-color:var(--ink)}
+.groups button:hover,.sets a:hover{border-color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:38px 23px}
 .thumb{position:relative;border-radius:9px;background:#030304;overflow:hidden;aspect-ratio:16/9}
 .thumb img{width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
@@ -96,7 +96,21 @@ th{background:var(--panel);color:var(--dim);font-weight:400}
 [aria-sort]{color:var(--green)}
 td a{display:flex;gap:14px;align-items:center;font:600 16px system-ui}
 td img{width:70px;aspect-ratio:16/9;object-fit:cover;border-radius:4px}
-td small{color:var(--dim);margin-left:84px;display:block;margin-top:-5px}
+td small{color:var(--dim);display:block;font:12px var(--mono)}
+.sets{flex-wrap:wrap}
+.sets span{font:12px var(--mono);margin-left:5px;opacity:.8}
+.prompt{padding:12px 0;font-size:14px}
+.prompt p{max-width:780px;margin-top:8px}
+.comparison :is(th,td):nth-child(3){text-align:left}
+.comparison td:first-child{font:600 16px system-ui}
+.comparison td:nth-child(2){color:var(--dim)}
+.comparison .selected{background:#c7fc520b;box-shadow:inset 3px 0 var(--green)}
+.comparison .selected td:first-child{color:var(--green)}
+@media(min-width:851px) and (max-width:1180px){
+  .comparison :is(td,th){padding:12px 6px;font-size:12px}
+  .comparison :is(td:first-child,td a){font-size:14px;white-space:normal}
+  .comparison td img{width:54px}
+}
 tr:hover td{background:#ffffff05}
 .note{font-size:13px;margin:24px 0}
 code,pre,ol{font:14px/1.7 var(--mono);overflow-wrap:anywhere}
@@ -133,7 +147,9 @@ footer a:first-child{color:var(--ink);font-weight:650}
   .actions{margin-top:18px;gap:8px}
   .button{font-size:13px;padding:10px 13px}
   .groups{gap:5px;flex-wrap:wrap}
-  .groups button{padding:7px 11px;font-size:13px}
+  .groups button,.sets a{padding:7px 11px;font-size:13px}
+  .sets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sets a{display:flex;align-items:center;justify-content:space-between;padding:7px 9px;font-size:12px}
   .search{width:100%}
   input,select{min-width:0;font-size:14px;padding:8px}
   input{flex:1}
@@ -146,7 +162,7 @@ footer a:first-child{color:var(--ink);font-weight:650}
   .more{font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){.thumb img{transition:none}}
-.block .actions{margin:0}
+.source-actions{margin:0;flex-wrap:wrap}
 .mobile-sort{display:none}
 @media(min-width:981px){.cover{object-position:center 21%}}
 @media(max-width:850px){
@@ -156,12 +172,14 @@ footer a:first-child{color:var(--ink);font-weight:650}
   .comparison thead{display:none}
   .comparison tr{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0;padding:16px;gap:16px 6px;background:var(--panel);border-radius:8px}
   .comparison td{padding:0;text-align:left;border:none;font-size:13px}
-  .comparison td:first-child,.comparison td:nth-child(2){grid-column:span 3}
-  .comparison td:nth-child(2){color:var(--dim)}
+  .comparison td:first-child{grid-column:span 3;white-space:normal}
+  .comparison td:nth-child(3){grid-column:span 3;grid-row:2}
+  .comparison td:nth-child(2){font-size:12px}
   .comparison td:before{display:block;color:var(--dim);font-size:11px;margin-bottom:4px}
-  .comparison td:nth-child(3):before{content:'Bytes'}
-  .comparison td:nth-child(4):before{content:'Build time'}
-  .comparison td:nth-child(5):before{content:'Calls'}
-  .comparison td:nth-child(6):before{content:'Tokens'}
-  .comparison td:nth-child(7):before{content:'Cost · USD'}
+  .comparison td:nth-child(2):before{content:'Released'}
+  .comparison td:nth-child(4):before{content:'Bytes'}
+  .comparison td:nth-child(5):before{content:'Build time'}
+  .comparison td:nth-child(6):before{content:'Calls'}
+  .comparison td:nth-child(7):before{content:'Tokens'}
+  .comparison td:nth-child(8):before{content:'Cost · USD'}
 }

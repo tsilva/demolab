@@ -19,6 +19,12 @@ Open the printed loopback address. Stop the server with Ctrl+C. Rebuild and relo
 4. Set `youtubeId` to the 11-character video ID after checking the title, platform, model and embedding permission. Leave it null while a video is unavailable. The player loads only after a click. Test over HTTP or HTTPS so the embedded player receives an origin.
 5. Run the tests and open the entry from the gallery. Verify the source archive, per-call table, comparison view, and the actual player when linked.
 
+## Compare models
+
+The [open theme](https://demolab.tsilva.eu/#compare/open) and [Porto](https://demolab.tsilva.eu/#compare/porto) tables group builds by their shared prompt. LACUNA and SINGULARITY also have filters for matching titles within the open theme. The Amiga entries have different briefs. Select a column to sort or reverse the order. The default shows the newest model first.
+
+For a new model, add the exact model ID to `MODEL_RELEASES` in `build.py`. Check the [Models.dev catalog](https://models.dev/api.json) for the OpenAI or OpenRouter entry's `release_date`. Use the specific variant, including the DeepSeek revision. The generated catalog exports this as `released`. Build dates and price snapshots have separate fields. Check each GitHub link against `demos/<slug>/` and the ZIP against the same directory.
+
 ## Interpret the trajectory
 
 Times are seconds from the start of the creation turn or OpenCode build session. `duration` measures the recording. `seconds` measures the build session, including testing. Amiga briefs are summarized from the build requests. The port had access to the original and a flexible size target. The Mac prompts are reproduced as given.

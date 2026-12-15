@@ -26,6 +26,36 @@ function chart(d, metric) {
     '<div class="between small"><span>0:00</span><span>' + (metric === 'cost' ? usd(total) : number(total) + ' tokens') + ' in ' + clock(d.seconds) + '</span></div>';
 }
 
+const zip = d => '<a class="button secondary" href="sources/' + d.id + '.zip" download>↓ &nbsp; Source ZIP</a>';
+function sourceActions(d) {
+  const folder = 'https://github.com/tsilva/demolab/tree/main/demos/' + encodeURIComponent(d.id);
+  return '<div class="actions source-actions">' +
+    '<a class="button" href="' + folder + '" target="_blank" rel="noopener">Browse on GitHub ↗</a>' +
+    zip(d) + '</div>';
+}
+
+const comparisons = [
+  ['open', 'Open theme', 'Open theme'],
+  ['porto', 'Gunas da Ribeira', 'Porto'],
+  ['lacuna', 'LACUNA', 'Open theme', 'LACUNA'],
+  ['singularity', 'SINGULARITY', 'Open theme', 'SINGULARITY'],
+  ['amiga', 'Amiga', 'Amiga'],
+  ['all', 'All runs']
+];
+
+function comparisonFor(runs) {
+  if (!runs.length) return comparisons[0];
+  const matches = ([, ,group,title]) => runs.every(d => d.group === group && (!title || d.title === title));
+  return comparisons.find(c => c[3] && matches(c)) || comparisons.find(matches) || comparisons[0];
+}
+
+function comparisonRows(runs, selection, key = 'released', ascending = false) {
+  const [, , group, title] = comparisons.find(([id]) => id === selection) || comparisons[0];
+  return runs.filter(d => (!group || d.group === group) && (!title || d.title === title))
+    .sort((a,b) => (ascending ? 1 : -1) * (typeof a[key] === 'string'
+      ? a[key].localeCompare(b[key]) : a[key] - b[key]) || a.model.localeCompare(b.model));
+}
+
 function boot(data) {
   const runs = data.map(stats);
   const get = id => runs.find(d => d.id === id);
@@ -33,10 +63,9 @@ function boot(data) {
   if (!featured.length) featured.push(runs[0]);
   const groups = ['All', 'Open theme', 'Porto', 'Amiga'];
   const main = document.querySelector('#main');
-  const state = {slide: 0, group: 'All', query: '', sort: 'featured', key: 'cost', ascending: true};
+  const state = {slide: 0, group: 'All', query: '', sort: 'featured', key: 'released', ascending: false};
   const link = d => '#run/' + d.id;
   const still = (d, n=0) => 'stills/' + d.id + '-' + n + '.jpg';
-  const zip = d => '<a class="button secondary" href="sources/' + d.id + '.zip" download>↓ &nbsp; Source ZIP</a>';
   const badge = d => d.platform === 'Mac' ? 'Apple silicon' : 'Amiga 1200';
   const desc = d => escapeText(d.model) + ' &nbsp; / &nbsp; ' + badge(d);
   const title = d => escapeText(d.title);
@@ -65,12 +94,13 @@ function boot(data) {
     const priority = ['syzygy','umbra','gunas-astra','singularity-deepseek','syzygy-a1200','deep-signal','tidal'];
     const rank = d => priority.includes(d.id) ? priority.indexOf(d.id) : 99;
     filtered.sort((a,b) => state.sort === 'featured' ? rank(a)-rank(b) : a[state.sort]-b[state.sort]);
+    document.querySelector('#compare-link').href = '#compare/' + comparisonFor(filtered)[0];
     document.querySelector('#count').textContent = filtered.length;
     document.querySelector('#cards').innerHTML = filtered.map(card).join('') || '<p>No matching runs. <button data-clear>Clear filters</button></p>';
   }
   function gallery() {
     main.innerHTML = '<section class="feature" aria-label="Featured demos">' + feature() + '</section>' +
-      '<section class="archive"><div class="between"><h2>Demo archive <sup id="count"></sup></h2><a class="more" href="#compare">Compare runs ↗</a></div>' +
+      '<section class="archive"><div class="between"><h2>Demo archive <sup id="count"></sup></h2><a class="button secondary" id="compare-link" href="#compare">Compare models ↗</a></div>' +
       '<div class="between tools">' + groupButtons() + '<div class="search"><input type="search" aria-label="Search demos and models" placeholder="Search demo or model…" value="' + escapeText(state.query) + '">' +
       '<select aria-label="Sort demos" id="sort"><option value="featured">Featured</option><option value="cost">Lowest cost</option><option value="tokens">Fewest tokens</option><option value="bytes">Smallest file</option><option value="seconds">Fastest build</option></select></div></div>' +
       '<div id="cards" class="grid"></div></section>';
@@ -78,24 +108,34 @@ function boot(data) {
     drawCards();
   }
 
-  const columns = [['title','Demo'],['model','Model'],['bytes','Bytes'],['seconds','Build'],['count','Calls'],['tokens','Tokens'],['cost','Cost · USD']];
+  const columns = [['model','Model'],['released','Released'],['title','Demo'],['bytes','Bytes'],['seconds','Build'],['count','Calls'],['tokens','Tokens'],['cost','Cost · USD']];
   function compare() {
-    const filtered = visible().sort((a,b) => (state.ascending ? 1 : -1) *
-      (typeof a[state.key] === 'string' ? a[state.key].localeCompare(b[state.key]) : a[state.key]-b[state.key]));
-    main.innerHTML = '<section class="page"><div class="eyebrow">Run statistics</div><h1>Compare runs</h1>' +
-      '<p>Filter by challenge and sort by cost, size or build time.</p><div class="between tools">' + groupButtons() +
-      '<a class="more" href="catalog.json" download>Download JSON ↓</a></div>' +
+    const [,selection,focus] = route();
+    const [active,label] = comparisons.find(([id]) => id === selection) || comparisons[0];
+    const filtered = comparisonRows(runs, active, state.key, state.ascending);
+    const shared = filtered.length && filtered.every(d => d.prompt === filtered[0].prompt && !d.brief);
+    const summary = shared ? filtered.length + ' models · Same prompt · Apple silicon' :
+      active === 'amiga' ? 'Two different briefs · One model · Amiga 1200' : 'All prompts and platforms';
+    main.innerHTML = '<section class="page"><div class="eyebrow">Compare models</div>' +
+      '<div class="between"><h1>' + label + '</h1><a class="more" href="catalog.json" download>Download JSON ↓</a></div>' +
+      '<p>' + summary + '</p><div class="groups tools sets">' +
+      comparisons.map(([id,name]) => '<a href="#compare/' + id + '"' + (active===id?' aria-current="page"':'') + '>' +
+        name + ' <span>' + comparisonRows(runs,id).length + '</span></a>').join('') + '</div>' +
+      (shared ? '<details class="prompt"><summary>View shared prompt</summary><p>' + escapeText(filtered[0].prompt) + '</p></details>' : '') +
       '<div class="mobile-sort">Sort by <select id="mobile-sort" aria-label="Comparison column">' +
-      columns.map(([k,label]) => '<option value="' + k + '"' + (k === state.key ? ' selected' : '') + '>' + label + '</option>').join('') +
+      columns.map(([k,name]) => '<option value="' + k + '"' + (k === state.key ? ' selected' : '') + '>' + name + '</option>').join('') +
       '</select><button data-key="' + state.key + '">' + (state.ascending?'Ascending ↑':'Descending ↓') + '</button></div>' +
-      '<div class="scroll comparison"><table><thead><tr>' + columns.map(([k,label]) => '<th' +
+      '<div class="scroll comparison"><table aria-label="' + label + ' comparison"><thead><tr>' + columns.map(([k,name]) => '<th scope="col"' +
         (state.key===k ? ' aria-sort="' + (state.ascending?'ascending':'descending') + '"' : '') + '><button data-key="' + k + '">' +
-        label + (state.key===k ? (state.ascending?' ↑':' ↓') : '') + '</button></th>').join('') +
-      '</tr></thead><tbody>' + filtered.map(d => '<tr><td><a href="' + link(d) + '"><img src="' + still(d) + '" alt="">' +
-        title(d) + '</a><small>' + badge(d) + '</small></td><td>' + escapeText(d.model) + '</td><td>' + number(d.bytes) +
+        name + (state.key===k ? (state.ascending?' ↑':' ↓') : '') + '</button></th>').join('') +
+      '</tr></thead><tbody>' + filtered.map(d => '<tr' + (d.id===focus?' class="selected"':'') + '><td>' + escapeText(d.model) +
+        '</td><td>' + d.released + '</td><td><a href="' + link(d) + '"><img src="' + still(d) + '" alt="">' +
+        '<span>' + title(d) + (active==='all'?'<small>' + badge(d) + '</small>':'') + '</span></a></td><td>' + number(d.bytes) +
         '</td><td>' + clock(d.seconds) + '</td><td>' + d.count + '</td><td>' + number(d.tokens) + '</td><td>' +
         usd(d.cost) + (d.rates?'':'*') + '</td></tr>').join('') + '</tbody></table></div>' +
-      '<p class="note">* Recorded OpenRouter session cost. Other amounts are API estimates. Build time includes testing. Amiga demos have separate briefs. <a href="#about">Read the method ↗</a></p></section>';
+      '<p class="note">Model release dates from <a href="https://models.dev/">Models.dev ↗</a>. Build time includes testing. ' +
+      (filtered.some(d => !d.rates) ? '* Recorded OpenRouter cost. Other costs are API estimates. ' : 'Costs are API estimates. ') +
+      '<a href="#about">Read the method ↗</a></p></section>';
   }
   function media(d) {
     return '<div class="media"><div class="screen"><img src="' + still(d) + '" alt="' + title(d) + ' still 1">' +
@@ -105,13 +145,16 @@ function boot(data) {
   }
   function detail(d) {
     const paired = d.id==='syzygy' ? get('syzygy-a1200') : d.id==='syzygy-a1200' ? get('syzygy') : null;
+    const comparison = comparisonFor([d]);
     const steps = d.calls.map(([t,f,c,o,r,cost],i) => '<tr><td>' + (i+1) + '</td><td>' + clock(t) + '</td><td>' + number(f) +
       '</td><td>' + number(c) + '</td><td>' + number(o) + '</td><td>' + number(r) + '</td><td>$' + cost.toFixed(6) + '</td></tr>').join('');
     main.innerHTML = '<section class="page"><a class="back" href="#gallery">← Gallery</a><div class="between title"><div><h1>' + title(d) +
-      '</h1><p>' + desc(d) + ' &nbsp; / &nbsp; ' + d.date + '</p></div>' + zip(d) + '</div><div class="run">' + media(d) +
+      '</h1><p>' + desc(d) + ' &nbsp; / &nbsp; ' + d.date + '</p></div>' + sourceActions(d) + '</div><div class="run">' + media(d) +
       '<aside><div class="eyebrow">Build summary</div><dl>' + fact('Executable', number(d.bytes)+' B') + fact('Build time',clock(d.seconds)) +
       fact(costType(d),usd(d.cost)) + fact('Tokens',compact(d.tokens)) + fact('Calls',d.count) + fact('Effort',escapeText(d.effort)) +
       '</dl><p>' + d.resolution + ' · ' + d.fps + ' fps · ' + d.audio + ' · ' + clock(d.duration) + '</p>' +
+      (d.platform === 'Mac' ? '<a class="more" href="#compare/' + comparison[0] + '/' + d.id +
+        '">Compare ' + comparisonRows(runs,comparison[0]).length + ' models · ' + comparison[1] + ' ↗</a>' : '') +
       (paired ? '<a class="more" href="' + link(paired) + '">See the ' + badge(paired) + ' version ↗</a>' : '') +
       '</aside></div><section class="block"><div class="eyebrow">' + (d.brief ? 'Build brief · summarized' : 'Original prompt') +
       '</div><blockquote>' + escapeText(d.prompt) + '</blockquote></section>' +
@@ -123,7 +166,7 @@ function boot(data) {
       '</tbody></table></div></details><details><summary>Tool timeline · ' + d.actions.length + ' events</summary><ol>' +
       d.actions.map(([t,k]) => '<li><time>' + clock(t) + '</time> ' + escapeText(k) + '</li>').join('') + '</ol></details>' +
       '<p class="note">' + (d.rates ? 'Estimated from ' + d.priceDate + ' standard rates per million tokens. Uncached $' + d.rates.uncached_input + ', cached $' + d.rates.cached_input + ', output $' + d.rates.output + '. <a href="' + escapeText(d.priceSource) + '">Pricing reference ↗</a>' : 'Recorded by OpenCode via OpenRouter.') +
-      ' <a href="#about">Method ↗</a></p></section><section class="block"><div class="between"><h2>Source code</h2><div class="actions"><a class="more" href="https://github.com/tsilva/demolab/tree/main/demos/' + d.id + '">Browse on GitHub ↗</a>' + zip(d) + '</div>' +
+      ' <a href="#about">Method ↗</a></p></section><section class="block"><div class="between"><h2>Source code</h2>' + sourceActions(d) +
       '</div><p>Extract the ZIP and run this command inside the folder. ' + (d.platform==='Mac'?'Use an Apple silicon Mac with Xcode Command Line Tools and Python 3.11.':'Use Python 3.11 and m68k-elf GNU Binutils. See BUILD.md for details.') +
       '</p><pre>' + escapeText(d.command) + '</pre><p>Output &nbsp; <code>' + escapeText(d.binary) + '</code></p><p class="note">Original SHA-256 &nbsp; <code>' + d.sha256 +
       '</code></p></section></section>';
@@ -157,7 +200,7 @@ function boot(data) {
     if (e.target.type==='search') {state.query=e.target.value; drawCards();}
   });
   main.addEventListener('change', e => {
-    if (e.target.id==='mobile-sort') {state.key=e.target.value;state.ascending=true;compare();}
+    if (e.target.id==='mobile-sort') {state.key=e.target.value;state.ascending=state.key!=='released';compare();}
     if (e.target.id==='sort') {state.sort=e.target.value; drawCards();}
     if (e.target.id==='metric') document.querySelector('#chart').innerHTML=chart(get(route()[1]),e.target.value);
   });
@@ -172,14 +215,11 @@ function boot(data) {
     }
     if (group) {
       state.group=group;
-      if (route()[0]==='compare') compare();
-      else {
-        for (const btn of main.querySelectorAll('[data-group]')) btn.setAttribute('aria-pressed',String(btn.dataset.group===group));
-        drawCards();
-      }
+      for (const btn of main.querySelectorAll('[data-group]')) btn.setAttribute('aria-pressed',String(btn.dataset.group===group));
+      drawCards();
     }
     if ('clear' in b.dataset) {state.group='All';state.query='';gallery();}
-    if (key) {state.ascending=key!==state.key || !state.ascending;state.key=key;compare();}
+    if (key) {state.ascending=key===state.key ? !state.ascending : key!=='released';state.key=key;compare();}
     const d=get(route()[1]);
     if (frame !== undefined) {
       const img = document.createElement('img');
@@ -202,5 +242,5 @@ function boot(data) {
   window.addEventListener('hashchange',render);
   render();
 }
-if (typeof module!=='undefined') module.exports={stats,chart,ytURL,clock};
+if (typeof module!=='undefined') module.exports={stats,chart,ytURL,clock,sourceActions,comparisonRows,comparisonFor};
 else boot(catalog);

@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const {stats, chart, ytURL, clock} = require('../site/app.js');
+const {stats, chart, ytURL, clock, sourceActions, comparisonRows, comparisonFor} = require('../site/app.js');
 const catalog = require('../dist/catalog.json').map(stats);
 const run = id => catalog.find(d => d.id === id);
 
@@ -11,6 +11,14 @@ test('all source downloads exist and every run has a finite chart', () => {
     assert.ok(d.tokens > 0 && d.cost > 0 && d.tokens === d.cached + d.fresh + d.output);
     for (const key of ['cost','tokens']) assert.doesNotMatch(chart(d,key),/NaN|Infinity/);
     if (d.youtubeId) assert.ok(ytURL(d.youtubeId));
+  }
+});
+test('source links use the exact demo folder even when titles repeat', () => {
+  for (const d of catalog) {
+    const links = sourceActions(d);
+    assert.ok(fs.statSync('demos/' + d.id).isDirectory());
+    assert.ok(links.includes('href="https://github.com/tsilva/demolab/tree/main/demos/' + d.id + '"'));
+    assert.ok(links.includes('href="sources/' + d.id + '.zip" download'));
   }
 });
 test('session totals reconcile with the DeepSeek export', () => {
@@ -36,4 +44,28 @@ test('only video IDs can be embedded', () => {
 });
 test('the public data contains no private session identifiers or machine paths', () => {
   assert.doesNotMatch(JSON.stringify(catalog),/thread_id|turn_id|session_id|\/Users\/|\.codex|@gmail\.com/i);
+});
+
+test('comparison links group matching prompts and isolate shared titles', () => {
+  for (const [id,size] of [['open',8],['porto',4],['lacuna',2],['singularity',2]]) {
+    const rows = comparisonRows(catalog,id);
+    assert.equal(rows.length,size);
+    assert.equal(comparisonFor(rows)[0],id);
+    assert.equal(new Set(rows.map(d => d.modelId)).size,size);
+    assert.ok(rows.every(d => d.prompt === rows[0].prompt && d.platform === 'Mac'));
+    if (size === 2) assert.ok(rows.every(d => d.title.toLowerCase() === id));
+  }
+  assert.equal(comparisonRows(catalog,'amiga').length,2);
+  assert.equal(comparisonRows(catalog,'all').length,catalog.length);
+});
+
+test('release chronology uses the exact model variant independently of build date', () => {
+  const rows = comparisonRows(catalog,'open');
+  assert.equal(rows[0].id,'singularity-deepseek');
+  assert.equal(rows.at(-1).released,'2026-09-04');
+  assert.ok(rows.every((d,i) => !i || d.released <= rows[i-1].released));
+  assert.deepEqual(comparisonRows(catalog,'porto','released',true).map(d => d.released),
+    ['2026-09-22','2026-09-29','2026-11-17','2026-12-11']);
+  assert.equal(comparisonRows(catalog,'porto','cost',true)[0].cost,
+    Math.min(...catalog.filter(d => d.group === 'Porto').map(d => d.cost)));
 });

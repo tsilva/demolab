@@ -1,5 +1,6 @@
 """Generate a portable static gallery and a standalone source archive per demo."""
 import argparse
+from datetime import date
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 import math
@@ -10,6 +11,19 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / 'dist'
+
+
+# Models.dev release_date for the exact OpenAI and OpenRouter model IDs.
+MODEL_RELEASES = {
+    'gpt-6-astra': '2026-09-04',
+    'gpt-6-sol': '2026-09-22',
+    'gpt-6.1-sol': '2026-09-29',
+    'gpt-6.1-terra': '2026-10-26',
+    'gpt-6.2-sol': '2026-11-17',
+    'gpt-6.2-astra': '2026-11-17',
+    'gpt-6.3-astra': '2026-12-11',
+    'deepseek/deepseek-v4.1-flash-1214': '2026-12-14',
+}
 
 
 def validate(d):
@@ -41,6 +55,8 @@ def build():
     for path in sorted((ROOT/'data').glob('*.json')):
         d = json.loads(path.read_text())
         assert path.stem == d['id']
+        d['released'] = MODEL_RELEASES[d['modelId']]
+        assert date.fromisoformat(d['released']) <= date.fromisoformat(d['date'])
         validate(d)
         records.append(d)
     ids = {x['id'] for x in records}
