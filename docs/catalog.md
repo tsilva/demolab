@@ -25,7 +25,7 @@ The gallery groups runs by creative theme. Use `group` for Open theme or Porto a
 
 Record `harness` and `harnessVersion` on each run using the app and version active during that build. These fields describe Codex Desktop or OpenCode independently of the model release or the API provider. An app update can change the harness version between runs of the same model.
 
-The [open theme](https://demolab.tsilva.eu/#compare/open) and [Porto](https://demolab.tsilva.eu/#compare/porto) tables show the target platform for each run. Search for a platform or sort by that column. Links for LACUNA and SINGULARITY prefill the search field with the shared title. The former Amiga comparison link searches for Amiga 1200. Expand the prompts to see the original Mac challenge and separate Amiga briefs. Select a column to sort or reverse the order within each section. The default shows the newest model first.
+The [open theme](https://demolab.tsilva.eu/#compare/open) and [Porto](https://demolab.tsilva.eu/#compare/porto) tables show the target platform for each run. Search for a platform or sort by that column. Links for LACUNA and SINGULARITY prefill the search field with the shared title. The former Amiga comparison link searches for Amiga 1200. Open a demo to read its prompt or brief, inspect individual model calls and download its source. Use Download JSON below the archive for the complete dataset. Select a column to sort or reverse the order within each section. The default shows the newest model first.
 
 For a new model, add the exact model ID to `MODEL_RELEASES` in `build.py`. Check the [Models.dev catalog](https://models.dev/api.json) for the OpenAI or OpenRouter entry's `release_date`. Use the specific variant, including the DeepSeek revision. The generated catalog exports this as `released`. Build dates and price snapshots have separate fields. The build derives `sourcePath` from the theme and slug for both the GitHub link and ZIP contents. The run URL, `data/<slug>.json` and `sources/<slug>.zip` depend only on the slug. Keep the two source tables in the root README in gallery order, newest model release first.
 
@@ -33,7 +33,7 @@ For a new model, add the exact model ID to `MODEL_RELEASES` in `build.py`. Check
 
 The homepage rotates through muted excerpts every seven seconds. Only the active slide loads video. The slideshow pauses offscreen or in a hidden tab. Reduced motion and data saver start on a still until the visitor chooses Play. Watch demo opens the full YouTube recording when available. Other runs link to their details.
 
-To feature a run, add a short caption to `featuredCopy` in `site/hero.js` in presentation order. Supply a six to seven second silent H.264 MP4 with fast start and a JPEG of the first frame under `site/hero/<slug>.{mp4,jpg}`. The build adds content hashes to both filenames and exports their URLs in `preview`. Run `npm test` to check the published assets.
+To feature a run, add its slug to `featuredIds` in `site/hero.js` in presentation order. Supply a six to seven second silent H.264 MP4 with fast start and a JPEG of the first frame under `site/hero/<slug>.{mp4,jpg}`. The build adds content hashes to both filenames and exports their URLs in `preview`. Run `npm test` to check the published assets.
 
 | Run | Start in recording (s) | Source length (s) | Preview speed |
 | --- | ---: | ---: | ---: |

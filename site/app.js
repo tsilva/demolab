@@ -77,7 +77,7 @@ function archiveSections(runs, query, key, ascending) {
 function boot(data) {
   const runs = data.map(stats);
   const get = id => runs.find(d => d.id === id);
-  const slides = Object.keys(featuredCopy).map(get).filter(d => d?.preview);
+  const slides = featuredIds.map(get).filter(d => d?.preview);
   let stopHero;
   const main = document.querySelector('#main');
   const state = {slide: 0, query: '', key: 'released', ascending: false};
@@ -87,7 +87,7 @@ function boot(data) {
   const title = d => escapeText(d.title);
   const fact = (k,v) => '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>';
   const costType = d => d.rates ? 'Est. API cost' : 'Recorded cost';
-  const columns = [['model','Model'],['released','Released'],['title','Demo'],['platform','Target platform'],['bytes','Bytes'],['seconds','Build'],['count','Calls'],['tokens','Tokens'],['cost','Cost · USD']];
+  const columns = [['model','Model'],['released','Released'],['title','Demo'],['platform','Target platform'],['bytes','Bytes'],['seconds','Build'],['tokens','Tokens'],['cost','Cost · USD']];
   function gallery() {
     const [page,selection,focus] = route();
     const comparison = page === 'compare' && comparisons.find(([id]) => id === selection);
@@ -121,12 +121,7 @@ function boot(data) {
   }
   function table({id,label,rows}) {
     const [, ,focus] = route();
-    const prompts = [...new Set(rows.map(d => '<p><strong>' + escapeText(platformName(d)) +
-      (d.brief ? ' · ' + title(d) + ' brief' : ' · Original prompt') + '</strong> ' + escapeText(d.prompt) + '</p>'))];
-    const brief = '<details class="prompt"><summary>' + (prompts.length > 1 ? (rows.every(d => d.brief) ? 'View briefs' : 'View prompts and briefs') :
-      rows[0].brief ? 'View brief' : 'View prompt') + '</summary>' + prompts.join('') + '</details>';
-    return '<section class="challenge" id="' + id + '"><div class="between"><h3>' + label +
-      ' <sup>' + rows.length + '</sup></h3>' + brief + '</div>' +
+    return '<section class="challenge" id="' + id + '"><h3>' + label + '</h3>' +
       '<div class="scroll comparison"><table aria-label="' + label + ' comparison"><thead><tr>' + columns.map(([k,name]) => '<th scope="col"' +
         (state.key===k ? ' aria-sort="' + (state.ascending?'ascending':'descending') + '"' : '') + '><button data-key="' + k + '">' +
         name + (state.key===k ? (state.ascending?' ↑':' ↓') : '') + '</button></th>').join('') +
@@ -134,12 +129,13 @@ function boot(data) {
         '<small>' + escapeText(harness(d)) + '</small></td><td>' + d.released + '</td><td><a href="' + link(d) + '"><img src="' + still(d) + '" alt="">' +
         '<span>' + title(d) + '<small>' + (d.portOf ? 'Port · ' : '') + (d.youtubeId ? '▶ ' : '') + clock(d.duration) +
         '</small></span></a></td><td class="target">' + escapeText(platformName(d)) + '</td><td>' + number(d.bytes) +
-        '</td><td>' + clock(d.seconds) + '</td><td>' + d.count + '</td><td>' + number(d.tokens) + '</td><td>' +
+        '</td><td>' + clock(d.seconds) + '</td><td>' + number(d.tokens) + '</td><td>' +
         usd(d.cost) + (d.rates?'':'*') + '</td></tr>').join('') + '</tbody></table></div></section>';
   }
+  const playButton = '<button class="button" data-play><span aria-hidden="true">▶</span>&nbsp; Play</button>';
   function media(d) {
     return '<div class="media"><div class="screen"><img src="' + still(d) + '" alt="' + title(d) + ' still 1">' +
-      (d.youtubeId ? '<button class="button" data-play>▶ &nbsp; Play on this page</button>' : '') + '</div>' +
+      (d.youtubeId ? playButton : '') + '</div>' +
       '<div class="strip">' + [0,1,2].map(n => '<button data-frame="' + n + '" aria-label="View still ' + (n+1) + '"><img src="' + still(d,n) + '" alt=""></button>').join('') +
       '<span>' + (d.youtubeId ? '<a href="https://youtu.be/' + d.youtubeId + '">YouTube ↗</a>' : 'Stills · YouTube pending') + '</span></div></div>';
   }
@@ -179,8 +175,8 @@ function boot(data) {
       '</tbody></table></div></details><details><summary>Tool timeline · ' + d.actions.length + ' events</summary><ol>' +
       d.actions.map(([t,k]) => '<li><time>' + clock(t) + '</time> ' + escapeText(k) + '</li>').join('') + '</ol></details>' +
       '<p class="note">' + (d.rates ? 'Estimated from ' + d.priceDate + ' standard rates per million tokens. Uncached $' + d.rates.uncached_input + ', cached $' + d.rates.cached_input + ', output $' + d.rates.output + '. <a href="' + escapeText(d.priceSource) + '">Pricing reference ↗</a>' : 'Recorded by OpenCode via OpenRouter.') +
-      '</p></section><section class="block"><div class="between"><h2>Source code</h2>' + sourceActions(d) +
-      '</div><p>Extract the ZIP and run this command inside the folder. ' + (d.platform==='Mac'?'Use an Apple silicon Mac with Xcode Command Line Tools and Python 3.11.':'Use Python 3.11 and m68k-elf GNU Binutils. See BUILD.md for details.') +
+      '</p></section><section class="block"><h2>Source code</h2>' +
+      '<p>Extract the ZIP and run this command inside the folder. ' + (d.platform==='Mac'?'Use an Apple silicon Mac with Xcode Command Line Tools and Python 3.11.':'Use Python 3.11 and m68k-elf GNU Binutils. See BUILD.md for details.') +
       '</p><pre>' + escapeText(d.command) + '</pre><p>Output &nbsp; <code>' + escapeText(d.binary) + '</code></p><p class="note">Original SHA-256 &nbsp; <code>' + d.sha256 +
       '</code></p></section></section>';
   }
@@ -230,7 +226,7 @@ function boot(data) {
       img.src=still(d,frame);
       const screen=main.querySelector('.screen');
       screen.replaceChildren(img);
-      if (d.youtubeId) screen.insertAdjacentHTML('beforeend','<button class="button" data-play>▶ &nbsp; Play on this page</button>');
+      if (d.youtubeId) screen.insertAdjacentHTML('beforeend',playButton);
     }
     if ('play' in b.dataset) playRecording(d);
   });

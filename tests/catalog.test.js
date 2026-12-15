@@ -139,8 +139,8 @@ test('target platform is independent of theme and the port links to the original
 });
 
 test('every featured demo has a versioned poster and fast-start silent clip', () => {
-  const {featuredCopy} = require('../site/hero.js');
-  const ids = Object.keys(featuredCopy);
+  const {featuredIds} = require('../site/hero.js');
+  const ids = [...featuredIds];
   assert.ok(ids.length > 0);
   assert.deepEqual(catalog.filter(d => d.preview).map(d => d.id).sort(), ids.sort());
   for (const id of ids) {

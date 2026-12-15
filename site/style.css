@@ -12,17 +12,14 @@ h1,h2,h3,.brand{letter-spacing:-.045em;line-height:1.07}
 h2{font-size:clamp(25px,2.4vw,36px);font-weight:620}
 h3{font-size:21px;font-weight:600;letter-spacing:-.03em}
 header{border-bottom:1px solid var(--line)}
-.bar,.brand,.between,.actions,.arrows,.resources,.strip,footer{display:flex;align-items:center}
-.bar{height:74px;gap:54px}
+.bar,.brand,.between,.actions,.arrows,.strip,footer{display:flex;align-items:center}
+.bar{height:74px;justify-content:space-between}
 .brand{font-size:24px;font-weight:750;gap:10px}
-.resources{margin-left:auto;gap:22px}
-.dataset{font:13px var(--mono)}
 .github{display:grid;place-items:center;width:40px;height:40px;color:var(--ink);border:1px solid var(--line);border-radius:50%;background:var(--panel)}
 .github:hover,.github:focus-visible{color:var(--green);border-color:var(--green)}
 .eyebrow,.small,dt,footer,.strip span,.back{font:12px/1.5 var(--mono);color:var(--dim)}
 .eyebrow{display:flex;align-items:center;gap:10px;color:var(--green);letter-spacing:.1em;text-transform:uppercase}
-i{display:inline-block;width:7px;height:7px;background:currentColor;box-shadow:0 0 14px #c7fc52a0}
-b{padding:0 6px;color:#aaa}
+.meta b{padding:0 6px;color:#aaa}
 .actions{gap:12px;margin-top:30px}
 .button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:var(--green);color:#14180d;font-weight:620;border:1px solid transparent;padding:10px 19px;border-radius:7px;font-size:14px}
 .button:hover{color:#111;background:#dbff94}
@@ -76,15 +73,8 @@ th{background:var(--panel);color:var(--dim);font-weight:400}
 td a{display:flex;gap:14px;align-items:center;font:600 16px system-ui}
 td img{width:70px;aspect-ratio:16/9;object-fit:cover;border-radius:4px}
 td small{color:var(--dim);display:block;font:12px/1.4 var(--mono);margin-top:4px}
-.limit,.prompt{color:#bcc0c9;font-size:14px}
-.limit{margin-top:8px}
+.limit{color:#bcc0c9;font-size:14px;margin-top:8px}
 .challenge{margin-top:32px;scroll-margin-top:24px}
-.challenge .between{gap:8px}
-.prompt{padding:0;border:0}
-.prompt summary{font-weight:400}
-.prompt summary:hover{color:var(--green)}
-.prompt p{max-width:780px;margin-top:10px}
-.prompt strong{display:block;color:var(--ink)}
 .comparison :is(th,td):is(:nth-child(3),:nth-child(4)){text-align:left}
 .comparison td:first-child{font:600 16px system-ui}
 .comparison td:nth-child(2){color:var(--dim)}
@@ -108,12 +98,11 @@ footer a:first-child{color:var(--ink);font-weight:650}
   .usage,aside dl{grid-template-columns:repeat(3,1fr)}
 }
 @media(max-width:720px){
-  .bar{gap:14px;justify-content:space-between;height:64px}
+  .bar{height:64px}
   .brand{gap:6px;font-size:20px}
   .brand img{width:26px;height:26px}
-  .resources{gap:14px}
   .eyebrow{font-size:10px}
-  b{padding:0 2px}
+  .meta b{padding:0 2px}
   .actions{margin-top:18px;gap:8px}
   .button{font-size:13px;padding:10px 13px}
   input,select{min-width:0;font-size:14px;padding:8px}
@@ -133,19 +122,21 @@ footer a:first-child{color:var(--ink);font-weight:650}
   .comparison thead{display:none}
   .comparison tr{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0;padding:16px;gap:16px 6px;background:var(--panel);border-radius:8px}
   .comparison td{padding:0;text-align:left;border:none;font-size:13px}
-  .comparison td:first-child{grid-column:span 3;white-space:normal}
+  .comparison td:first-child{grid-column:1/-1;white-space:normal}
   .comparison td:last-child{white-space:normal}
-  .comparison td:nth-child(3){grid-column:span 3;grid-row:2}
-  .comparison td.target{grid-column:span 3;grid-row:3}
-  .comparison td.target:before{content:'Target platform';display:inline;margin-right:8px}
+  .comparison td:nth-child(3){grid-column:1/-1;grid-row:2}
   .comparison td:nth-child(2){font-size:12px}
   .comparison td:before{display:block;color:var(--dim);font-size:11px;margin-bottom:4px}
   .comparison td:nth-child(2):before{content:'Released'}
+  .comparison td.target:before{content:'Target platform'}
   .comparison td:nth-child(5):before{content:'Bytes'}
   .comparison td:nth-child(6):before{content:'Build time'}
-  .comparison td:nth-child(7):before{content:'Calls'}
-  .comparison td:nth-child(8):before{content:'Tokens'}
-  .comparison td:nth-child(9):before{content:'Cost · USD'}
+  .comparison td:nth-child(7):before{content:'Tokens'}
+  .comparison td:nth-child(8):before{content:'Cost · USD'}
+}
+
+@media(max-width:520px){
+  .comparison tr{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
 /* Full-viewport showcase, with a separate reading width for the archive. */
@@ -154,7 +145,6 @@ footer a:first-child{color:var(--ink);font-weight:650}
 .showcase .bar{height:clamp(72px,10svh,100px)}
 .showcase .brand{font-size:clamp(24px,2vw,34px);gap:.45em}
 .showcase .brand img{width:1.32em;height:1.32em}
-.showcase .dataset{font-size:clamp(14px,1.15vw,19px)}
 .showcase .github{width:48px;height:48px;background:#10101480;border-color:#fff3}
 .showcase .github:hover{border-color:var(--green)}
 .showcase #main{width:100%}
@@ -174,18 +164,12 @@ footer a:first-child{color:var(--ink);font-weight:650}
 [data-demo="syzygy-a1200"] .cover,[data-demo="tidal"] .cover{image-rendering:pixelated}
 .shade{z-index:-1;background:linear-gradient(90deg,#050609a8,transparent 58%),linear-gradient(0deg,#030406cd,transparent 34%),linear-gradient(180deg,#04050885,transparent 20%),radial-gradient(ellipse 52% 56% at 15% 78%,#050609c9,transparent)}
 .copy{padding:112px 3.5% 0;text-shadow:0 2px 14px #0009}
-.feature .eyebrow{font-size:clamp(12px,1.05vw,18px);letter-spacing:.14em;gap:14px}
-.feature i{width:.68em;height:.68em}
 .feature h1{font-size:clamp(76px,min(8.5vw,14svh),166px);font-weight:730;letter-spacing:-.035em;line-height:1.02;margin:.13em 0 .16em}
 .feature .long{font-size:clamp(52px,6.6vw,134px)}
 .feature p{font-size:clamp(16px,1.38vw,26px);font-weight:450;line-height:1.45}
 .feature .meta{color:#e6e5e9}
-.feature .caption{margin-top:.85em}
-.feature .actions{margin-top:clamp(20px,3.3svh,40px);gap:clamp(12px,1vw,22px)}
-.feature .button{gap:.65em;font-size:clamp(16px,1.28vw,24px);text-shadow:none;min-height:3em;min-width:11em;border-radius:8px;font-weight:650}
+.feature .button{margin-top:clamp(20px,3.3svh,40px);gap:.65em;font-size:clamp(16px,1.28vw,24px);text-shadow:none;min-height:3em;min-width:11em;border-radius:8px;font-weight:650}
 .feature .button span{font-size:.85em}
-.feature .secondary{background:#12121699;backdrop-filter:blur(10px)}
-.feature .secondary:hover{background:#24262a}
 .hero-bottom{display:flex;align-items:center;justify-content:space-between;margin:clamp(32px,6.8svh,96px) auto clamp(20px,3.4svh,46px);text-shadow:0 1px 6px #000}
 .jump{display:flex;align-items:center;font-size:clamp(14px,1.1vw,19px);font-weight:500;min-height:44px}
 .jump svg{margin-right:1em}
@@ -207,21 +191,21 @@ footer a:first-child{color:var(--ink);font-weight:650}
   .feature h1{font-size:clamp(62px,16vw,112px);margin:.18em 0 .22em}
   .feature .long{font-size:12vw}
   .feature p{font-size:clamp(14px,3.65vw,20px)}
-  .feature .caption{font-size:clamp(16px,4.2vw,22px);max-width:26em;text-wrap:pretty}
-  .feature .meta b{padding:0 2px}
-  .feature .actions{gap:10px}
-  .feature .button{min-width:0;padding:10px 12px;font-size:clamp(14px,3.6vw,18px);min-height:48px;flex:1;max-width:210px}
+  .feature .button{font-size:clamp(15px,3.6vw,18px);min-height:48px}
   .hero-bottom{margin-top:clamp(28px,6svh,80px);margin-bottom:max(18px,env(safe-area-inset-bottom))}
   .arrows{gap:6px;font-size:12px}
   .jump{font-size:13px;text-transform:capitalize}
   .jump svg{margin-right:6px}
   .jump span{display:none}
 }
+@media(max-width:520px){
+  .meta span{display:block;margin-top:4px}
+  .meta span b:first-child{display:none}
+}
 @media(max-width:370px){
   .hero-bottom{width:94%}
   .arrows{gap:4px}
   .arrows button{width:39px}
-  .feature .button{font-size:13px;padding:8px}
   .jump{font-size:12px}
 }
 @media(max-height:560px) and (orientation:landscape){
@@ -229,7 +213,5 @@ footer a:first-child{color:var(--ink);font-weight:650}
   .feature h1{font-size:clamp(42px,11svh,60px)}
   .copy{padding:72px 3.5% 0}
   .hero-bottom{margin:12px auto}
-  .feature .caption{margin-top:6px}
-  .feature .actions{margin-top:12px}
-  .feature .button{font-size:14px}
+  .feature .button{font-size:14px;margin-top:12px}
 }

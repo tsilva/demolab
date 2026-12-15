@@ -1,22 +1,14 @@
 'use strict';
 
-const featuredCopy = {
-  'syzygy': 'An eclipse over an endless ocean',
-  'gunas-astra': 'A street dance on the Porto waterfront',
-  'syzygy-a1200': 'The eclipse returns on the Amiga',
-  'singularity-deepseek': 'A rotating world of luminous fractals',
-  'tidal': 'A neon skyline above a rolling grid'
-};
+const featuredIds = ['syzygy', 'gunas-astra', 'syzygy-a1200', 'singularity-deepseek', 'tidal'];
 
 function heroContent(d) {
   const watch = d.youtubeId ? '/watch' : '';
-  return '<div class="eyebrow"><i></i>Featured demo</div>' +
-    '<h1' + (d.title.length > 10 ? ' class="long"' : '') + '>' + escapeText(d.title) + '</h1>' +
+  return '<h1' + (d.title.length > 10 ? ' class="long"' : '') + '>' + escapeText(d.title) + '</h1>' +
     '<p class="meta">' + escapeText(d.model) + ' <b>·</b> ' + escapeText(platformName(d)) +
-    ' <b>·</b> ' + clock(d.duration) + '</p>' +
-    '<p class="caption">' + featuredCopy[d.id] + ', in ' + number(d.bytes) + ' bytes.</p>' +
-    '<div class="actions"><a class="button" href="#run/' + d.id + watch + '">' +
-    (watch ? '<span aria-hidden="true">▶</span> Watch demo' : 'Explore run ↗') + '</a>' + zip(d) + '</div>';
+    '<span><b> · </b>' + number(d.bytes) + ' bytes <b>·</b> ' + clock(d.duration) + '</span></p>' +
+    '<a class="button" href="#run/' + d.id + watch + '">' +
+    (watch ? '<span aria-hidden="true">▶</span> Watch demo' : 'Explore run ↗') + '</a>';
 }
 
 function mountHero(root, slides, state) {
@@ -132,4 +124,4 @@ function mountHero(root, slides, state) {
   };
 }
 
-if (typeof module !== 'undefined') module.exports = {featuredCopy};
+if (typeof module !== 'undefined') module.exports = {featuredIds};
