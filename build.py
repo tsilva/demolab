@@ -32,6 +32,7 @@ def validate(d):
     assert re.fullmatch('[0-9a-f]{64}', d['sha256'])
     assert 0 < d['bytes'] <= 65536
     assert d['youtubeId'] is None or re.fullmatch('[A-Za-z0-9_-]{11}', d['youtubeId'])
+    assert d['harness'].strip() and re.fullmatch(r'[0-9]+(?:\.[0-9]+)+', d['harnessVersion'])
     assert d['calls'] and d['duration'] > 0
     prev = 0
     for t, fresh, cached, output, reasoning, cost in d['calls']:

@@ -6,6 +6,8 @@
   "date": "2026-12-14",
   "model": "GPT-6 Astra",
   "modelId": "gpt-6-astra",
+  "harness": "Codex Desktop",
+  "harnessVersion": "26.1209.22210",
   "effort": "high",
   "prompt": "Write a mindblowing demo (demo scene style) in native ARM for this laptop, cannot go beyond 64kb, single executable, choose everything yourself, I trust your good judgement",
   "brief": false,

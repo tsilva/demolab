@@ -6,6 +6,8 @@
   "date": "2026-12-15",
   "model": "GPT-6.3 Astra",
   "modelId": "gpt-6.3-astra",
+  "harness": "Codex Desktop",
+  "harnessVersion": "26.1212.21740",
   "effort": "high",
   "prompt": "Adapt the GPT-6.3 Astra version of Syzygy to an Amiga 1200. Stay as close to the original as possible and keep the executable small, even if it exceeds 64 KB.",
   "brief": true,

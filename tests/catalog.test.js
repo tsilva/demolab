@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {createHash} = require('node:crypto');
-const {stats, chart, ytURL, clock, sourceActions, comparisonRows, comparisonFor} = require('../site/app.js');
+const {stats, chart, ytURL, clock, sourceActions, comparisonRows, comparisonFor, searchRows} = require('../site/app.js');
 const catalog = require('../dist/catalog.json').map(stats);
 const run = id => catalog.find(d => d.id === id);
 
@@ -77,4 +77,27 @@ test('the gallery requests the current scripts and styles even after a cached vi
     const version = createHash('sha256').update(fs.readFileSync('dist/' + asset)).digest('hex').slice(0,16);
     assert.ok(html.includes('"' + asset + '?v=' + version + '"'));
   }
+});
+
+test('harness versions reflect each build, including the later Amiga port', () => {
+  for (const d of catalog) {
+    if (d.id === 'singularity-deepseek') {
+      assert.equal(d.harness,'OpenCode');
+      assert.equal(d.harnessVersion,'2.5.1');
+    } else {
+      assert.equal(d.harness,'Codex Desktop');
+      assert.equal(d.harnessVersion,d.id === 'syzygy-a1200' ? '26.1212.21740' : '26.1209.22210');
+    }
+  }
+});
+
+test('gallery search respects the active comparison and release order', () => {
+  const all = comparisonRows(catalog,'all');
+  assert.equal(searchRows(all,'').length,14);
+  assert.equal(searchRows(all,' codex desktop ').length,13);
+  assert.equal(searchRows(all,'26.1212.21740')[0].id,'syzygy-a1200');
+  assert.equal(searchRows(comparisonRows(catalog,'porto'),'OpenCode').length,0);
+  assert.equal(searchRows(comparisonRows(catalog,'singularity'),'OpenCode')[0].id,'singularity-deepseek');
+  assert.deepEqual(searchRows(comparisonRows(catalog,'porto'),'Sol').map(d => d.id),
+    ['gunas-sol-62','ribeira64','gunas-sol-60']);
 });

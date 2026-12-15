@@ -6,6 +6,8 @@
   "date": "2026-12-14",
   "model": "GPT-6.3 Astra",
   "modelId": "gpt-6.3-astra",
+  "harness": "Codex Desktop",
+  "harnessVersion": "26.1209.22210",
   "effort": "high",
   "prompt": "Create an original Amiga 1200 demo that runs as a single executable within 64 KB.",
   "brief": true,

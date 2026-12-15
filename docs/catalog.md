@@ -19,7 +19,11 @@ Open the printed loopback address. Stop the server with Ctrl+C. Rebuild and relo
 4. Set `youtubeId` to the 11-character video ID after checking the title, platform, model and embedding permission. Leave it null while a video is unavailable. The player loads only after a click. Test over HTTP or HTTPS so the embedded player receives an origin.
 5. Run the tests and open the entry from the gallery. Verify the source archive, per-call table, comparison view, and the actual player when linked.
 
-## Compare models
+## Gallery and comparisons
+
+The gallery shows all runs under the featured demo. Filter the list by prompt or title to cycle through that selection in the hero. Search matches demos, models, platforms, harness names and versions. Existing comparison links open the corresponding gallery selection.
+
+Record `harness` and `harnessVersion` on each run using the app and version active during that build. These fields describe Codex Desktop or OpenCode independently of the model release or the API provider. An app update can change the harness version between runs of the same model.
 
 The [open theme](https://demolab.tsilva.eu/#compare/open) and [Porto](https://demolab.tsilva.eu/#compare/porto) tables group builds by their shared prompt. LACUNA and SINGULARITY also have filters for matching titles within the open theme. The Amiga entries have different briefs. Select a column to sort or reverse the order. The default shows the newest model first.
 

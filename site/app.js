@@ -35,12 +35,12 @@ function sourceActions(d) {
 }
 
 const comparisons = [
+  ['all', 'All runs'],
   ['open', 'Open theme', 'Open theme'],
   ['porto', 'Gunas da Ribeira', 'Porto'],
   ['lacuna', 'LACUNA', 'Open theme', 'LACUNA'],
   ['singularity', 'SINGULARITY', 'Open theme', 'SINGULARITY'],
-  ['amiga', 'Amiga', 'Amiga'],
-  ['all', 'All runs']
+  ['amiga', 'Amiga', 'Amiga']
 ];
 
 function comparisonFor(runs) {
@@ -56,72 +56,71 @@ function comparisonRows(runs, selection, key = 'released', ascending = false) {
       ? a[key].localeCompare(b[key]) : a[key] - b[key]) || a.model.localeCompare(b.model));
 }
 
+const badge = d => d.platform === 'Mac' ? 'Apple silicon' : 'Amiga 1200';
+const harness = d => d.harness + ' ' + d.harnessVersion;
+function searchRows(rows, query) {
+  const term = query.trim().toLowerCase();
+  return rows.filter(d => [d.title,d.model,d.modelId,d.group,d.platform,badge(d),harness(d)]
+    .join(' ').toLowerCase().includes(term));
+}
+
 function boot(data) {
   const runs = data.map(stats);
   const get = id => runs.find(d => d.id === id);
   const featured = ['syzygy','gunas-astra','syzygy-a1200','singularity-deepseek','tidal'].map(get).filter(Boolean);
   if (!featured.length) featured.push(runs[0]);
-  const groups = ['All', 'Open theme', 'Porto', 'Amiga'];
+  let slides = featured;
   const main = document.querySelector('#main');
-  const state = {slide: 0, group: 'All', query: '', sort: 'featured', key: 'released', ascending: false};
+  const state = {slide: 0, query: '', key: 'released', ascending: false};
   const link = d => '#run/' + d.id;
   const still = (d, n=0) => 'stills/' + d.id + '-' + n + '.jpg';
-  const badge = d => d.platform === 'Mac' ? 'Apple silicon' : 'Amiga 1200';
   const desc = d => escapeText(d.model) + ' &nbsp; / &nbsp; ' + badge(d);
   const title = d => escapeText(d.title);
   const fact = (k,v) => '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>';
   const costType = d => d.rates ? 'Est. API cost' : 'Recorded cost';
-  const groupButtons = () => '<div class="groups">' + groups.map(g => '<button data-group="' + g + '" aria-pressed="' + (state.group===g) + '">' + g + '</button>').join('') + '</div>';
-  const visible = () => runs.filter(d => (state.group === 'All' || d.group === state.group) &&
-    [d.model,d.modelId,d.title,d.group,d.platform,badge(d)].join(' ').toLowerCase().includes(state.query.toLowerCase().trim()));
   function feature() {
-    const d = featured[state.slide];
+    const d = slides[state.slide];
     return '<img class="cover" alt="" src="' + still(d) + '"><div class="shade"></div>' +
       '<div class="copy"><div class="eyebrow"><i></i>Featured demo &nbsp; / &nbsp; ' + badge(d) + '</div>' +
-      '<h1>' + title(d) + '</h1><p>' + escapeText(d.model) + ' <b>·</b> ' + number(d.bytes) + ' bytes <b>·</b> ' + clock(d.duration) + '</p>' +
+      '<h1' + (d.title.length > 10 ? ' class="long"' : '') + '>' + title(d) + '</h1><p>' + escapeText(d.model) + ' <b>·</b> ' + number(d.bytes) + ' bytes <b>·</b> ' + clock(d.duration) + '</p>' +
       '<div class="actions"><a class="button" href="' + link(d) + '">' + (d.youtubeId ? '▶ &nbsp; Watch demo' : 'Explore run &nbsp; ↗') + '</a>' + zip(d) + '</div></div>' +
-      '<div class="arrows"><span>0' + (state.slide+1) + ' / 0' + featured.length + '</span>' +
+      '<div class="arrows"><span>0' + (state.slide+1) + ' / 0' + slides.length + '</span>' +
       '<button data-move="-1" aria-label="Previous featured demo">←</button><button data-move="1" aria-label="Next featured demo">→</button></div>';
   }
-  function card(d) {
-    return '<a class="card" href="' + link(d) + '"><div class="thumb"><img src="' + still(d) + '" alt="" loading="lazy">' +
-      '<span>' + (d.youtubeId ? '▶ ' : '') + clock(d.duration) + '</span></div><div class="between"><h3>' + title(d) +
-      '</h3><span class="arrow">↗</span></div><p>' + desc(d) + '</p><div class="details"><span>' + number(d.bytes) +
-      ' B</span><span>' + compact(d.tokens) + ' tokens</span><span>' + usd(d.cost) + '</span></div></a>';
-  }
-  function drawCards() {
-    const filtered = visible();
-    const priority = ['syzygy','umbra','gunas-astra','singularity-deepseek','syzygy-a1200','deep-signal','tidal'];
-    const rank = d => priority.includes(d.id) ? priority.indexOf(d.id) : 99;
-    filtered.sort((a,b) => state.sort === 'featured' ? rank(a)-rank(b) : a[state.sort]-b[state.sort]);
-    document.querySelector('#compare-link').href = '#compare/' + comparisonFor(filtered)[0];
-    document.querySelector('#count').textContent = filtered.length;
-    document.querySelector('#cards').innerHTML = filtered.map(card).join('') || '<p>No matching runs. <button data-clear>Clear filters</button></p>';
-  }
-  function gallery() {
-    main.innerHTML = '<section class="feature" aria-label="Featured demos">' + feature() + '</section>' +
-      '<section class="archive"><div class="between"><h2>Demo archive <sup id="count"></sup></h2><a class="button secondary" id="compare-link" href="#compare">Compare models ↗</a></div>' +
-      '<div class="between tools">' + groupButtons() + '<div class="search"><input type="search" aria-label="Search demos and models" placeholder="Search demo or model…" value="' + escapeText(state.query) + '">' +
-      '<select aria-label="Sort demos" id="sort"><option value="featured">Featured</option><option value="cost">Lowest cost</option><option value="tokens">Fewest tokens</option><option value="bytes">Smallest file</option><option value="seconds">Fastest build</option></select></div></div>' +
-      '<div id="cards" class="grid"></div></section>';
-    document.querySelector('#sort').value = state.sort;
-    drawCards();
-  }
-
   const columns = [['model','Model'],['released','Released'],['title','Demo'],['bytes','Bytes'],['seconds','Build'],['count','Calls'],['tokens','Tokens'],['cost','Cost · USD']];
-  function compare() {
-    const [,selection,focus] = route();
-    const [active,label] = comparisons.find(([id]) => id === selection) || comparisons[0];
-    const filtered = comparisonRows(runs, active, state.key, state.ascending);
-    const shared = filtered.length && filtered.every(d => d.prompt === filtered[0].prompt && !d.brief);
-    const summary = shared ? filtered.length + ' models · Same prompt · Apple silicon' :
-      active === 'amiga' ? 'Two different briefs · One model · Amiga 1200' : 'All prompts and platforms';
-    main.innerHTML = '<section class="page"><div class="eyebrow">Compare models</div>' +
-      '<div class="between"><h1>' + label + '</h1><a class="more" href="catalog.json" download>Download JSON ↓</a></div>' +
-      '<p>' + summary + '</p><div class="groups tools sets">' +
-      comparisons.map(([id,name]) => '<a href="#compare/' + id + '"' + (active===id?' aria-current="page"':'') + '>' +
+  function gallery() {
+    const [page,selection,focus] = route();
+    state.comparison = comparisons.find(([id]) => id === selection) ||
+      comparisons.find(([id]) => id === (page === 'compare' ? 'open' : 'all'));
+    const [active,label] = state.comparison;
+    const rows = comparisonRows(runs, active);
+    const shared = rows.length && rows.every(d => d.prompt === rows[0].prompt && !d.brief);
+    slides = active === 'all' ? featured : rows;
+    state.slide = Math.max(0, slides.findIndex(d => d.id === focus));
+    main.innerHTML = '<section class="feature" aria-label="Featured demos">' + feature() + '</section>' +
+      '<section class="archive"><div class="between"><h2>' + (active==='all' ? 'Demo archive' : label) +
+      ' <sup id="count" aria-live="polite"></sup></h2><input type="search" aria-label="Search demos, models and harnesses" placeholder="Search demo, model or harness…"></div>' +
+      '<div class="groups tools sets">' +
+      comparisons.map(([id,name]) => '<a href="' + (id==='all'?'#gallery':'#compare/' + id) + '"' + (active===id?' aria-current="page"':'') + '>' +
         name + ' <span>' + comparisonRows(runs,id).length + '</span></a>').join('') + '</div>' +
-      (shared ? '<details class="prompt"><summary>View shared prompt</summary><p>' + escapeText(filtered[0].prompt) + '</p></details>' : '') +
+      (shared ? '<details class="prompt"><summary>View shared prompt</summary><p>' + escapeText(rows[0].prompt) + '</p></details>' :
+        active==='amiga' ? '<p class="small">Two different briefs · One model · Amiga 1200</p>' : '') +
+      '<div id="results"></div><p class="note">Model release dates from <a href="https://models.dev/">Models.dev ↗</a>. Build time includes testing. ' +
+      (rows.some(d => !d.rates) ? '* Recorded OpenRouter cost. Other costs are API estimates. ' : 'Costs are API estimates. ') +
+      '<a href="#about">Read the method ↗</a> · <a href="catalog.json" download>Download JSON ↓</a></p></section>';
+    drawTable();
+  }
+  function drawTable() {
+    const [, ,focus] = route();
+    const [selection,label] = state.comparison;
+    const filtered = searchRows(comparisonRows(runs, selection, state.key, state.ascending), state.query);
+    main.querySelector('#count').textContent = filtered.length;
+    const results = main.querySelector('#results');
+    if (!filtered.length) {
+      results.innerHTML = '<p class="empty">No matching demos. <button class="more" data-clear>Clear search</button></p>';
+      return;
+    }
+    results.innerHTML =
       '<div class="mobile-sort">Sort by <select id="mobile-sort" aria-label="Comparison column">' +
       columns.map(([k,name]) => '<option value="' + k + '"' + (k === state.key ? ' selected' : '') + '>' + name + '</option>').join('') +
       '</select><button data-key="' + state.key + '">' + (state.ascending?'Ascending ↑':'Descending ↓') + '</button></div>' +
@@ -129,13 +128,10 @@ function boot(data) {
         (state.key===k ? ' aria-sort="' + (state.ascending?'ascending':'descending') + '"' : '') + '><button data-key="' + k + '">' +
         name + (state.key===k ? (state.ascending?' ↑':' ↓') : '') + '</button></th>').join('') +
       '</tr></thead><tbody>' + filtered.map(d => '<tr' + (d.id===focus?' class="selected"':'') + '><td>' + escapeText(d.model) +
-        '</td><td>' + d.released + '</td><td><a href="' + link(d) + '"><img src="' + still(d) + '" alt="">' +
-        '<span>' + title(d) + (active==='all'?'<small>' + badge(d) + '</small>':'') + '</span></a></td><td>' + number(d.bytes) +
+        '<small>' + escapeText(harness(d)) + '</small></td><td>' + d.released + '</td><td><a href="' + link(d) + '"><img src="' + still(d) + '" alt="">' +
+        '<span>' + title(d) + '<small>' + badge(d) + ' · ' + (d.youtubeId ? '▶ ' : '') + clock(d.duration) + '</small></span></a></td><td>' + number(d.bytes) +
         '</td><td>' + clock(d.seconds) + '</td><td>' + d.count + '</td><td>' + number(d.tokens) + '</td><td>' +
-        usd(d.cost) + (d.rates?'':'*') + '</td></tr>').join('') + '</tbody></table></div>' +
-      '<p class="note">Model release dates from <a href="https://models.dev/">Models.dev ↗</a>. Build time includes testing. ' +
-      (filtered.some(d => !d.rates) ? '* Recorded OpenRouter cost. Other costs are API estimates. ' : 'Costs are API estimates. ') +
-      '<a href="#about">Read the method ↗</a></p></section>';
+        usd(d.cost) + (d.rates?'':'*') + '</td></tr>').join('') + '</tbody></table></div>';
   }
   function media(d) {
     return '<div class="media"><div class="screen"><img src="' + still(d) + '" alt="' + title(d) + ' still 1">' +
@@ -149,7 +145,7 @@ function boot(data) {
     const steps = d.calls.map(([t,f,c,o,r,cost],i) => '<tr><td>' + (i+1) + '</td><td>' + clock(t) + '</td><td>' + number(f) +
       '</td><td>' + number(c) + '</td><td>' + number(o) + '</td><td>' + number(r) + '</td><td>$' + cost.toFixed(6) + '</td></tr>').join('');
     main.innerHTML = '<section class="page"><a class="back" href="#gallery">← Gallery</a><div class="between title"><div><h1>' + title(d) +
-      '</h1><p>' + desc(d) + ' &nbsp; / &nbsp; ' + d.date + '</p></div>' + sourceActions(d) + '</div><div class="run">' + media(d) +
+      '</h1><p>' + desc(d) + ' &nbsp; / &nbsp; ' + d.date + '</p><p class="harness">Harness · ' + escapeText(harness(d)) + '</p></div>' + sourceActions(d) + '</div><div class="run">' + media(d) +
       '<aside><div class="eyebrow">Build summary</div><dl>' + fact('Executable', number(d.bytes)+' B') + fact('Build time',clock(d.seconds)) +
       fact(costType(d),usd(d.cost)) + fact('Tokens',compact(d.tokens)) + fact('Calls',d.count) + fact('Effort',escapeText(d.effort)) +
       '</dl><p>' + d.resolution + ' · ' + d.fps + ' fps · ' + d.audio + ' · ' + clock(d.duration) + '</p>' +
@@ -176,50 +172,57 @@ function boot(data) {
       '<p>Each demo is a program that generates a show when you run it. The limit applies to the executable, including its embedded assets. Recordings, source and development tools are separate.</p>' +
       '<h2>Two Mac challenges</h2><p>The first prompt gave each model creative freedom. The second asked for Gunas da Ribeira do Porto, Portugal. Each entry shows one run, so treat differences as observations, not rankings of model quality.</p>' +
       '<h2>Amiga 1200</h2><p>TIDAL is an original. Syzygy adapts the Mac demo with a flexible size target and access to the original. Both fit in 65,536 bytes. The recordings come from emulation. Physical hardware remains unverified.</p>' +
+      '<h2>Harnesses</h2><p>The harness is the app that ran the model and its tools. GPT runs used Codex Desktop. DeepSeek used OpenCode with OpenRouter. Each run lists the app version used during the build.</p>' +
       '<h2>Where the numbers come from</h2><p>GPT figures cover the creation turn, including coding and testing. DeepSeek figures cover the OpenCode build session. The clocks measure elapsed time. The trajectory plots usage at the end of each model call. Tool labels summarize recorded activity and may group several operations under one label.</p>' +
       '<p>Totals include uncached input, cached input and output. Reasoning tokens count once, inside output. Repeated context can account for millions of cached tokens. DeepSeek uses the recorded session cost. GPT costs use the displayed historical standard API rates, excluding subscriptions and tool charges. The Amiga estimates use the same GPT-6.3 Astra reference rates as the Mac original.</p>' +
-      '<h2>Playback and source</h2><p>Where a recording is linked, press play to load YouTube. Expect flashing lights and rapid movement. Each ZIP contains the source and build inputs for one demo. The checksum identifies the original executable. Rebuilding can change Mac UUIDs and signatures.</p><a class="button" href="#compare">Compare runs ↗</a></section>';
+      '<h2>Playback and source</h2><p>Where a recording is linked, press play to load YouTube. Expect flashing lights and rapid movement. Each ZIP contains the source and build inputs for one demo. The checksum identifies the original executable. Rebuilding can change Mac UUIDs and signatures.</p><a class="button" href="#gallery">Explore the gallery ↗</a></section>';
   }
   const route = () => location.hash.slice(1).split('/');
-  function render() {
+  function render(event) {
+    const fromList = event?.oldURL && main.querySelector('.archive')?.getBoundingClientRect().top < 80;
     const [page,id] = route();
     state.query = '';
     for (const a of document.querySelectorAll('nav a')) {
-      if (a.hash === '#' + (page==='compare' || page==='about' ? page : 'gallery')) a.setAttribute('aria-current','page');
+      if (a.hash === '#' + (page==='about' ? page : 'gallery')) a.setAttribute('aria-current','page');
       else a.removeAttribute('aria-current');
     }
     const d = get(id);
-    if (page==='compare') compare();
-    else if (page==='about') method();
+    if (page==='about') method();
     else if (page==='run' && d) detail(d);
     else gallery();
-    document.title = (page==='run' && d ? d.title + ' · ' + d.model : page==='compare' ? 'Compare runs' : page==='about' ? 'Method' : '64K experiments') + ' · DemoLab';
-    window.scrollTo(0,0);
+    document.title = (page==='run' && d ? d.title + ' · ' + d.model : page==='compare' ? state.comparison[1] : page==='about' ? 'Method' : '64K experiments') + ' · DemoLab';
+    if ((page === 'compare' && route()[2]) || (fromList && main.querySelector('.archive'))) main.querySelector('.archive').scrollIntoView();
+    else window.scrollTo(0,0);
   }
   main.addEventListener('input', e => {
-    if (e.target.type==='search') {state.query=e.target.value; drawCards();}
+    if (e.target.type==='search') {state.query=e.target.value; drawTable();}
   });
   main.addEventListener('change', e => {
-    if (e.target.id==='mobile-sort') {state.key=e.target.value;state.ascending=state.key!=='released';compare();}
-    if (e.target.id==='sort') {state.sort=e.target.value; drawCards();}
+    if (e.target.id==='mobile-sort') {state.key=e.target.value;state.ascending=state.key!=='released';drawTable();main.querySelector('#mobile-sort').focus({preventScroll:true});}
     if (e.target.id==='metric') document.querySelector('#chart').innerHTML=chart(get(route()[1]),e.target.value);
   });
   main.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
-    const {move,group,key,frame} = b.dataset;
+    const {move,key,frame} = b.dataset;
     if (move) {
-      state.slide=(state.slide + Number(move) + featured.length) % featured.length;
+      state.slide=(state.slide + Number(move) + slides.length) % slides.length;
       document.querySelector('.feature').innerHTML=feature();
       document.querySelector('[data-move="' + move + '"]').focus({preventScroll:true});
     }
-    if (group) {
-      state.group=group;
-      for (const btn of main.querySelectorAll('[data-group]')) btn.setAttribute('aria-pressed',String(btn.dataset.group===group));
-      drawCards();
+    if ('clear' in b.dataset) {
+      const input = main.querySelector('input[type=search]');
+      state.query = input.value = '';
+      drawTable();
+      input.focus();
     }
-    if ('clear' in b.dataset) {state.group='All';state.query='';gallery();}
-    if (key) {state.ascending=key===state.key ? !state.ascending : key!=='released';state.key=key;compare();}
+    if (key) {
+      const mobile = b.closest('.mobile-sort');
+      state.ascending = key===state.key ? !state.ascending : key!=='released';
+      state.key = key;
+      drawTable();
+      main.querySelector((mobile ? '.mobile-sort' : 'thead') + ' [data-key="' + key + '"]').focus({preventScroll:true});
+    }
     const d=get(route()[1]);
     if (frame !== undefined) {
       const img = document.createElement('img');
@@ -242,5 +245,5 @@ function boot(data) {
   window.addEventListener('hashchange',render);
   render();
 }
-if (typeof module!=='undefined') module.exports={stats,chart,ytURL,clock,sourceActions,comparisonRows,comparisonFor};
+if (typeof module!=='undefined') module.exports={stats,chart,ytURL,clock,sourceActions,comparisonRows,comparisonFor,searchRows};
 else boot(catalog);
