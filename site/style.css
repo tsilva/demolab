@@ -87,20 +87,21 @@ th{background:var(--panel);color:var(--dim);font-weight:400}
 td a{display:flex;gap:14px;align-items:center;font:600 16px system-ui}
 td img{width:70px;aspect-ratio:16/9;object-fit:cover;border-radius:4px}
 td small{color:var(--dim);display:block;font:12px/1.4 var(--mono);margin-top:4px}
-.limit,.brief,.prompt{color:#bcc0c9;font-size:14px}
+.limit,.prompt{color:#bcc0c9;font-size:14px}
 .limit{margin-top:8px}
 .challenge{margin-top:32px;scroll-margin-top:24px}
 .challenge .between{gap:8px}
 .prompt{padding:0;border:0}
 .prompt summary{font-weight:400}
 .prompt summary:hover{color:var(--green)}
-.prompt p{max-width:780px;margin-top:8px}
-.comparison :is(th,td):nth-child(3){text-align:left}
+.prompt p{max-width:780px;margin-top:10px}
+.prompt strong{display:block;color:var(--ink)}
+.comparison :is(th,td):is(:nth-child(3),:nth-child(4)){text-align:left}
 .comparison td:first-child{font:600 16px system-ui}
 .comparison td:nth-child(2){color:var(--dim)}
 .comparison .selected{background:#c7fc520b;box-shadow:inset 3px 0 var(--green)}
 .comparison .selected td:first-child{color:var(--green)}
-@media(min-width:851px) and (max-width:1180px){
+@media(min-width:961px) and (max-width:1280px){
   .comparison :is(td,th){padding:12px 6px;font-size:12px}
   .comparison :is(td:first-child,td a){font-size:14px;white-space:normal}
   .comparison td img{width:54px}
@@ -147,7 +148,7 @@ footer a:first-child{color:var(--ink);font-weight:650}
 .source-actions{margin:0;flex-wrap:wrap}
 .mobile-sort{display:none}
 @media(min-width:981px){.cover{object-position:center 21%}}
-@media(max-width:850px){
+@media(max-width:960px){
   .mobile-sort{margin-top:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px}
   .mobile-sort button{color:var(--green)}
   .comparison table,.comparison tbody{display:block}
@@ -157,12 +158,14 @@ footer a:first-child{color:var(--ink);font-weight:650}
   .comparison td:first-child{grid-column:span 3;white-space:normal}
   .comparison td:last-child{white-space:normal}
   .comparison td:nth-child(3){grid-column:span 3;grid-row:2}
+  .comparison td.target{grid-column:span 3;grid-row:3}
+  .comparison td.target:before{content:'Target platform';display:inline;margin-right:8px}
   .comparison td:nth-child(2){font-size:12px}
   .comparison td:before{display:block;color:var(--dim);font-size:11px;margin-bottom:4px}
   .comparison td:nth-child(2):before{content:'Released'}
-  .comparison td:nth-child(4):before{content:'Bytes'}
-  .comparison td:nth-child(5):before{content:'Build time'}
-  .comparison td:nth-child(6):before{content:'Calls'}
-  .comparison td:nth-child(7):before{content:'Tokens'}
-  .comparison td:nth-child(8):before{content:'Cost · USD'}
+  .comparison td:nth-child(5):before{content:'Bytes'}
+  .comparison td:nth-child(6):before{content:'Build time'}
+  .comparison td:nth-child(7):before{content:'Calls'}
+  .comparison td:nth-child(8):before{content:'Tokens'}
+  .comparison td:nth-child(9):before{content:'Cost · USD'}
 }

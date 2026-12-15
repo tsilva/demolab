@@ -39,8 +39,7 @@ const comparisons = [
   ['open', 'Open theme', 'Open theme'],
   ['porto', 'Gunas da Ribeira', 'Porto'],
   ['lacuna', 'LACUNA', 'Open theme', 'LACUNA'],
-  ['singularity', 'SINGULARITY', 'Open theme', 'SINGULARITY'],
-  ['amiga', 'Amiga 1200', 'Amiga']
+  ['singularity', 'SINGULARITY', 'Open theme', 'SINGULARITY']
 ];
 
 function comparisonFor(runs) {
@@ -51,16 +50,20 @@ function comparisonFor(runs) {
 
 function comparisonRows(runs, selection, key = 'released', ascending = false) {
   const [, , group, title] = comparisons.find(([id]) => id === selection) || comparisons[0];
+  const value = d => key === 'platform' ? platformName(d) : d[key];
   return runs.filter(d => (!group || d.group === group) && (!title || d.title === title))
-    .sort((a,b) => (ascending ? 1 : -1) * (typeof a[key] === 'string'
-      ? a[key].localeCompare(b[key]) : a[key] - b[key]) || a.model.localeCompare(b.model));
+    .sort((a,b) => {
+      const x = value(a), y = value(b);
+      return (ascending ? 1 : -1) * (typeof x === 'string' ? x.localeCompare(y) : x - y)
+        || a.model.localeCompare(b.model) || a.title.localeCompare(b.title) || Number(!!a.portOf) - Number(!!b.portOf);
+    });
 }
 
-const badge = d => d.platform === 'Mac' ? 'Apple silicon' : 'Amiga 1200';
+const platformName = d => d.platform === 'Mac' ? 'Apple silicon' : d.platform;
 const harness = d => d.harness + ' ' + d.harnessVersion;
 function searchRows(rows, query) {
   const term = query.trim().toLowerCase();
-  return rows.filter(d => [d.title,d.model,d.modelId,d.group,d.platform,badge(d),harness(d)]
+  return rows.filter(d => [d.title,d.model,d.modelId,d.group,d.platform,platformName(d),harness(d)]
     .join(' ').toLowerCase().includes(term));
 }
 
@@ -80,29 +83,30 @@ function boot(data) {
   const state = {slide: 0, query: '', key: 'released', ascending: false};
   const link = d => '#run/' + d.id;
   const still = (d, n=0) => 'stills/' + d.id + '-' + n + '.jpg';
-  const desc = d => escapeText(d.model) + ' &nbsp; / &nbsp; ' + badge(d);
+  const desc = d => escapeText(d.model) + ' &nbsp; / &nbsp; ' + escapeText(platformName(d));
   const title = d => escapeText(d.title);
   const fact = (k,v) => '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>';
   const costType = d => d.rates ? 'Est. API cost' : 'Recorded cost';
   function feature() {
     const d = slides[state.slide];
     return '<img class="cover" alt="" src="' + still(d) + '"><div class="shade"></div>' +
-      '<div class="copy"><div class="eyebrow"><i></i>Featured demo &nbsp; / &nbsp; ' + badge(d) + '</div>' +
+      '<div class="copy"><div class="eyebrow"><i></i>Featured demo &nbsp; / &nbsp; ' + escapeText(platformName(d)) + '</div>' +
       '<h1' + (d.title.length > 10 ? ' class="long"' : '') + '>' + title(d) + '</h1><p>' + escapeText(d.model) + ' <b>·</b> ' + number(d.bytes) + ' bytes <b>·</b> ' + clock(d.duration) + '</p>' +
       '<div class="actions"><a class="button" href="' + link(d) + '">' + (d.youtubeId ? '▶ &nbsp; Watch demo' : 'Explore run &nbsp; ↗') + '</a>' + zip(d) + '</div></div>' +
       '<div class="arrows"><span>0' + (state.slide+1) + ' / 0' + slides.length + '</span>' +
       '<button data-move="-1" aria-label="Previous featured demo">←</button><button data-move="1" aria-label="Next featured demo">→</button></div>';
   }
-  const columns = [['model','Model'],['released','Released'],['title','Demo'],['bytes','Bytes'],['seconds','Build'],['count','Calls'],['tokens','Tokens'],['cost','Cost · USD']];
+  const columns = [['model','Model'],['released','Released'],['title','Demo'],['platform','Target platform'],['bytes','Bytes'],['seconds','Build'],['count','Calls'],['tokens','Tokens'],['cost','Cost · USD']];
   function gallery() {
     const [page,selection,focus] = route();
     const comparison = page === 'compare' && comparisons.find(([id]) => id === selection);
-    state.query = comparison?.[3] || '';
-    state.slide = Math.max(0, slides.findIndex(d => d.id === focus));
+    const legacyAmiga = page === 'compare' && selection === 'amiga';
+    state.query = legacyAmiga ? 'Amiga 1200' : comparison?.[3] || '';
+    state.slide = Math.max(0, slides.findIndex(d => focus ? d.id === focus : legacyAmiga && d.platform === state.query));
     main.innerHTML = '<section class="feature" aria-label="Featured demos">' + feature() + '</section>' +
       '<section class="archive"><div class="between"><div><h2>Demo archive <sup id="count" aria-live="polite"></sup></h2>' +
       '<p class="limit">One executable per demo, up to 64 KB (65,536 bytes) including embedded assets.</p></div>' +
-      '<input type="search" aria-label="Search demos, models and harnesses" placeholder="Search demo, model or harness…"></div>' +
+      '<input type="search" aria-label="Search demos, models, platforms and harnesses" placeholder="Search demo, model or platform…"></div>' +
       '<div id="results"></div><p class="note">Model release dates from <a href="https://models.dev/">Models.dev ↗</a>. Build time includes testing. ' +
       '* Recorded OpenRouter cost. Other costs are API estimates. <a href="catalog.json" download>Download JSON ↓</a></p></section>';
     main.querySelector('input').value = state.query;
@@ -125,10 +129,10 @@ function boot(data) {
   }
   function table({id,label,rows}) {
     const [, ,focus] = route();
-    const brief = id === 'amiga' ?
-      '<p class="brief">TIDAL had a 64 KB cap. The Syzygy port had a flexible target and also fit. Both ran in emulation.</p>' :
-      '<details class="prompt"><summary>Native ARM · ' + (id === 'open' ? 'Free choice of theme' : 'Set in Ribeira, Porto') +
-      ' · View prompt</summary><p>' + escapeText(rows[0].prompt) + '</p></details>';
+    const prompts = [...new Set(rows.map(d => '<p><strong>' + escapeText(platformName(d)) +
+      (d.brief ? ' · ' + title(d) + ' brief' : ' · Original prompt') + '</strong> ' + escapeText(d.prompt) + '</p>'))];
+    const brief = '<details class="prompt"><summary>' + (prompts.length > 1 ? (rows.every(d => d.brief) ? 'View briefs' : 'View prompts and briefs') :
+      rows[0].brief ? 'View brief' : 'View prompt') + '</summary>' + prompts.join('') + '</details>';
     return '<section class="challenge" id="' + id + '"><div class="between"><h3>' + label +
       ' <sup>' + rows.length + '</sup></h3>' + brief + '</div>' +
       '<div class="scroll comparison"><table aria-label="' + label + ' comparison"><thead><tr>' + columns.map(([k,name]) => '<th scope="col"' +
@@ -136,7 +140,8 @@ function boot(data) {
         name + (state.key===k ? (state.ascending?' ↑':' ↓') : '') + '</button></th>').join('') +
       '</tr></thead><tbody>' + rows.map(d => '<tr' + (d.id===focus?' class="selected"':'') + '><td>' + escapeText(d.model) +
         '<small>' + escapeText(harness(d)) + '</small></td><td>' + d.released + '</td><td><a href="' + link(d) + '"><img src="' + still(d) + '" alt="">' +
-        '<span>' + title(d) + '<small>' + badge(d) + ' · ' + (d.youtubeId ? '▶ ' : '') + clock(d.duration) + '</small></span></a></td><td>' + number(d.bytes) +
+        '<span>' + title(d) + '<small>' + (d.portOf ? 'Port · ' : '') + (d.youtubeId ? '▶ ' : '') + clock(d.duration) +
+        '</small></span></a></td><td class="target">' + escapeText(platformName(d)) + '</td><td>' + number(d.bytes) +
         '</td><td>' + clock(d.seconds) + '</td><td>' + d.count + '</td><td>' + number(d.tokens) + '</td><td>' +
         usd(d.cost) + (d.rates?'':'*') + '</td></tr>').join('') + '</tbody></table></div></section>';
   }
@@ -147,8 +152,9 @@ function boot(data) {
       '<span>' + (d.youtubeId ? '<a href="https://youtu.be/' + d.youtubeId + '">YouTube ↗</a>' : 'Stills · YouTube pending') + '</span></div></div>';
   }
   function detail(d) {
-    const paired = d.id==='syzygy' ? get('syzygy-a1200') : d.id==='syzygy-a1200' ? get('syzygy') : null;
+    const paired = d.portOf ? get(d.portOf) : runs.find(r => r.portOf === d.id);
     const comparison = comparisonFor([d]);
+    const models = new Set(comparisonRows(runs,comparison[0]).filter(r => r.prompt === d.prompt).map(r => r.modelId));
     const steps = d.calls.map(([t,f,c,o,r,cost],i) => '<tr><td>' + (i+1) + '</td><td>' + clock(t) + '</td><td>' + number(f) +
       '</td><td>' + number(c) + '</td><td>' + number(o) + '</td><td>' + number(r) + '</td><td>$' + cost.toFixed(6) + '</td></tr>').join('');
     main.innerHTML = '<section class="page"><a class="back" href="#gallery">← Gallery</a><div class="between title"><div><h1>' + title(d) +
@@ -156,9 +162,10 @@ function boot(data) {
       '<aside><div class="eyebrow">Build summary</div><dl>' + fact('Executable', number(d.bytes)+' B') + fact('Build time',clock(d.seconds)) +
       fact(costType(d),usd(d.cost)) + fact('Tokens',compact(d.tokens)) + fact('Calls',d.count) + fact('Effort',escapeText(d.effort)) +
       '</dl><p>' + d.resolution + ' · ' + d.fps + ' fps · ' + d.audio + ' · ' + clock(d.duration) + '</p>' +
-      (d.platform === 'Mac' ? '<a class="more" href="#compare/' + comparison[0] + '/' + d.id +
-        '">Compare ' + comparisonRows(runs,comparison[0]).length + ' models · ' + comparison[1] + ' ↗</a>' : '') +
-      (paired ? '<a class="more" href="' + link(paired) + '">See the ' + badge(paired) + ' version ↗</a>' : '') +
+      (models.size > 1 ? '<a class="more" href="#compare/' + comparison[0] + '/' + d.id +
+        '">Compare ' + models.size + ' models · ' + comparison[1] + ' ↗</a>' : '') +
+      (d.platform === 'Amiga 1200' ? '<p class="note">Tested in emulation.</p>' : '') +
+      (paired ? '<a class="more" href="' + link(paired) + '">See the ' + escapeText(platformName(paired)) + ' version ↗</a>' : '') +
       '</aside></div><section class="block"><div class="eyebrow">' + (d.brief ? 'Build brief · summarized' : 'Original prompt') +
       '</div><blockquote>' + escapeText(d.prompt) + '</blockquote></section>' +
       '<section class="block"><div class="between"><h2>Build trajectory</h2><select aria-label="Chart metric" id="metric"><option value="tokens">Cumulative tokens</option><option value="cost">Cumulative cost</option></select></div>' +

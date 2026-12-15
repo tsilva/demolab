@@ -48,15 +48,15 @@ test('the public data contains no private session identifiers or machine paths',
 });
 
 test('comparison links group matching prompts and isolate shared titles', () => {
+  const mac = catalog.filter(d => d.platform === 'Mac');
   for (const [id,size] of [['open',8],['porto',4],['lacuna',2],['singularity',2]]) {
-    const rows = comparisonRows(catalog,id);
+    const rows = comparisonRows(mac,id);
     assert.equal(rows.length,size);
     assert.equal(comparisonFor(rows)[0],id);
     assert.equal(new Set(rows.map(d => d.modelId)).size,size);
     assert.ok(rows.every(d => d.prompt === rows[0].prompt && d.platform === 'Mac'));
     if (size === 2) assert.ok(rows.every(d => d.title.toLowerCase() === id));
   }
-  assert.equal(comparisonRows(catalog,'amiga').length,2);
   assert.equal(comparisonRows(catalog,'all').length,catalog.length);
 });
 
@@ -102,13 +102,24 @@ test('gallery search respects the active comparison and release order', () => {
     ['gunas-sol-62','ribeira64','gunas-sol-60']);
 });
 
-test('gallery sections show each run once and sort within briefs', () => {
+test('gallery sections show each run once and sort within themes', () => {
   const sections = archiveSections(catalog,'');
-  assert.deepEqual(sections.map(s => [s.id,s.rows.length]),[['open',8],['porto',4],['amiga',2]]);
+  assert.deepEqual(sections.map(s => [s.id,s.rows.length]),[['open',10],['porto',4]]);
   assert.deepEqual(sections.flatMap(s => s.rows.map(d => d.id)).sort(),catalog.map(d => d.id).sort());
   for (const {rows} of sections) assert.ok(rows.every((d,i) => !i || d.released <= rows[i-1].released));
-  assert.deepEqual(archiveSections(catalog,'Syzygy').map(s => s.id),['open','amiga']);
+  assert.deepEqual(archiveSections(catalog,'Syzygy').map(s => s.id),['open']);
   assert.deepEqual(archiveSections(catalog,'LACUNA')[0].rows.map(d => d.title),['LACUNA','LACUNA']);
   assert.equal(archiveSections(catalog,'OpenCode')[0].rows.length,1);
   assert.deepEqual(archiveSections(catalog,'missing demo'),[]);
+});
+
+test('target platform is independent of theme and the port links to the original', () => {
+  const [section] = archiveSections(catalog,'Amiga 1200');
+  assert.equal(section.id,'open');
+  assert.deepEqual(section.rows.map(d => d.id),['syzygy-a1200','tidal']);
+  assert.equal(run('syzygy-a1200').portOf,'syzygy');
+  assert.equal(run('syzygy-a1200').group,run('syzygy').group);
+  assert.equal(searchRows(catalog,'Apple silicon').length,12);
+  assert.deepEqual(comparisonRows(catalog,'open','platform',true).slice(0,2),section.rows);
+  assert.deepEqual(comparisonRows(catalog,'open','platform',false).slice(-2),section.rows);
 });
