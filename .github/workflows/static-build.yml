@@ -1,0 +1,70 @@
+name: Package static gallery
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - name: Require successful CI for this main commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&head_sha=$GITHUB_SHA" |
+            jq -e --arg sha "$GITHUB_SHA" '.workflow_runs[0] | .head_sha == $sha and .conclusion == "success"'
+      - name: Check that the gallery is fully static
+        run: |
+          mkdir .vercel
+          jq -e --arg repo "$GITHUB_REPOSITORY" --arg id "$GITHUB_REPOSITORY_ID" '
+            select(.repository == $repo and (.githubRepositoryId | tostring) == $id
+              and .secretNames == [] and .configNames == [] and .publicBuildNames == []
+              and .rootDirectory == "." and .nodeVersion == "26") |
+            { projectId: .vercelProjectId, orgId: .vercelTeamId, projectName: .vercelProjectName,
+              settings: {framework: null, nodeVersion: "26.x", buildCommand: "python3 build.py",
+                         outputDirectory: "dist", rootDirectory: null, directoryListing: false} }
+          ' .github/scripts/production-delivery.json > .vercel/project.json
+          npm ci --ignore-scripts
+          npm test
+      - name: Build prebuilt files without deployment credentials
+        env:
+          VERCEL: '1'
+          VERCEL_ENV: production
+          VERCEL_TARGET_ENV: production
+          VERCEL_GIT_COMMIT_SHA: ${{ github.sha }}
+          VERCEL_GIT_COMMIT_REF: main
+          VERCEL_DEPLOYMENT_ID: gha-${{ github.run_id }}-${{ github.run_attempt }}
+          VERCEL_SKEW_PROTECTION_ENABLED: '1'
+          VERCEL_TELEMETRY_DISABLED: '1'
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/vercel-cli" --no-save --ignore-scripts --min-release-age=1 vercel@65.4.0
+          "$RUNNER_TEMP/vercel-cli/node_modules/.bin/vercel" build --prod --non-interactive --output "$GITHUB_WORKSPACE/.vercel/output"
+          test -f .vercel/output/static/index.html
+          test ! -d .vercel/output/functions
+          cmp dist/catalog.json .vercel/output/static/catalog.json
+          mkdir package
+          tar -czf package/gallery.tgz .vercel/output .vercel/project.json
+          cd package
+          sha256sum gallery.tgz > SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: gallery-${{ github.sha }}-${{ github.run_attempt }}
+          path: package/
+          if-no-files-found: error
+          retention-days: 1

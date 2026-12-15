@@ -39,3 +39,7 @@ For GPT runs multiply uncached input, cached input and output by their respectiv
 The optional `sessionExtra` has the same five quantities after elapsed time. It reconciles the recorded session total with the sum of the calls. The DeepSeek session includes an additional 473 uncached input tokens, 10 output tokens and $0.0000523. Only session totals include this difference.
 
 Each `actions` row pairs elapsed seconds with a broad activity label. The labels come from tool names and command patterns. One invocation can combine several activities. They do not prove that a command succeeded. The public dataset excludes raw transcripts, hidden reasoning, tool contents and session identifiers.
+
+## Verify a static build
+
+The **Package static gallery** workflow can build a short-lived archive for independent verification after CI passes on the current main commit. It uses no deployment credentials and refuses projects that require runtime configuration. It never deploys. Run `sha256sum -c SHA256SUMS` inside the downloaded artifact directory before inspecting the prebuilt files. The archive name identifies the commit and run attempt. The standard [Production workflow](production-delivery.md) handles automated delivery separately.
