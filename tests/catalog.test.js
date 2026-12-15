@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {createHash} = require('node:crypto');
-const {stats, chart, ytURL, clock, sourceActions, comparisonRows, comparisonFor, searchRows} = require('../site/app.js');
+const {stats, chart, ytURL, clock, sourceActions, comparisonRows, comparisonFor, searchRows, archiveSections} = require('../site/app.js');
 const catalog = require('../dist/catalog.json').map(stats);
 const run = id => catalog.find(d => d.id === id);
 
@@ -100,4 +100,15 @@ test('gallery search respects the active comparison and release order', () => {
   assert.equal(searchRows(comparisonRows(catalog,'singularity'),'OpenCode')[0].id,'singularity-deepseek');
   assert.deepEqual(searchRows(comparisonRows(catalog,'porto'),'Sol').map(d => d.id),
     ['gunas-sol-62','ribeira64','gunas-sol-60']);
+});
+
+test('gallery sections show each run once and sort within briefs', () => {
+  const sections = archiveSections(catalog,'');
+  assert.deepEqual(sections.map(s => [s.id,s.rows.length]),[['open',8],['porto',4],['amiga',2]]);
+  assert.deepEqual(sections.flatMap(s => s.rows.map(d => d.id)).sort(),catalog.map(d => d.id).sort());
+  for (const {rows} of sections) assert.ok(rows.every((d,i) => !i || d.released <= rows[i-1].released));
+  assert.deepEqual(archiveSections(catalog,'Syzygy').map(s => s.id),['open','amiga']);
+  assert.deepEqual(archiveSections(catalog,'LACUNA')[0].rows.map(d => d.title),['LACUNA','LACUNA']);
+  assert.equal(archiveSections(catalog,'OpenCode')[0].rows.length,1);
+  assert.deepEqual(archiveSections(catalog,'missing demo'),[]);
 });

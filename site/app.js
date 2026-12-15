@@ -40,7 +40,7 @@ const comparisons = [
   ['porto', 'Gunas da Ribeira', 'Porto'],
   ['lacuna', 'LACUNA', 'Open theme', 'LACUNA'],
   ['singularity', 'SINGULARITY', 'Open theme', 'SINGULARITY'],
-  ['amiga', 'Amiga', 'Amiga']
+  ['amiga', 'Amiga 1200', 'Amiga']
 ];
 
 function comparisonFor(runs) {
@@ -64,12 +64,18 @@ function searchRows(rows, query) {
     .join(' ').toLowerCase().includes(term));
 }
 
+function archiveSections(runs, query, key, ascending) {
+  const matches = searchRows(runs, query);
+  return comparisons.filter(([, ,group,title]) => group && !title)
+    .map(([id,label]) => ({id, label, rows: comparisonRows(matches, id, key, ascending)}))
+    .filter(section => section.rows.length);
+}
+
 function boot(data) {
   const runs = data.map(stats);
   const get = id => runs.find(d => d.id === id);
-  const featured = ['syzygy','gunas-astra','syzygy-a1200','singularity-deepseek','tidal'].map(get).filter(Boolean);
-  if (!featured.length) featured.push(runs[0]);
-  let slides = featured;
+  const slides = ['syzygy','gunas-astra','syzygy-a1200','singularity-deepseek','tidal'].map(get).filter(Boolean);
+  if (!slides.length) slides.push(runs[0]);
   const main = document.querySelector('#main');
   const state = {slide: 0, query: '', key: 'released', ascending: false};
   const link = d => '#run/' + d.id;
@@ -90,33 +96,24 @@ function boot(data) {
   const columns = [['model','Model'],['released','Released'],['title','Demo'],['bytes','Bytes'],['seconds','Build'],['count','Calls'],['tokens','Tokens'],['cost','Cost · USD']];
   function gallery() {
     const [page,selection,focus] = route();
-    state.comparison = comparisons.find(([id]) => id === selection) ||
-      comparisons.find(([id]) => id === (page === 'compare' ? 'open' : 'all'));
-    const [active,label] = state.comparison;
-    const rows = comparisonRows(runs, active);
-    const shared = rows.length && rows.every(d => d.prompt === rows[0].prompt && !d.brief);
-    slides = active === 'all' ? featured : rows;
+    const comparison = page === 'compare' && comparisons.find(([id]) => id === selection);
+    state.query = comparison?.[3] || '';
     state.slide = Math.max(0, slides.findIndex(d => d.id === focus));
     main.innerHTML = '<section class="feature" aria-label="Featured demos">' + feature() + '</section>' +
-      '<section class="archive"><div class="between"><h2>' + (active==='all' ? 'Demo archive' : label) +
-      ' <sup id="count" aria-live="polite"></sup></h2><input type="search" aria-label="Search demos, models and harnesses" placeholder="Search demo, model or harness…"></div>' +
-      '<div class="groups tools sets">' +
-      comparisons.map(([id,name]) => '<a href="' + (id==='all'?'#gallery':'#compare/' + id) + '"' + (active===id?' aria-current="page"':'') + '>' +
-        name + ' <span>' + comparisonRows(runs,id).length + '</span></a>').join('') + '</div>' +
-      (shared ? '<details class="prompt"><summary>View shared prompt</summary><p>' + escapeText(rows[0].prompt) + '</p></details>' :
-        active==='amiga' ? '<p class="small">Two different briefs · One model · Amiga 1200</p>' : '') +
+      '<section class="archive"><div class="between"><div><h2>Demo archive <sup id="count" aria-live="polite"></sup></h2>' +
+      '<p class="limit">One executable per demo, up to 64 KB (65,536 bytes) including embedded assets.</p></div>' +
+      '<input type="search" aria-label="Search demos, models and harnesses" placeholder="Search demo, model or harness…"></div>' +
       '<div id="results"></div><p class="note">Model release dates from <a href="https://models.dev/">Models.dev ↗</a>. Build time includes testing. ' +
-      (rows.some(d => !d.rates) ? '* Recorded OpenRouter cost. Other costs are API estimates. ' : 'Costs are API estimates. ') +
-      '<a href="#about">Read the method ↗</a> · <a href="catalog.json" download>Download JSON ↓</a></p></section>';
+      '* Recorded OpenRouter cost. Other costs are API estimates. <a href="catalog.json" download>Download JSON ↓</a></p></section>';
+    main.querySelector('input').value = state.query;
     drawTable();
+    return comparison;
   }
   function drawTable() {
-    const [, ,focus] = route();
-    const [selection,label] = state.comparison;
-    const filtered = searchRows(comparisonRows(runs, selection, state.key, state.ascending), state.query);
-    main.querySelector('#count').textContent = filtered.length;
+    const sections = archiveSections(runs, state.query, state.key, state.ascending);
+    main.querySelector('#count').textContent = sections.reduce((sum,s) => sum + s.rows.length,0);
     const results = main.querySelector('#results');
-    if (!filtered.length) {
+    if (!sections.length) {
       results.innerHTML = '<p class="empty">No matching demos. <button class="more" data-clear>Clear search</button></p>';
       return;
     }
@@ -124,14 +121,24 @@ function boot(data) {
       '<div class="mobile-sort">Sort by <select id="mobile-sort" aria-label="Comparison column">' +
       columns.map(([k,name]) => '<option value="' + k + '"' + (k === state.key ? ' selected' : '') + '>' + name + '</option>').join('') +
       '</select><button data-key="' + state.key + '">' + (state.ascending?'Ascending ↑':'Descending ↓') + '</button></div>' +
+      sections.map(table).join('');
+  }
+  function table({id,label,rows}) {
+    const [, ,focus] = route();
+    const brief = id === 'amiga' ?
+      '<p class="brief">TIDAL had a 64 KB cap. The Syzygy port had a flexible target and also fit. Both ran in emulation.</p>' :
+      '<details class="prompt"><summary>Native ARM · ' + (id === 'open' ? 'Free choice of theme' : 'Set in Ribeira, Porto') +
+      ' · View prompt</summary><p>' + escapeText(rows[0].prompt) + '</p></details>';
+    return '<section class="challenge" id="' + id + '"><div class="between"><h3>' + label +
+      ' <sup>' + rows.length + '</sup></h3>' + brief + '</div>' +
       '<div class="scroll comparison"><table aria-label="' + label + ' comparison"><thead><tr>' + columns.map(([k,name]) => '<th scope="col"' +
         (state.key===k ? ' aria-sort="' + (state.ascending?'ascending':'descending') + '"' : '') + '><button data-key="' + k + '">' +
         name + (state.key===k ? (state.ascending?' ↑':' ↓') : '') + '</button></th>').join('') +
-      '</tr></thead><tbody>' + filtered.map(d => '<tr' + (d.id===focus?' class="selected"':'') + '><td>' + escapeText(d.model) +
+      '</tr></thead><tbody>' + rows.map(d => '<tr' + (d.id===focus?' class="selected"':'') + '><td>' + escapeText(d.model) +
         '<small>' + escapeText(harness(d)) + '</small></td><td>' + d.released + '</td><td><a href="' + link(d) + '"><img src="' + still(d) + '" alt="">' +
         '<span>' + title(d) + '<small>' + badge(d) + ' · ' + (d.youtubeId ? '▶ ' : '') + clock(d.duration) + '</small></span></a></td><td>' + number(d.bytes) +
         '</td><td>' + clock(d.seconds) + '</td><td>' + d.count + '</td><td>' + number(d.tokens) + '</td><td>' +
-        usd(d.cost) + (d.rates?'':'*') + '</td></tr>').join('') + '</tbody></table></div>';
+        usd(d.cost) + (d.rates?'':'*') + '</td></tr>').join('') + '</tbody></table></div></section>';
   }
   function media(d) {
     return '<div class="media"><div class="screen"><img src="' + still(d) + '" alt="' + title(d) + ' still 1">' +
@@ -162,36 +169,20 @@ function boot(data) {
       '</tbody></table></div></details><details><summary>Tool timeline · ' + d.actions.length + ' events</summary><ol>' +
       d.actions.map(([t,k]) => '<li><time>' + clock(t) + '</time> ' + escapeText(k) + '</li>').join('') + '</ol></details>' +
       '<p class="note">' + (d.rates ? 'Estimated from ' + d.priceDate + ' standard rates per million tokens. Uncached $' + d.rates.uncached_input + ', cached $' + d.rates.cached_input + ', output $' + d.rates.output + '. <a href="' + escapeText(d.priceSource) + '">Pricing reference ↗</a>' : 'Recorded by OpenCode via OpenRouter.') +
-      ' <a href="#about">Method ↗</a></p></section><section class="block"><div class="between"><h2>Source code</h2>' + sourceActions(d) +
+      '</p></section><section class="block"><div class="between"><h2>Source code</h2>' + sourceActions(d) +
       '</div><p>Extract the ZIP and run this command inside the folder. ' + (d.platform==='Mac'?'Use an Apple silicon Mac with Xcode Command Line Tools and Python 3.11.':'Use Python 3.11 and m68k-elf GNU Binutils. See BUILD.md for details.') +
       '</p><pre>' + escapeText(d.command) + '</pre><p>Output &nbsp; <code>' + escapeText(d.binary) + '</code></p><p class="note">Original SHA-256 &nbsp; <code>' + d.sha256 +
       '</code></p></section></section>';
   }
-  function method() {
-    main.innerHTML = '<section class="page prose"><div class="eyebrow">Method</div><h1>One file, 64K.</h1>' +
-      '<p>Each demo is a program that generates a show when you run it. The limit applies to the executable, including its embedded assets. Recordings, source and development tools are separate.</p>' +
-      '<h2>Two Mac challenges</h2><p>The first prompt gave each model creative freedom. The second asked for Gunas da Ribeira do Porto, Portugal. Each entry shows one run, so treat differences as observations, not rankings of model quality.</p>' +
-      '<h2>Amiga 1200</h2><p>TIDAL is an original. Syzygy adapts the Mac demo with a flexible size target and access to the original. Both fit in 65,536 bytes. The recordings come from emulation. Physical hardware remains unverified.</p>' +
-      '<h2>Harnesses</h2><p>The harness is the app that ran the model and its tools. GPT runs used Codex Desktop. DeepSeek used OpenCode with OpenRouter. Each run lists the app version used during the build.</p>' +
-      '<h2>Where the numbers come from</h2><p>GPT figures cover the creation turn, including coding and testing. DeepSeek figures cover the OpenCode build session. The clocks measure elapsed time. The trajectory plots usage at the end of each model call. Tool labels summarize recorded activity and may group several operations under one label.</p>' +
-      '<p>Totals include uncached input, cached input and output. Reasoning tokens count once, inside output. Repeated context can account for millions of cached tokens. DeepSeek uses the recorded session cost. GPT costs use the displayed historical standard API rates, excluding subscriptions and tool charges. The Amiga estimates use the same GPT-6.3 Astra reference rates as the Mac original.</p>' +
-      '<h2>Playback and source</h2><p>Where a recording is linked, press play to load YouTube. Expect flashing lights and rapid movement. Each ZIP contains the source and build inputs for one demo. The checksum identifies the original executable. Rebuilding can change Mac UUIDs and signatures.</p><a class="button" href="#gallery">Explore the gallery ↗</a></section>';
-  }
   const route = () => location.hash.slice(1).split('/');
-  function render(event) {
-    const fromList = event?.oldURL && main.querySelector('.archive')?.getBoundingClientRect().top < 80;
+  function render() {
     const [page,id] = route();
-    state.query = '';
-    for (const a of document.querySelectorAll('nav a')) {
-      if (a.hash === '#' + (page==='about' ? page : 'gallery')) a.setAttribute('aria-current','page');
-      else a.removeAttribute('aria-current');
-    }
-    const d = get(id);
-    if (page==='about') method();
-    else if (page==='run' && d) detail(d);
-    else gallery();
-    document.title = (page==='run' && d ? d.title + ' · ' + d.model : page==='compare' ? state.comparison[1] : page==='about' ? 'Method' : '64K experiments') + ' · DemoLab';
-    if ((page === 'compare' && route()[2]) || (fromList && main.querySelector('.archive'))) main.querySelector('.archive').scrollIntoView();
+    const d = page === 'run' && get(id);
+    const comparison = d ? detail(d) : gallery();
+    document.title = (d ? d.title + ' · ' + d.model : comparison?.[1] || '64K experiments') + ' · DemoLab';
+    const target = comparison && !comparison[3] && main.querySelector('#' + comparison[0]);
+    if (target) target.scrollIntoView();
+    else if (page === 'about' || page === 'compare') main.querySelector('.archive').scrollIntoView();
     else window.scrollTo(0,0);
   }
   main.addEventListener('input', e => {
@@ -217,11 +208,11 @@ function boot(data) {
       input.focus();
     }
     if (key) {
-      const mobile = b.closest('.mobile-sort');
+      const section = b.closest('.challenge');
       state.ascending = key===state.key ? !state.ascending : key!=='released';
       state.key = key;
       drawTable();
-      main.querySelector((mobile ? '.mobile-sort' : 'thead') + ' [data-key="' + key + '"]').focus({preventScroll:true});
+      main.querySelector((section ? '#' + section.id + ' thead' : '.mobile-sort') + ' [data-key="' + key + '"]').focus({preventScroll:true});
     }
     const d=get(route()[1]);
     if (frame !== undefined) {
@@ -245,5 +236,5 @@ function boot(data) {
   window.addEventListener('hashchange',render);
   render();
 }
-if (typeof module!=='undefined') module.exports={stats,chart,ytURL,clock,sourceActions,comparisonRows,comparisonFor,searchRows};
+if (typeof module!=='undefined') module.exports={stats,chart,ytURL,clock,sourceActions,comparisonRows,comparisonFor,searchRows,archiveSections};
 else boot(catalog);

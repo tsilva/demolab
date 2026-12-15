@@ -21,11 +21,11 @@ Open the printed loopback address. Stop the server with Ctrl+C. Rebuild and relo
 
 ## Gallery and comparisons
 
-The gallery shows all runs under the featured demo. Filter the list by prompt or title to cycle through that selection in the hero. Search matches demos, models, platforms, harness names and versions. Existing comparison links open the corresponding gallery selection.
+The gallery lists each run once under Open theme, Gunas da Ribeira or Amiga. Search covers all sections and matches demos, models, platforms, harness names and versions. The size limit counts the executable and its embedded assets. The Syzygy port had a flexible target and also fit within 65,536 bytes.
 
 Record `harness` and `harnessVersion` on each run using the app and version active during that build. These fields describe Codex Desktop or OpenCode independently of the model release or the API provider. An app update can change the harness version between runs of the same model.
 
-The [open theme](https://demolab.tsilva.eu/#compare/open) and [Porto](https://demolab.tsilva.eu/#compare/porto) tables group builds by their shared prompt. LACUNA and SINGULARITY also have filters for matching titles within the open theme. The Amiga entries have different briefs. Select a column to sort or reverse the order. The default shows the newest model first.
+The [open theme](https://demolab.tsilva.eu/#compare/open) and [Porto](https://demolab.tsilva.eu/#compare/porto) tables group builds by their shared prompt. Links for LACUNA and SINGULARITY prefill the search field with the shared title. The Amiga entries have different briefs. Select a column to sort or reverse the order within each section. The default shows the newest model first.
 
 For a new model, add the exact model ID to `MODEL_RELEASES` in `build.py`. Check the [Models.dev catalog](https://models.dev/api.json) for the OpenAI or OpenRouter entry's `release_date`. Use the specific variant, including the DeepSeek revision. The generated catalog exports this as `released`. Build dates and price snapshots have separate fields. Check each GitHub link against `demos/<slug>/` and the ZIP against the same directory.
 
