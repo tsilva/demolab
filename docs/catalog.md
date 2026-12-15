@@ -29,6 +29,20 @@ The [open theme](https://demolab.tsilva.eu/#compare/open) and [Porto](https://de
 
 For a new model, add the exact model ID to `MODEL_RELEASES` in `build.py`. Check the [Models.dev catalog](https://models.dev/api.json) for the OpenAI or OpenRouter entry's `release_date`. Use the specific variant, including the DeepSeek revision. The generated catalog exports this as `released`. Build dates and price snapshots have separate fields. Check each GitHub link against `demos/<slug>/` and the ZIP against the same directory.
 
+## Featured recordings
+
+The homepage rotates through muted excerpts every seven seconds. Only the active slide loads video. The slideshow pauses offscreen or in a hidden tab. Reduced motion and data saver start on a still until the visitor chooses Play. Watch demo opens the full YouTube recording when available. Other runs link to their details.
+
+To feature a run, add a short caption to `featuredCopy` in `site/hero.js` in presentation order. Supply a six to seven second silent H.264 MP4 with fast start and a JPEG of the first frame under `site/hero/<slug>.{mp4,jpg}`. The build adds content hashes to both filenames and exports their URLs in `preview`. Run `npm test` to check the published assets.
+
+| Run | Start in recording (s) | Source length (s) | Preview speed |
+| --- | ---: | ---: | ---: |
+| syzygy | 109.30 | 2.5 | 40% |
+| gunas-astra | 18.55 | 4.2 | ⅔ speed |
+| syzygy-a1200 | 12.90 | 2.5 | 40% |
+| singularity-deepseek | 36.00 | 6.4 | 100% |
+| tidal | 16.50 | 6.4 | 100% |
+
 ## Interpret the trajectory
 
 Times are seconds from the start of the creation turn or OpenCode build session. `duration` measures the recording. `seconds` measures the build session, including testing. Amiga briefs are summarized from the build requests. The port had access to the original and a flexible size target. The Mac prompts are reproduced as given.

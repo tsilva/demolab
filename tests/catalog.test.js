@@ -73,7 +73,7 @@ test('release chronology uses the exact model variant independently of build dat
 
 test('the gallery requests the current scripts and styles even after a cached visit', () => {
   const html = fs.readFileSync('dist/index.html','utf8');
-  for (const asset of ['style.css','catalog.js','app.js']) {
+  for (const asset of ['style.css','catalog.js','hero.js','app.js']) {
     const version = createHash('sha256').update(fs.readFileSync('dist/' + asset)).digest('hex').slice(0,16);
     assert.ok(html.includes('"' + asset + '?v=' + version + '"'));
   }
@@ -122,4 +122,30 @@ test('target platform is independent of theme and the port links to the original
   assert.equal(searchRows(catalog,'Apple silicon').length,12);
   assert.deepEqual(comparisonRows(catalog,'open','platform',true).slice(0,2),section.rows);
   assert.deepEqual(comparisonRows(catalog,'open','platform',false).slice(-2),section.rows);
+});
+
+test('every featured demo has a versioned poster and fast-start silent clip', () => {
+  const {featuredCopy} = require('../site/hero.js');
+  const ids = Object.keys(featuredCopy);
+  assert.ok(ids.length > 0);
+  assert.deepEqual(catalog.filter(d => d.preview).map(d => d.id).sort(), ids.sort());
+  for (const id of ids) {
+    for (const ext of ['jpg','mp4']) {
+      const file = fs.readFileSync('site/hero/' + id + '.' + ext);
+      const version = createHash('sha256').update(file).digest('hex').slice(0,16);
+      const path = run(id).preview[ext];
+      assert.equal(path, 'hero/' + id + '.' + version + '.' + ext);
+      assert.deepEqual(fs.readFileSync('dist/' + path), file);
+      if (ext === 'jpg') {
+        assert.equal(file.readUInt16BE(), 0xffd8);
+      } else {
+        assert.equal(file.toString('ascii',4,8), 'ftyp');
+        const metadata = file.indexOf('moov');
+        const frames = file.indexOf('mdat');
+        assert.ok(metadata > 0 && metadata < frames);
+        const tracks = file.subarray(metadata,frames);
+        assert.ok(tracks.includes('vide') && !tracks.includes('soun'));
+      }
+    }
+  }
 });

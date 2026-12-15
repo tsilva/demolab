@@ -77,8 +77,8 @@ function archiveSections(runs, query, key, ascending) {
 function boot(data) {
   const runs = data.map(stats);
   const get = id => runs.find(d => d.id === id);
-  const slides = ['syzygy','gunas-astra','syzygy-a1200','singularity-deepseek','tidal'].map(get).filter(Boolean);
-  if (!slides.length) slides.push(runs[0]);
+  const slides = Object.keys(featuredCopy).map(get).filter(d => d?.preview);
+  let stopHero;
   const main = document.querySelector('#main');
   const state = {slide: 0, query: '', key: 'released', ascending: false};
   const link = d => '#run/' + d.id;
@@ -87,15 +87,6 @@ function boot(data) {
   const title = d => escapeText(d.title);
   const fact = (k,v) => '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>';
   const costType = d => d.rates ? 'Est. API cost' : 'Recorded cost';
-  function feature() {
-    const d = slides[state.slide];
-    return '<img class="cover" alt="" src="' + still(d) + '"><div class="shade"></div>' +
-      '<div class="copy"><div class="eyebrow"><i></i>Featured demo &nbsp; / &nbsp; ' + escapeText(platformName(d)) + '</div>' +
-      '<h1' + (d.title.length > 10 ? ' class="long"' : '') + '>' + title(d) + '</h1><p>' + escapeText(d.model) + ' <b>·</b> ' + number(d.bytes) + ' bytes <b>·</b> ' + clock(d.duration) + '</p>' +
-      '<div class="actions"><a class="button" href="' + link(d) + '">' + (d.youtubeId ? '▶ &nbsp; Watch demo' : 'Explore run &nbsp; ↗') + '</a>' + zip(d) + '</div></div>' +
-      '<div class="arrows"><span>0' + (state.slide+1) + ' / 0' + slides.length + '</span>' +
-      '<button data-move="-1" aria-label="Previous featured demo">←</button><button data-move="1" aria-label="Next featured demo">→</button></div>';
-  }
   const columns = [['model','Model'],['released','Released'],['title','Demo'],['platform','Target platform'],['bytes','Bytes'],['seconds','Build'],['count','Calls'],['tokens','Tokens'],['cost','Cost · USD']];
   function gallery() {
     const [page,selection,focus] = route();
@@ -103,12 +94,13 @@ function boot(data) {
     const legacyAmiga = page === 'compare' && selection === 'amiga';
     state.query = legacyAmiga ? 'Amiga 1200' : comparison?.[3] || '';
     state.slide = Math.max(0, slides.findIndex(d => focus ? d.id === focus : legacyAmiga && d.platform === state.query));
-    main.innerHTML = '<section class="feature" aria-label="Featured demos">' + feature() + '</section>' +
-      '<section class="archive"><div class="between"><div><h2>Demo archive <sup id="count" aria-live="polite"></sup></h2>' +
+    main.innerHTML = '<section class="feature" aria-label="Featured demos" aria-roledescription="carousel"></section>' +
+      '<section class="archive wrap" id="archive" tabindex="-1"><div class="between"><div><h2>Demo archive <sup id="count" aria-live="polite"></sup></h2>' +
       '<p class="limit">One executable per demo, up to 64 KB (65,536 bytes) including embedded assets.</p></div>' +
       '<input type="search" aria-label="Search demos, models, platforms and harnesses" placeholder="Search demo, model or platform…"></div>' +
       '<div id="results"></div><p class="note">Model release dates from <a href="https://models.dev/">Models.dev ↗</a>. Build time includes testing. ' +
       '* Recorded OpenRouter cost. Other costs are API estimates. <a href="catalog.json" download>Download JSON ↓</a></p></section>';
+    stopHero = mountHero(main.querySelector('.feature'), slides, state);
     main.querySelector('input').value = state.query;
     drawTable();
     return comparison;
@@ -151,6 +143,17 @@ function boot(data) {
       '<div class="strip">' + [0,1,2].map(n => '<button data-frame="' + n + '" aria-label="View still ' + (n+1) + '"><img src="' + still(d,n) + '" alt=""></button>').join('') +
       '<span>' + (d.youtubeId ? '<a href="https://youtu.be/' + d.youtubeId + '">YouTube ↗</a>' : 'Stills · YouTube pending') + '</span></div></div>';
   }
+  function playRecording(d) {
+    const url = ytURL(d.youtubeId);
+    if (!url) return;
+    const player=document.createElement('iframe');
+    player.title=d.title+' on YouTube';
+    player.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+    player.allowFullscreen=true;
+    player.referrerPolicy='strict-origin-when-cross-origin';
+    player.src=url;
+    main.querySelector('.screen').replaceChildren(player);
+  }
   function detail(d) {
     const paired = d.portOf ? get(d.portOf) : runs.find(r => r.portOf === d.id);
     const comparison = comparisonFor([d]);
@@ -183,13 +186,17 @@ function boot(data) {
   }
   const route = () => location.hash.slice(1).split('/');
   function render() {
-    const [page,id] = route();
+    const [page,id,action] = route();
     const d = page === 'run' && get(id);
+    stopHero?.();
+    stopHero = null;
+    document.body.classList.toggle('showcase', !d);
     const comparison = d ? detail(d) : gallery();
+    if (d && action === 'watch') playRecording(d);
     document.title = (d ? d.title + ' · ' + d.model : comparison?.[1] || '64K experiments') + ' · DemoLab';
     const target = comparison && !comparison[3] && main.querySelector('#' + comparison[0]);
     if (target) target.scrollIntoView();
-    else if (page === 'about' || page === 'compare') main.querySelector('.archive').scrollIntoView();
+    else if (page === 'about' || page === 'compare' || page === 'archive') main.querySelector('.archive').scrollIntoView();
     else window.scrollTo(0,0);
   }
   main.addEventListener('input', e => {
@@ -202,12 +209,7 @@ function boot(data) {
   main.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
-    const {move,key,frame} = b.dataset;
-    if (move) {
-      state.slide=(state.slide + Number(move) + slides.length) % slides.length;
-      document.querySelector('.feature').innerHTML=feature();
-      document.querySelector('[data-move="' + move + '"]').focus({preventScroll:true});
-    }
+    const {key,frame} = b.dataset;
     if ('clear' in b.dataset) {
       const input = main.querySelector('input[type=search]');
       state.query = input.value = '';
@@ -230,15 +232,7 @@ function boot(data) {
       screen.replaceChildren(img);
       if (d.youtubeId) screen.insertAdjacentHTML('beforeend','<button class="button" data-play>▶ &nbsp; Play on this page</button>');
     }
-    if ('play' in b.dataset && ytURL(d.youtubeId)) {
-      const player=document.createElement('iframe');
-      player.title=d.title+' on YouTube';
-      player.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
-      player.allowFullscreen=true;
-      player.referrerPolicy='strict-origin-when-cross-origin';
-      player.src=ytURL(d.youtubeId);
-      b.parentElement.replaceChildren(player);
-    }
+    if ('play' in b.dataset) playRecording(d);
   });
   window.addEventListener('hashchange',render);
   render();

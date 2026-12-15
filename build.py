@@ -76,6 +76,13 @@ def build():
     (OUT/'sources').mkdir()
     for d in records:
         slug = d['id']
+        if (OUT/'hero'/f'{slug}.mp4').is_file():
+            d['preview'] = {}
+            for ext in ('mp4', 'jpg'):
+                asset = OUT/'hero'/f'{slug}.{ext}'
+                version = sha256(asset.read_bytes()).hexdigest()[:16]
+                target = asset.rename(asset.with_name(f'{slug}.{version}.{ext}'))
+                d['preview'][ext] = target.relative_to(OUT).as_posix()
         src = ROOT/'demos'/slug
         with ZipFile(OUT/'sources'/f'{slug}.zip','w') as archive:
             for path in sorted(src.rglob('*')):
@@ -91,7 +98,7 @@ def build():
     # A previous visit may have cached scripts beyond the lifetime of the HTML.
     index = OUT/'index.html'
     html = index.read_text()
-    for asset in ('style.css', 'catalog.js', 'app.js'):
+    for asset in ('style.css', 'catalog.js', 'hero.js', 'app.js'):
         version = sha256((OUT/asset).read_bytes()).hexdigest()[:16]
         html = html.replace(f'"{asset}"', f'"{asset}?v={version}"')
     index.write_text(html)
