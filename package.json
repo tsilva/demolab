@@ -1,0 +1,9 @@
+{
+  "name": "demolab",
+  "private": true,
+  "scripts": {
+    "build": "python3 build.py",
+    "dev": "python3 build.py --serve",
+    "test": "python3 build.py && node --test tests/*.test.js"
+  }
+}

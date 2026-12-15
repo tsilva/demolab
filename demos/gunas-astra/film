@@ -1,0 +1,89 @@
+kernel void build(M m[[buffer(0)]],constant float& t[[buffer(1)]],uint i[[thread_position_in_grid]]){
+ if(i==0){m.instances=1;m.base=3;if(t>=0)m.cam=camera(t);}
+ if(t<0)city(m,i);
+ else if(t>=96.&&t<128.)return;
+ else {actors(m,i,t);extra(m,i,t);showtime(m,i,t);}
+}
+F grade(F c){
+ return pow(sat(c*(2.51*c+.03)/(c*(2.43*c+.59)+.14)),F(.54));
+}
+F cover(F c,float depth,float shadow,V q,float t,float e){
+ float r=length(q);
+ float angle=atan2(q.y,q.x);
+ float k=fract(t*.25);
+ float turn=angle+.082*sin(t*2.7);
+ F paper=F(1.,.945,.764),ink=F(.025,.013,.105);
+ F tone=t<36.||t>=156.?F(.018,.771,.958):(t<40.||t>=152.?F(1.,.065,.144):F(1.,.622,.01));
+ float lightning=fract(18.*turn/PI+.173*r);
+ float cut=.60+.27*cos(7.*angle+2.)+.07*sin(29.*angle);
+ V dots=fract(rot(q,.54)*V(51.,51.))-.5;
+ float dotter=length(dots);
+ float lum=dot(c,F(.26,.56,.18));
+ F print=mix(ink,tone,S(.24,.26,lum+dotter*.38));
+ print=mix(print,paper,S(.77,.793,lum+.29*dotter));
+ float v=step(.73,lightning)*S(.36,1.58,r);
+ F rays=mix(tone,paper,v*.94);
+ rays=mix(rays,ink,.23*step(dotter,.15)*S(.35,.76,r));
+ float line=step(abs(r-cut),.014);
+ rays=mix(rays,paper,line);
+ if(shadow<2.5)rays=ink;
+ if(depth<2.55)rays=mix(c,print,.84)*(1.-.56*e);
+ return rays;
+}
+fragment C printFilm(Art v[[stage_in]],texture2d<float> im[[texture(0)]],D Mesh& dyn[[buffer(1)]]){
+ Cam a=dyn.cam;V uv=v.uv,q=uv*2.-1.,p=q*V(ar,1.);
+ float t=a.t,r=length(p);
+ float grain=h(uint(v.p.x)+1600u*uint(v.p.y)+uint(t*18.)*78611)-.5;
+ if(t>=96.&&t<128.)return C(porcelain(q,t,a.bass)+grain*.031,1.);
+ float rush=(t>=64.&&t<80.||t>=128.&&t<136.)?1.:0.;
+ float drop=(t>=48.&&t<96.||t>=128.&&t<160.)?1.:0.;
+ float hit=drop*exp(-7.*fract(t*.5)*2.);
+ float tr=0.;
+ if(t>7.){
+ float phase=fract(t*.125)*8.;
+ tr=1.-S(.0,.48,min(phase,8.-phase));
+ }
+ float warp=rush*.056+hit*.027;
+ uv=.5+.5*q*(1.-warp*dot(q,q)-.023*hit-.034*tr);
+ C b=im.sample(smp,uv);
+ F c=b.rgb;
+ float edge=abs(dfdx(b.a))+abs(dfdy(b.a));
+ edge=S(.025,.065,edge/max(.01,b.a));
+ float shift=tr*.004+.0021*hit+.0012*rush;
+ if(shift>0.){
+   c.r=im.sample(smp,uv+q*shift).r;
+   c.b=im.sample(smp,uv-q*shift).b;
+ }
+ if(rush+tr>.01){
+ F a=0.;
+ for(int i=1;i<=5;i++)a+=im.sample(smp,uv-q*float(i)*.0053*(rush+.65*tr),level(1.)).rgb;
+ c=mix(c,.2*a,sat(r*.215)*(rush+tr*.4));
+ }
+ F glow=im.sample(smp,uv,level(4.)).rgb+im.sample(smp,uv,level(6.)).rgb;
+ c+=(.046+a.night*.069+.076*hit)*glow;
+ c*=1.-.46*edge;
+ c*=.93-.229*dot(q,q)+.12*hit;
+ c=grade(c);
+ if((t>=32.&&t<44.)||t>=152.&&t<160.){
+ float k=fract(t*.25);
+ float depth=im.sample(smp,uv-V(.013,.023)).w;
+ c=mix(c,cover(c,b.a,depth,p,t,edge),S(.656,.77,k));
+ }
+ if((t>60.&&t<64.)||(t>=136.&&t<144.)){
+  float speed=sin(t*3.);
+  float dust=pow(sat(sin(547.*atan2(p.y,p.x)+speed)),12.);
+  c+=dust*S(.97,2.,r)*F(.26,.145,.127)*(.34+.6*a.bass);
+ }
+ if(t>=8.&&t<16.||t>=176.){
+ float l=t>=176.?t-176.:t-8.;
+ float impact=exp(-6.*l);
+ float scale=349.-9.*exp(-5.*fract(t*.5))-162.*impact+16.*exp(-2.*l)*sin(l*8.);
+ c*=.86;
+ if(t>=176.)c*=1.-S(8.,13.,l);
+ c=logo(c,uv,t,scale);
+ }
+ c+=.045*grain;
+ c+=F(1.,.79,.44)*(.15*tr+.17*step(63.5,t)*exp(-6.*fract(t/32.)*32.));
+ c*=S(0.,1.5,t)*(1.-S(189.,191.91,t));
+ return C(c,1);
+}

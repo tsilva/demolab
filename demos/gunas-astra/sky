@@ -1,0 +1,86 @@
+constant sampler smp(filter::linear,mip_filter::linear,address::clamp_to_edge);
+F atmosphere(Cam a,F d){
+ float y=d.y,ns=a.night;
+ float s=distance(a.sun,d);
+ float v=sat(y*1.6);
+ F color=mix(mix(F(1.6,.35,.075),F(.64,.078,.28),S(.0,.32,y)),F(.09,.046,.29),S(.16,.85,y));
+ color=mix(color,mix(F(.29,.035,.28),F(.005,.007,.08),sqrt(v)),ns);
+ color+=mix(F(1,.38,.07),F(.08,.38,.55),ns)*exp(-s*4.)*2.;
+ float sun=1.-S(.139,.141,s);
+ color=mix(color,mix(F(4.,2.,.57),F(1.,2.,3.),ns),sun);
+ if(y>.004){
+ V t=d.xz/(y+.04);t.x+=a.t*.04;
+ t*=V(1.6,3.8);
+ float cloud=n(t)*.5+.25*n(t*2.15)+.15*n(t*4.4)+.1*n(t*9.);
+ float rim=S(.45,.54,cloud);
+ color=mix(color,mix(F(1.75,.57,.31),F(.15,.064,.305),S(.47,.59,cloud+y*.1))*(1.-ns*.82),rim*S(0.,.09,y)*.87);
+ float star=h(uint(int(d.x*480.))+2931u*uint(int(d.y*480.)));
+ color+=ns*step(.998,star)*S(.05,.4,y)*(1.-sun);
+ }
+ float hills=.048+.035*sin(11.*d.x+6.*d.z)+.032*n(d.xz*20.)+.015*n(d.xz*64.);
+ color=mix(F(.42,.13,.28)*(1.-ns*.74),color,S(hills,hills+.003,y));
+ return color;
+}
+F mist(Cam a,F d){return mix(F(.36,.102,.22)+F(.3,.14,.035)*pow(sat(dot(d,a.sun)),10.),F(.115,.033,.24),a.night);}
+fragment C shade(Vary v[[stage_in]],texture2d<float> back[[texture(0)]],D Mesh& dyn[[buffer(1)]]){
+ Cam a=dyn.cam;F p=v.p;
+ bool mirror=back.get_width()>1000;
+ V uv=v.pos.xy/V(mirror?800:1600,mirror?450:900);
+ F rd=ray(a,uv);float t=a.t,ns=a.night;
+ if(p.y<0.)discard_fragment();
+ if(mirror)rd.y*=-1.;
+ if(v.col==0xffffffff){
+ if(mirror||rd.y>=-.0001)return C(atmosphere(a,rd),500.);
+ float len=-a.eye.y/rd.y;
+ p=a.eye+rd*len;
+ V q=p.xz*V(.64,3.);
+ float wave=n(q+V(t*.18,t*.37))-.5+.5*n(q*2.6-t*.36)-.25+.23*n(q*6.+t*.4);
+ V dist=V(.013*wave,.023*wave+.004*sin(q.y*4.+t));
+ V ref=uv+dist*(.28+sat(75./len));
+ F c=back.sample(smp,ref).rgb;
+ float spec=pow(sat(dot(normalize(F(rd.x,-rd.y+wave*.48,rd.z)),a.sun)),90.);
+ float glint=S(.48,.65,wave+.12*sin(q.y*9.));
+ c=c*F(.68,.67,.84)+mix(F(.007,.045,.086),F(.002,.013,.05),ns)+glint*F(.25,.19,.15)+spec*F(2.4,1.4,.28)*(.26+glint*3.)*(1.-ns*.75);
+ return C(c,len);
+ }
+ F normal=faceforward(v.n,rd,v.n);
+ int mat=v.col>>24;
+ float diff=dot(normal,a.sun);
+ F base=rgb(v.col);base*=base;
+ float len=distance(a.eye,p);
+ float amb=normal.y*.34+.66;
+ F light=mix(F(.59,.55,.85),F(.13,.135,.38),ns)*amb+mix(F(1.5,.75,.32),F(.35,.29,.88),ns)*sat(diff);
+ F c=base*light;
+ if(mat==1||mat==8)c=rgb(v.col)*(mat==1?2.45:(.12+ns*2.2));
+ if(mat==2){float f=reflect(rd,normal).y;c=F(1.,.51,.075)*(.42+2.7*pow(abs(f),5.)+1.4*step(.03,f)+2.*pow(sat(dot(reflect(rd,normal),a.sun)),16.));}
+ if(mat==3)c=mix(base*F(.42,.53,1.05),base*F(2.2,1.2,.46),ns);
+ if(mat==5||mat==6||mat==7){
+ V u=abs(normal.z)>.65?p.xy:p.zy;
+ if(mat!=5)u=p.xz;
+ float atten=1.-S(30.,130.,len);
+ if(mat==5){
+ V a=fract(u*2.)-.5;
+ float g=length(a);
+ float pattern=step(.24,g)*step(g,.29)+step(abs(a.x)+abs(a.y),.16);
+ c*=1.-atten*.35*pattern;
+ }else if(mat==6)c*=.85+.15*sin(u.x*32.)*atten;
+ else {
+ V f=u*V(1.8,3.6);f.x+=.5*floor(f.y);V r=abs(fract(f)-.5);
+ float tile=n(floor(f));
+ c*=(.55+.48*tile+.18*step(.37,r.y))*(1.-.52*S(.46,.498,max(r.x,r.y)));
+ c+=F(.35,.11,.08)*pow(sat(dot(reflect(rd,normal),a.sun)),14.)*tile;
+ }
+ }
+ if(mat==9||mat==10){
+ float rim=pow(sat(1.+dot(normal,rd)),3.);
+ float l=dot(normal,normalize(F(-.52,.62,.56)));
+ c=base*(F(.44,.39,.61)*(.72+normal.y*.34)+F(.94,.69,.49)*smoothstep(.05,.18,l)+F(.45,.3,.22)*step(.78,l));
+ c=mix(c,c*F(.63,.59,.97)+F(.3,.015,.07)*sat(normal.x),ns);
+ c+=rim*mix(F(.11,.41,.69),F(1.45,.31,.043),step(0.,normal.x));
+ }
+ if(mat==7){
+ for(int j=-1;j<2;j++){V q=p.xz-V(float(j)*1.57,-68.-abs(float(j))*.54);c*=.12+.88*S(.29,1.1,length(q*V(1.,1.95)));}
+ }
+ float fog=1.-exp(-len*.0025);
+ return C(mix(c,mist(a,rd),fog),len);
+}

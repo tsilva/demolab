@@ -1,0 +1,2 @@
+set -e
+clang $FLAGS -arch arm64 -Oz -fno-stack-protector -ffast-math -mmacosx-version-min=14 -Wl,-no_data_const,-dead_strip -framework QuartzCore -framework Cocoa -framework Metal -framework MetalKit -framework AudioToolbox -lcompression -o run "$1" && strip -x run && codesign -f -s - run && size -m run && wc -c run

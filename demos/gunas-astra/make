@@ -1,0 +1,6 @@
+set -eu
+cat common sky town crew extras type blue cam film > score.metal
+compression_tool -encode -a lzma -i score.metal > score.xz
+wc -c score.*
+xxd -i score.xz > score.h
+sh b main.m

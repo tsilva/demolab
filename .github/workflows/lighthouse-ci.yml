@@ -1,0 +1,27 @@
+name: Lighthouse CI
+on:
+  workflow_run:
+    workflows: [Production delivery]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - name: Audit the public gallery
+        run: |
+          npm install --prefix "$RUNNER_TEMP/audit" --no-save --ignore-scripts --min-release-age=1 lighthouse@13.6.0
+          "$RUNNER_TEMP/audit/node_modules/.bin/lighthouse" https://demolab.tsilva.eu/ --chrome-flags="--headless" --output=json --output-path="$RUNNER_TEMP/report.json"
+          jq '.categories | map_values(.score)' "$RUNNER_TEMP/report.json"
+          jq -e '.finalDisplayedUrl == "https://demolab.tsilva.eu/" and .audits["http-status-code"].score == 1' "$RUNNER_TEMP/report.json"

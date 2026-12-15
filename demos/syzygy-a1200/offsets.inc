@@ -1,0 +1,15 @@
+.equ sky,assets+0
+.equ mountains,assets+14336
+.equ water,assets+22528
+.equ letters,assets+26624
+.equ outline,assets+27008
+.equ starlight,assets+27456
+.equ nebula,assets+35648
+.equ neon,assets+43840
+.equ sponge,assets+52032
+.equ skyline,assets+60224
+.equ quadrant,assets+76608
+.equ halo,assets+83648
+.equ surface,assets+91840
+.equ body,assets+95936
+.equ TOTAL,101344

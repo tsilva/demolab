@@ -1,0 +1,87 @@
+"""Generate a portable static gallery and a standalone source archive per demo."""
+import argparse
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import json
+import math
+from pathlib import Path
+import re
+import shutil
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+
+ROOT = Path(__file__).resolve().parent
+OUT = ROOT / 'dist'
+
+
+def validate(d):
+    assert re.fullmatch('[a-z0-9-]+', d['id'])
+    assert re.fullmatch('[0-9a-f]{64}', d['sha256'])
+    assert 0 < d['bytes'] <= 65536
+    assert d['youtubeId'] is None or re.fullmatch('[A-Za-z0-9_-]{11}', d['youtubeId'])
+    assert d['calls'] and d['duration'] > 0
+    prev = 0
+    for t, fresh, cached, output, reasoning, cost in d['calls']:
+        assert prev <= t <= d['seconds']
+        assert all(type(n) is int and n >= 0 for n in (fresh, cached, output, reasoning))
+        assert reasoning <= output and math.isfinite(cost) and cost >= 0
+        if d['rates']:
+            rates = d['rates']
+            estimate = (fresh*rates['uncached_input'] + cached*rates['cached_input'] + output*rates['output'])/1e6
+            assert math.isclose(estimate, cost, abs_tol=1e-10)
+        prev = t
+    for t, action in d['actions']:
+        assert 0 <= t <= d['seconds'] and action in {'Read','Edit','Shell','Tools','Build','Test / capture','Review frames'}
+    for n in range(3):
+        assert (ROOT/'site'/'stills'/f"{d['id']}-{n}.jpg").is_file()
+
+
+def build():
+    if not __debug__:
+        raise RuntimeError('Run without Python optimization to keep data checks enabled.')
+    records = []
+    for path in sorted((ROOT/'data').glob('*.json')):
+        d = json.loads(path.read_text())
+        assert path.stem == d['id']
+        validate(d)
+        records.append(d)
+    ids = {x['id'] for x in records}
+    assert ids == {f.name for f in (ROOT/'demos').iterdir() if f.is_dir()} and ids
+    videos = [x['youtubeId'] for x in records if x['youtubeId']]
+    assert len(videos) == len(set(videos))
+    if OUT.is_symlink():
+        raise ValueError('Refusing to build through a symlink')
+    if OUT.exists():
+        if not (OUT/'.demolab-build').is_file():
+            raise ValueError('Move the existing dist directory first')
+        shutil.rmtree(OUT)
+    shutil.copytree(ROOT/'site', OUT)
+    (OUT/'.demolab-build').touch()
+    (OUT/'sources').mkdir()
+    for d in records:
+        slug = d['id']
+        src = ROOT/'demos'/slug
+        with ZipFile(OUT/'sources'/f'{slug}.zip','w') as archive:
+            for path in sorted(src.rglob('*')):
+                if path.is_dir() or path.name == '.DS_Store':
+                    continue
+                assert not path.is_symlink() and not any(p.startswith('.') for p in path.relative_to(src).parts)
+                info = ZipInfo(f'{slug}/{path.relative_to(src)}')
+                archive.writestr(info, path.read_bytes(), compress_type=ZIP_DEFLATED)
+            assert archive.namelist() and archive.testzip() is None
+    data = json.dumps(records, ensure_ascii=False, separators=(',',':'), allow_nan=False)
+    (OUT/'catalog.json').write_text(data+'\n')
+    (OUT/'catalog.js').write_text('const catalog = '+data+';\n')
+    print(f'{len(records)} runs, {len(videos)} linked YouTube videos', flush=True)
+
+
+if __name__ == '__main__':
+    args = argparse.ArgumentParser()
+    args.add_argument('--serve', action='store_true')
+    args.add_argument('--port', default='auto')
+    options = args.parse_args()
+    build()
+    if options.serve:
+        from functools import partial
+        port = 0 if options.port == 'auto' else int(options.port)
+        with ThreadingHTTPServer(('127.0.0.1', port), partial(SimpleHTTPRequestHandler, directory=OUT)) as server:
+            print(f'http://127.0.0.1:{server.server_port}/', flush=True)
+            server.serve_forever()

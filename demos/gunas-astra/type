@@ -1,0 +1,117 @@
+float seg(V p,V a,V b){
+ V d=b-a;return length(p-a-d*sat(dot(p-a,d)/dot(d,d)));
+}
+float sq(V p,V halfsize){
+ V q=abs(p)-halfsize;return min(max(q.x,q.y),0.)+length(max(q,0.));
+}
+I float poly(V p,constant short2 *v,int count){
+ float d=1000.;bool inside=false;
+ V a=V(v[count-1]);
+ for(int i=0;i<count;i++){
+ V b=V(v[i]);
+ d=min(d,seg(p,a,b));
+ if((a.y>p.y)!=(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)inside=!inside;
+ a=b;
+ }return inside?-d:d;
+}
+// Each contour drawn on a 100 unit cap height
+constant short2 G0[]={{-22,-7},{56,0},{74,17},{67,33},{40,26},{28,32},{26,69},{46,75},{47,58},{34,59},{38,41},{79,38},{70,52},{68,92},{40,110},{-5,94},{1,22},{14,14}};
+constant short2 U0[]={{0,12},{34,3},{29,69},{44,69},{47,0},{79,-8},{70,11},{67,80},{43,99},{9,91}};
+constant short2 N0[]={{-5,3},{25,7},{47,48},{43,-5},{80,-10},{72,5},{69,94},{45,100},{24,58},{26,93},{-2,103},{5,21}};
+constant short2 A0[]={{-10,100},{11,20},{-4,9},{53,-1},{76,105},{46,96},{43,79},{23,81},{20,94}};
+constant short2 A1[]={{27,58},{34,28},{40,56}};
+constant short2 S0[]={{81,-10},{66,27},{33,24},{26,34},{67,50},{69,87},{21,107},{-10,81},{1,61},{26,79},{44,70},{1,52},{3,21},{20,6}};
+constant short2 crown[]={{-6,1},{18,17},{31,-9},{42,16},{69,-3},{56,32},{8,34}};
+constant short2 tail[]={{-37,125},{33,108},{120,103},{252,103},{397,112},{311,119},{148,118},{47,121},{-9,140},{1,127}};
+#define POLY(p,g) poly(p,g,sizeof(g)/sizeof(g[0]))
+I float name(V p){
+ float d=200.;
+ if(p.x<95.)d=POLY(p,G0);
+ if(p.x>49.&&p.x<170.)d=min(d,POLY(p-V(73,1),U0));
+ if(p.x>122.&&p.x<235.)d=min(d,POLY(p-V(144,-2),N0));
+ if(p.x>182.&&p.x<305.){
+ V q=p-V(215,0);
+ d=min(d,max(POLY(q,A0),-POLY(q,A1)));
+ }
+ if(p.x>253.)d=min(d,POLY(p-V(287,0),S0));
+ return d;
+}
+float star4(V p){
+ p=abs(p);return max(p.x,p.y)*.245+min(p.x,p.y);
+}
+// Condensed hand-set second line. One glyph per cell.
+float glyph(V p,int g){
+ float l=seg(p,V(0),V(0,10)),r=seg(p,V(6,0),V(6,10));
+ float top=seg(p,V(0),V(6,0)),bot=seg(p,V(0,10),V(6,10)),mid=seg(p,V(0,5),V(5,5));
+ float bowl=min(min(top,mid),seg(p,V(6,0),V(6,5)));
+ if(g==1)return min(min(l,seg(p,V(5,1),V(5,9))),min(seg(p,V(0),V(5,1)),seg(p,V(0,10),V(5,9))));
+ if(g==2)return min(min(seg(p,V(-.3,10),V(2.4,0)),seg(p,V(6.3,10),V(3.6,0))),seg(p,V(1,6),V(5,6)));
+ if(g==3)return min(min(l,bowl),seg(p,V(2,5),V(6,10)));
+ if(g==4)return seg(p,V(3,0),V(3,10));
+ if(g==5)return min(min(l,bowl),min(bot,seg(p,V(6,6),V(6,10))));
+ if(g==6)return min(min(l,mid),min(top,bot));
+ if(g==7)return min(min(l,r),min(top,bot));
+ if(g==8)return min(l,bowl);
+ if(g==9)return min(top,seg(p,V(3,0),V(3,10)));
+ if(g==10)return min(l,min(r,bot));
+ if(g==11)return min(l,min(min(top,bot),min(seg(p,V(6,5),V(6,10)),seg(p,V(3,5),V(6,5)))));
+ if(g==12)return min(l,bot);
+ return 100.;
+}
+constant int line1[]={1,2,0,3,4,5,6,4,3,2,0,1,7,0,8,7,3,9,7};
+constant int line2[]={8,7,3,9,10,11,2,12};
+F logo(F bg,V uv,float t,float scale){
+ V p=(uv-.5)*V(ar,1.)*scale+V(178,72);
+ p.y+=.063*(p.x-178.);
+ p.x+=.145*(p.y-64.);
+ F ink=F(.022,.012,.082),paper=F(1.,.955,.765),pink=F(1.,.075,.235),gold=F(1.,.69,.041);
+ F c=bg;float aa=scale/900.;
+ if(p.x< -80.||p.x>450.||p.y< -79.||p.y>210.)return c;
+ V q=rot(p-V(-14,-49),-.21);
+ float crownD=POLY(q,crown);
+ float trail=POLY(p,tail);
+ float d=name(p),off=name(p-V(3,9));
+ float mask=min(min(d,off),min(crownD,trail));
+ float splash=500.;
+ for(int i=0;i<34;i++){
+ V a=V(i%2==0?6:349,60)+V(106*h(i*7+1)-53.,158.*h(i*53)-79.);
+ splash=min(splash,length(p-a)-.6-4.*pow(h(i*9),2.));
+ }
+ mask=min(mask,splash+4.);
+ float key=min(mask+1.6,sq(p-V(178,136),V(174,14)));
+ float cut=1.-S(6.,6.+aa,key);
+ c=mix(c,paper,cut);
+ c=mix(c,ink,1.-S(4.5,4.5+aa,key));
+ if(splash<.0)c=ink;
+ if(off<0.)c=mix(F(.54,.014,.24),pink,step(.4,fract(p.x*.056)));
+ if(trail<0.&&p.y<122.)c=gold;
+ if(d<3.)c=ink;
+ float y=p.y+1.5*sin(p.x*.059+t*.15);
+ F fill=mix(paper,gold,S(4.,59.,y));
+ fill=mix(fill,F(1.,.30,.036),S(58.,101.,y));
+ fill=mix(fill,paper,.38*step(1.04,length(fract(p*.31)-.5)*2.)*S(16.,88.,y));
+ if(d> -3.)fill=paper;
+ if(d< -4.5&&d> -6.&&y>65.)fill=F(.95,.11,.016);
+ fill+=.29*pow(sat(1.-abs(fract((p.x+p.y*.57)*.0023-t*.086)-.5)*16.),3.);
+ c=mix(c,fill,1.-S(-aa,0.,d));
+ if(crownD<0.)c=crownD> -2.?paper:gold;
+ if(abs(p.y-136.)<15.){
+ V v=(p-V(10,125))/V(1.79,2.1);
+ int j=int(floor(v.x*.1));
+ if(j>=0&&j<19)c=mix(c,paper,1.-S(1.14,1.14+aa*.65,glyph(v-V(float(j)*10.+2.,0),line1[j])));
+ }
+ if(p.y>153.){
+ V v=(p-V(109,160))/V(1.25,1.29);
+ int j=int(floor(v.x/14.));
+ float g=99.;
+ if(j>=0&&j<8)g=glyph(v-V(float(j)*14.+4.,0),line2[j]);
+ if(abs(p.x-178.)>78.)g=min(g,sq(V(abs(p.x-178.)-110.,p.y-166),V(29,1.1)));
+ c=mix(c,ink,1.-S(1.6,2.6,g));c=mix(c,paper,1.-S(.93,1.45,g));
+ }
+ for(int i=0;i<4;i++){
+ V p1=p-(i==0?V(52,0):i==1?V(312,88):i==2?V(245,2):V(-1,76));
+ float size=3.7*pow(sat(sin(1.9*t+float(i)*3.9)),6.);
+ c+=F(1,.93,.67)*(1.-S(size,size+.8,star4(p1)));
+ }
+ return c;
+}

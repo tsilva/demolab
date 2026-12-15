@@ -1,0 +1,101 @@
+{
+  "id": "singularity-terra",
+  "title": "SINGULARITY",
+  "platform": "Mac",
+  "group": "Open theme",
+  "date": "2026-12-14",
+  "model": "GPT-6.1 Terra",
+  "modelId": "gpt-6.1-terra",
+  "effort": "high",
+  "prompt": "Write a mindblowing demo (demo scene style) in native ARM for this laptop, cannot go beyond 64kb, single executable, choose everything yourself, I trust your good judgement",
+  "brief": false,
+  "bytes": 52648,
+  "sha256": "61ec5469158de87384a3389c53a32180cde7e73406cd469b8909cd665c4e28d4",
+  "command": "sh build.sh",
+  "binary": "SINGULARITY",
+  "duration": 96.0,
+  "resolution": "1920×1080",
+  "fps": 30,
+  "audio": "Stereo",
+  "youtubeId": null,
+  "seconds": 100.038,
+  "rates": {
+    "uncached_input": 1,
+    "cached_input": 0.05,
+    "output": 5
+  },
+  "priceSource": "https://developers.openai.com/api/docs/pricing#standard",
+  "priceDate": "2026-12-14",
+  "calls": [
+    [
+      3.732,
+      26642,
+      0,
+      144,
+      17,
+      0.027362
+    ],
+    [
+      70.465,
+      489,
+      26639,
+      3567,
+      170,
+      0.01965595
+    ],
+    [
+      73.619,
+      3618,
+      27125,
+      105,
+      31,
+      0.00549925
+    ],
+    [
+      81.516,
+      2517,
+      30740,
+      305,
+      56,
+      0.005579
+    ],
+    [
+      95.693,
+      599,
+      33254,
+      266,
+      30,
+      0.0035917
+    ],
+    [
+      100.008,
+      327,
+      33850,
+      184,
+      73,
+      0.0029395
+    ]
+  ],
+  "actions": [
+    [
+      3.579,
+      "Build"
+    ],
+    [
+      68.675,
+      "Edit"
+    ],
+    [
+      73.549,
+      "Tools"
+    ],
+    [
+      80.147,
+      "Build"
+    ],
+    [
+      87.571,
+      "Build"
+    ]
+  ]
+}

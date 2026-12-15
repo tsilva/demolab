@@ -1,0 +1,163 @@
+constant uint denim[]={COAT+0x00a7cf,COAT+0x222141,COAT+0xe31b39};
+constant uint skin[]={SKIN+0xa85533,SKIN+0xe99056,SKIN+0xd07c4a};
+#define AT(x,y,z) (p+u*(x)+v*(y)+w*(z))
+I void head(M m,F p,int guy,float t,float yaw,float nod){
+ F u=turn(X,yaw),v=cos(nod)*Y+sin(nod)*turn(Z,yaw),w=cross(u,v);
+ uint sk=skin[guy],hat=guy==2?ICE:denim[guy],trim=guy==2?denim[guy]:ICE;
+ orb(m,p,F(.272,.322,.269),sk,16);
+ orb(m,AT(0.,-.12,.04),F(.23,.193,.206),sk,12);
+ tube(m,AT(0.,.021,-.012),AT(0.,.195,-.012),.276,.24,BLK,16);
+ for(float s=-1.;s<2.;s+=2.){
+ orb(m,AT(s*.268,-.033,0.),F(.055,.078,.046),sk);
+ orb(m,AT(s*.277,-.084,.033),F(.022),GOLD);
+ orb(m,AT(s*.278,-.084,.051),F(.013),LIT+WHITE,6);
+ block(m,AT(s*.236,.007,.109),u*.015,v*.102,w*.024,BLK);
+ }
+ // Nose and jaw
+ tri(m,AT(-.039,-.09,.255),AT(.039,-.09,.255),AT(0.,-.066,.322),SKIN+0xb55737);
+ for(float s=-1.;s<2.;s+=2.)
+ tri(m,AT(s*.039,-.09,.255),AT(0.,.036,.271),AT(0.,-.066,.322),sk);
+ if(guy!=0){
+ for(int i=-4;i<=4;i++){
+ float j=float(i)/4.,k=float(i+1)/4.;
+ F a=AT(.183*j,-.22+.065*j*j,.24-.085*j*j);
+ F b=AT(.183*k,-.22+.065*k*k,.24-.085*k*k);
+ face(m,a,b,b-v*.065-w*.051,a-v*.065-w*.051,BLK);
+ }
+ block(m,AT(.0,-.268,.13),u*.093,v*.036,w*.048,BLK);
+ }
+ bar(m,AT(-.086,-.158,.23),AT(.092,-.152,.23),.014,BLK);
+ if(guy!=2)for(float s=-1.;s<2.;s+=2.)bar(m,AT(0.,-.116,.261),AT(.11*s,-.138,.231),.017,BLK);
+ // Sports shades
+ uint frame=guy==1?GOLD:BLK;
+ bar(m,AT(-.065,.017,.298),AT(.065,.017,.298),.014,frame);
+ for(float s=-1.;s<2.;s+=2.){
+ F a=AT(.017*s,.064,.299),b=AT(.26*s,.086,.20),c=AT(.212*s,-.055,.223),d=AT(.056*s,-.071,.291);
+ face(m,a,b,c,d,0x08051c);
+ face(m,mix(a,d,.19),mix(b,c,.19),mix(b,c,.55),mix(a,d,.55),guy==0?0x0098bc:0x502453);
+ bar(m,a,b,.016,frame);bar(m,b,c,.011,frame);bar(m,c,d,.012,frame);bar(m,d,a,.01,frame);
+ bar(m,b,AT(.277*s,.046,-.034),.013,frame);
+ bar(m,mix(a,b,.72)+w*.007,mix(c,d,.53)+w*.007,.008,ICE);
+ }
+ if(guy==0){
+ tube(m,AT(0.,.105,0.),AT(0.,.233,0.),.306,.30,hat,16);
+ orb(m,AT(0.,.209,0.),F(.297,.19,.298),hat,16);
+ tube(m,AT(0.,.133,0.),AT(0.,.18,0.),.31,.31,trim,16);
+ }else{
+ tube(m,AT(0.,.126,0.),AT(0.,.32,0.),.316,.28,hat,16);
+ tube(m,AT(0.,.32,0.),AT(0.,.37,0.),.28,.19,hat,16);
+ orb(m,AT(0.,.378,0.),F(.038,.021,.038),trim);
+ F axis=guy==2?-w:w;
+ for(int i=-6;i<6;i++){
+ float j=float(i)/6.,k=j+.166667;
+ F a=p+u*.318*j+v*(.116-.059*j*j),b=p+u*.318*k+v*(.116-.059*k*k);
+ F c=a+axis*(.495-.27*j*j),d=b+axis*(.495-.27*k*k);
+ face(m,a,b,d,c,hat);
+ face(m,c,d,d-v*.019,c-v*.019,trim);
+ }
+ // custom triple slash badge
+ for(int j=-1;j<2;j++){
+ F q=AT(float(j)*.048,.227,.303);
+ rect(m,q,u*.016,v*(.053-.012*abs(float(j)))+u*.024,trim);
+ }
+ }
+}
+I void suit(M m,int guy,float t){
+ float j=float(guy-1),dance=S(47.,49.,t)*(1.-S(159.,164.,t));
+ float B=PI*t, step1=sin(B+j*.43),groove=cos(2.*B+.36*j);
+ float lean=(.052+.103*dance)*step1;
+ float bob=.057*groove-.075*dance;
+ F base=F(j*1.57,3.015,-68.-abs(j)*.54);
+ uint cloth=denim[guy],stripe=ICE;
+ F hip=base+F(lean,.89+.56*bob,0.);
+ F shoulder=base+F(lean*1.55,1.431+bob,.052+.041*sin(B));
+ F neck=shoulder+Y*.133;
+ F U=normalize(cross(shoulder-hip,Z)),Vv=normalize(shoulder-hip);
+ tube(m,hip-Y*.13,shoulder,.316,.376,cloth,16);
+ orb(m,shoulder-Y*.032,F(.383,.17,.30),cloth,14);
+ tube(m,hip-Y*.11,hip-Y*.042,.324,.325,BLK,16);
+ tube(m,shoulder,neck+Y*.1,.18,.14,skin[guy],14);
+ tube(m,shoulder-Y*.017,neck,.316,.24,cloth,16);
+ tube(m,neck-Y*.019,neck,.252,.248,stripe,16);
+ bar(m,hip+.33*Z,shoulder+.38*Z,.011,stripe);
+ for(float s=-1.;s<2.;s+=2.){
+ F heel=base+F(s*(.29+.078*j)+.095*dance*step1,.145,s*j*.089);
+ F knee=mix(hip,heel,.5)+F(.131*s,.01,.134-bob+.088*step1*dance);
+ F thigh=hip+X*.165*s;
+ tube(m,thigh,knee,.198,.157,cloth);
+ orb(m,knee,F(.161),cloth);
+ tube(m,knee,heel,.156,.121,cloth);
+ tube(m,heel,heel+Y*.079,.13,.136,BLK);
+ for(int i=-1;i<=1;i++){
+   float z=.054+.036*float(i);
+   F b=knee+F(.149*s,0.,z);
+   bar(m,thigh+F(.189*s,0.,z),b,.011,stripe);
+   bar(m,b,heel+F(.119*s,0.,z),.011,stripe);
+ }
+ F toe=heel+F(.127*s,-.028,.24);
+ tube(m,heel,toe,.137,.143,ICE);
+ orb(m,toe,F(.15,.102,.14),ICE);
+ F mid=(heel+toe)*.5;
+ block(m,mid-Y*.08,F(.122,0.,-.062*s),Y*.046,F(.103*s,0.,.204),BLK);
+ block(m,mid-Y*.057,F(.139,0.,-.07*s),Y*.032,F(.114*s,0.,.222),ICE);
+ for(int i=1;i<=3;i++)
+ bar(m,heel+F(-.05,.116,.048*float(i)),heel+F(.098,.116,.048*float(i)),.012,cloth);
+ F a=shoulder+U*s*.32;
+ float sw=sin(B*.5+j+1.4*s),raise=dance*smoothstep(-.45,.9,sw);
+ F el=a+F(s*(.192+.135*raise),-.297+.3*raise,.129);
+ F hand=el+F(-s*(.299-.258*raise),-.096+.46*raise,.245+.044*groove);
+ if(guy==1&&t<48.)hand=shoulder+F(-.137*s,-.174+.078*s,.534);
+ if(guy==0&&s<0.)hand+=F(-.18,-.224,-.15);
+ if(guy==2&&s>0.&&t<48.)hand+=F(.138,.392,.0);
+ orb(m,a,F(.192),cloth);
+ tube(m,a,el,.19,.145,cloth,12);
+ orb(m,el,F(.148),cloth);
+ tube(m,el,hand,.149,.106,cloth,12);
+ for(int i=-1;i<=1;i++){
+   float z=.064+float(i)*.041;
+   F k=el+F(s*.137,.0,z);
+   bar(m,a+F(s*.168,.067,z),k,.012,stripe);
+   bar(m,k,hand+F(s*.101,.0,z),.012,stripe);
+ }
+ F d=normalize(hand-el);
+ tube(m,hand-d*.063,hand+d*.003,.112,.111,BLK);
+ tube(m,hand-d*.067,hand-d*.045,.115,.115,GOLD);
+ if(s<0.)orb(m,hand+Z*.114-d*.047,F(.06,.06,.021),GOLD);
+ hand+=d*.084;
+ orb(m,hand,F(.106,.102,.122),skin[guy]);
+ orb(m,hand-s*X*.073+Y*.057,F(.049,.05,.083),skin[guy]);
+ for(int f=-1;f<=1;f++)orb(m,hand+Z*.072+X*.044*float(f),F(.031,.058,.052),skin[guy],8);
+ }
+ for(int i=-11;i<11;i++){
+ float x=float(i)/11.,y=x+.090909;
+ F a=shoulder+F(.218*x,.343*abs(x)-.236,.423-.211*x*x);
+ F b=shoulder+F(.218*y,.343*abs(y)-.236,.423-.211*y*y);
+ tube(m,a,b,.018,.018,GOLD,6);
+ orb(m,a,F(.024),GOLD,6);
+ }
+ F med=shoulder+F(.026*step1,-.314,.424);
+ tube(m,med,med+Z*.034,.089,.089,GOLD,12);
+ bar(m,med+Z*.041+X*.039,med+Z*.041-X*.039,.011,BLK);
+ bar(m,med+Z*.041+Y*.057,med+Z*.041-Y*.057,.011,BLK);
+ head(m,neck+F(.01,.265,.025),guy,t,j*-.24+.21*sin(.5*B+j)+dance*.137, .085*groove+.081*step1-.03);
+}
+I void radio(M m,F p,float t){
+ box(m,p,F(.56,.31,.213),BLK);
+ box(m,p+Z*.206,F(.54,.29,.013),COAT+0x574864);
+ for(float s=-1.;s<2.;s+=2.){
+ F q=p+X*.315*s+Z*.233-Y*.036;
+ tube(m,q,q+Z*.026,.204,.204,GOLD,18);
+ tube(m,q+Z*.028,q+Z*.057,.188,.181,BLK,18);
+ tube(m,q+Z*.058,q+Z*(.083+.045*exp(-5.*fract(t))),.121,.064,COAT+0x474351,18);
+ bar(m,p+X*.32*s,p+X*.32*s+Y*.46,.031,BLK);
+ }
+ bar(m,p+F(-.32,.46,0),p+F(.32,.46,0),.03,BLK);
+ for(int i=-5;i<6;i++){
+ float b=float(i);
+ rect(m,p+F(.092*b,.229,.226),X*.035,Y*.023,fract(h(i)*8.+t*.73)<.54?lamp:BLK);
+ }
+}
+void actors(M m,uint i,float t){
+ if(i<3)suit(m,i,t);
+ if(i==0)radio(m,F(-.92,3.32,-67.82),t);
+}

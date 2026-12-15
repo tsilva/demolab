@@ -1,0 +1,10 @@
+{
+  "sourceRepository": "https://github.com/tsilva/private-skills",
+  "sourcePath": "skills/private-skills_setup-production-delivery/assets/production-delivery",
+  "sha256": {
+    "production_delivery.py": "ade3d105bc5f27a90c9d64ccc251fe4beb556bd6c4eb45a79998d5469f0fff02",
+    "test_production_delivery.py": "63a9c67ae3f6d126a097c050eb86096057e862c265ffe57342bf97dfdf46e6ad",
+    "production-delivery.yml": "5adefa81e2d192f4028f5a324190cae1e9d4669f3f754c3f35a9b15ebdcb4830",
+    "README.md": "7764fbf5841f7ce45d4457985f7babdb16b9f78f0ca30b05e4da6f0e467de691"
+  }
+}

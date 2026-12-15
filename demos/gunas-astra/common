@@ -1,0 +1,81 @@
+#include <metal_stdlib>
+using namespace metal;
+#define F float3
+#define V float2
+#define C float4
+#define I __attribute__((noinline))
+#define D device
+#define PI 3.14159265
+#define TAU 6.2831853
+#define sat saturate
+#define S smoothstep
+constant F X=F(1,0,0),Y=F(0,1,0),Z=F(0,0,1);
+V cs(float a){return V(cos(a),sin(a));}
+V rot(V p,float a){V r=cs(a);return p*r.x+V(-p.y,p.x)*r.y;}
+F turn(F p,float a){p.xz=rot(p.xz,a);return p;}
+F rgb(uint x){return F((uint3(x)>>uint3(16,8,0))&255u)/255.;}
+float h(uint a){a=(a^(a>>16))*0x7feb352du;a=(a^(a>>15))*0x846ca68bu;return float(a^(a>>16))*2.3283064e-10;}
+float n(V p){V f=fract(p);f=f*f*(3.-2.*f);uint a=as_type<uint>(int(floor(p.x))+941*int(floor(p.y)));return mix(mix(h(a),h(a+1),f.x),mix(h(a+941),h(a+942),f.x),f.y);}
+struct Cam{ F eye,right,up,front,sun;float focal,t,night,bass,flash;};
+struct Point{packed_float3 p;uint norm,col;};
+struct Mesh{atomic_uint count;uint instances,base,pad;Cam cam;Point list[1];};
+struct Vary{C pos[[position]]; F p,n;uint col[[flat]];};
+constant float ar=1.7777778;
+F ray(Cam a,V uv){V p=uv*2.-1.;return normalize(a.front*a.focal+a.right*p.x*ar-a.up*p.y);}
+vertex Vary vert(uint i[[vertex_id]],D const Mesh&m[[buffer(0)]],D const Mesh&dyn[[buffer(1)]],constant int& k[[buffer(2)]]){
+ Cam a=dyn.cam;
+ if(i<3)return {C((i==1?3.:-1.),(i==2?3.:-1.),1,1),F(0),F(0),0xffffffff};
+ Point v=m.list[i-3]; F p=v.p;F q=p-a.eye;
+ if(a.t>=80.&&a.t<96.&&p.y>=3.&&p.y<6.&&abs(p.x)<3.&&p.z> -70.&&p.z< -66.){p=(p-F(0,3,-68))*18.+F(0,3,-61);q=p-a.eye;}
+ if(k==1)q.y=-p.y-a.eye.y;
+ float w=dot(q,a.front);
+ return {C(dot(q,a.right)*a.focal/ar,dot(q,a.up)*a.focal,w-.045,w),p,unpack_snorm4x8_to_float(v.norm).xyz,v.col};
+}
+struct Art{C p[[position]];V uv;};
+vertex Art page(uint i[[vertex_id]]){V uv=V(i==1?2.:0.,i==2?2.:0.);return {C(uv*V(2,-2)+V(-1,1),0,1),uv};}
+#define M D Mesh&
+#define LIT 0x1000000
+#define GOLD 0x2000000
+#define GLASS 0x3000000
+#define SEA 0x4000000
+#define WALL 0x5000000
+#define TILE 0x6000000
+#define ROAD 0x7000000
+#define NEON 0x8000000
+#define SKIN 0x9000000
+#define COAT 0xa000000
+#define BLK (COAT+0x10102a)
+#define ICE (COAT+0xfaffff)
+#define INK 0x11112b
+#define WHITE 0xfff1d8
+I void face(M m,F a,F b,F c,F d,uint color,bool tri=false){
+ uint i=atomic_fetch_add_explicit(&m.count,tri?3:6,memory_order_relaxed);
+ uint nm=pack_float_to_snorm4x8(C(normalize(cross(b-a,c-a)),0));
+ D Point* v=m.list+i;
+ v[0]={packed_float3(a),nm,color};v[1]={packed_float3(b),nm,color};v[2]={packed_float3(c),nm,color};
+ if(!tri){v[3]=v[0];v[4]=v[2];v[5]={packed_float3(d),nm,color};}
+}
+void tri(M m,F a,F b,F c,uint col){face(m,a,b,c,c,col,true);}
+I void rect(M m,F p,F x,F y,uint c){face(m,p-x-y,p+x-y,p+x+y,p-x+y,c);}
+I void block(M m,F p,F x,F y,F z,uint c){
+ for(int i=-1;i<=1;i+=2){
+ rect(m,p+float(i)*z,x,y,c);rect(m,p+float(i)*y,x,z,c);rect(m,p+float(i)*x,y,z,c);}
+}
+void box(M m,F p,F r,uint c){block(m,p,r.x*X,r.y*Y,r.z*Z,c);}
+F side(F d){return normalize(cross(d,abs(d.z)<.92?Z:X));}
+I void bar(M m,F a,F b,float r,uint c){
+ F y=(b-a)*.5,x=side(normalize(y));block(m,(a+b)*.5,r*x,y,r*normalize(cross(x,y)),c);
+}
+I void tube(M m,F a,F b,float r,float s,uint c,int N=10){
+ F y=normalize(b-a),x=side(y),z=cross(x,y),u=x;
+ for(int i=1;i<=N;i++){V l=cs(TAU*float(i)/float(N));F v=l.x*x+l.y*z;
+ face(m,a+u*r,b+u*s,b+v*s,a+v*r,c);
+ tri(m,b,b+u*s,b+v*s,c);tri(m,a,a+u*r,a+v*r,c);u=v;}
+}
+I void orb(M m,F p,F r,uint c,int N=10){
+ for(int i=0;i<N;i++){V a=cs(float(i)*TAU/float(N)),b=cs(float(i+1)*TAU/float(N));
+ F u=F(a.x,0,a.y),v=F(b.x,0,b.y),j=p-Y*r.y,k=j;
+ for(int l=1;l<=N/2;l++){V w=cs(PI*(float(l)*2./float(N)-.5));
+ F f=p+r*(u*w.x+Y*w.y),g=p+r*(v*w.x+Y*w.y);
+ face(m,j,k,g,f,c);j=f;k=g;}
+ }}

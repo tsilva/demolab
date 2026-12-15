@@ -1,0 +1,174 @@
+constant uint iron=0x20243a,steel=0x514559,stone=0xb09083,lamp=LIT+0xff9239;
+F arch(float z,float side,float top){
+ float k=z/66.;
+ return F(48.+side*(3.25+3.1*k*k),43.-37.*k*k-3.15*top,z);
+}
+I void bridge(M m,int i){
+ float z=float(i-32)*2.0625;
+ for(float s=-1.;s<2.;s+=2.){
+ F a=arch(z,s,0),b=arch(z+2.0625,s,0),c=arch(z,s,1),d=arch(z+2.0625,s,1);
+ bar(m,a,b,.30,iron);bar(m,c,d,.24,iron);
+ bar(m,a,c,.115,iron);bar(m,a,d,.10,steel);bar(m,c,b,.095,iron);
+ bar(m,a,arch(z,-s,0),.12,iron);
+ bar(m,c,arch(z+2.0625,-s,1),.115,iron);
+ bar(m,c-.25*Y,d-.25*Y,.054,NEON+0xff6617);
+ if(i%4==0){
+   F p=F(48.+s*3.1,9,z);
+   bar(m,p,c,.126,iron);bar(m,p+Y*1.1,p+Y*1.68,.112,lamp);
+   F e=F(a.x,44,z);
+   if(a.y<42){
+     bar(m,a,e,.23,iron);
+     for(float j=a.y;j<43.;j+=4.5){
+        F x=F(a.x,j,z);
+        bar(m,x-Z,x+Z+Y*min(4.5,44.-j),.104,steel);
+        bar(m,x+Z,x-Z+Y*min(4.5,44.-j),.104,iron);
+     }
+     bar(m,a-Z,e-Z,.17,iron);bar(m,a+Z,e+Z,.17,iron);
+   }
+ }
+ for(int level=0;level<2;level++){
+ float y=level==0?44:7.3;
+ F p=F(48.+s*3.9,y,z);
+ bar(m,p,p+1.6*Y+2.0625*Z,.105,steel);bar(m,p+1.6*Y,p+2.0625*Z,.1,iron);
+ bar(m,p,p+1.55*Y,.12,iron);
+ bar(m,p+Y*1.6,p+Y*2.9,.05,iron);
+ if(i%4==0){
+   bar(m,p+Y*2.9,p+Y*5.8,.085,iron);
+   tube(m,p+Y*5.8,p+Y*6.4,.15,.25,lamp,6);
+   bar(m,p+Y*6.4,p+Y*6.6,.24,iron);
+ }
+ }
+ }
+ if(i<2){
+ float s=i==0?-1.:1.;
+ for(int l=0;l<2;l++){
+ F p=F(48,l==0?44.:7.3,0);
+ box(m,p+Y*1.67,F(4.04,.24,68),steel);
+ box(m,p,F(4.1,.22,67),iron);
+ for(int j=0;j<4;j++)box(m,p+F(s*3.96,2.+float(j)*.32,0),F(.07,.04,66),j==0?NEON+0xff8438:iron);
+ box(m,p+F(s*1.4,1.93,0),F(.12,.04,66),0xeeeecc);
+ }
+ for(int j=0;j<4;j++){
+ F p=F(48,22,s*(68.+float(j)*12.));
+ box(m,p,F(6.7,22.,2.8),stone);
+ for(int yi=0;yi<=5;yi++){
+ F u=p+Y*(float(yi)*6.33-16.);
+ box(m,u,F(6.96,.29,2.95),0xceae93);
+ for(float side=-1.;side<2.;side+=2.){
+ rect(m,u+X*side*6.71+Y*2.7,Y*2.13,Z*1.6,0x645263);
+ rect(m,u+X*side*6.73+Y*2.57,Y*2.02,Z*1.42,0x917775);
+ }
+ }
+ for(int l=-1;l<=1;l++){F d=p+X*(float(l)*4.0)-s*Z*2.82;
+ box(m,d,F(.7,21.5,.65),0xd6b897);
+ }
+ box(m,p+Y*21.,F(7.5,1.,3.2),0xedd3ab);
+ box(m,p+F(0,22.,s*5.),F(4.3,1.9,6.1),iron);
+ }
+ }
+}
+constant uint colors[]={0xffac43,0xe85135,0xf5c996,0x498fa2,0xf9dfaa,0xe27b57,0xffd961,0xf9a099,0x8bc4bf,0xb84740,0xffe6c6};
+I void home(M m,uint i){
+ int row=i/54,ix=i%54-27;
+ int k=row%8;float s=row>=8?-1.:1.;
+ if(ix==6&&k<6)return;
+ float x=float(ix)*8.+(h(i*8)-.5)*.6,z=-s*(77.+float(k)*11.+h(i*43)*1.25);
+ float y=3.+float(k)*(s<0?4.7:7.4)+3.*sin(x*.06)*float(k)*.25;
+ int floors=2+int(h(23*i+34)*4.7);
+ if(s<0)floors=2+int(h(i)*2.4);
+ float height=float(floors)*3.2+.65;
+ F p=F(x,y,z),u=p+Y*height,w=Z*s;
+ uint c=colors[int(h(4+i*72)*10.99)],roof=TILE+(h(i+84)<.5?0xc8432d:0xf26a38);
+ box(m,p+Y*(height*.5-5.)-w*5.25,F(4.,height*.5+5.,5.25),c+WALL);
+ box(m,u-w*5.25,F(4.14,.20,5.57),0xf3dbbe);
+ F a=u+.23*Y+.35*w,b=u+.23*Y-10.9*w,v=u+Y*(2.+h(i*72)*1.45)-5.*w;
+ F l=X*4.16;
+ face(m,a-l,a+l,v+l,v-l,roof);face(m,b-l,b+l,v+l,v-l,roof);
+ tri(m,a-l,b-l,v-l,c);tri(m,a+l,b+l,v+l,c);
+ box(m,v+X*2.,F(.48,1.,.51),stone);
+ box(m,v+X*2.+Y,F(.6,.11,.63),WHITE);
+ if(k<4)bar(m,v-X*2.,v-X*2.+Y*2.5,.04,iron);
+ int N=k<3?3:2;
+ uint shutter=h(i*111)<.48?0x104141:0x512239;
+ for(int f=0;f<floors;f++){
+ bool rail=f>0&&k<3&&h(i*403+f)>.31;
+ if(rail){
+   F r=p+w*.59+Y*(.3+float(f)*3.2);
+   box(m,r,F(3.75,.113,.64),stone);
+   rect(m,r+w*.655+Y*.88,X*3.72,Y*.058,iron);
+   for(int j=-7;j<=7;j++)rect(m,r+w*.65+X*(float(j)*.515)+Y*.45,Y*.45,X*.038,iron);
+ }
+ for(int j=0;j<N;j++){
+ F o=p+w*.018+X*((float(j)-float(N-1)*.5)*7.55/float(N))+Y*(1.71+float(f)*3.2);
+ float r=f>0?.68:.85,g=rail||f==0?1.18:.93;
+ rect(m,o,X*(r+.16),Y*(g+.16),0xffead5);
+ rect(m,o+w*.01,X*r,Y*g,shutter);
+ uint seed=i*891+f*19+j;
+ uint glass=h(seed*31)>.51?GLASS+0xffc06a:(h(seed+7)<.5?0x24203b:0x3c465e);
+ rect(m,o+w*.02,X*(r-.117),Y*(g-.112),glass);
+ if(k<4){
+ rect(m,o+w*.033,X*(r-.06),Y*.062,shutter);
+ rect(m,o+w*.033,Y*g,X*.041,shutter);
+ for(float side=-1.;side<2.;side+=2.)rect(m,o+w*.013+X*side*(r+.29),X*.17,Y*g,shutter);
+ }
+ if(k==0&&f==0){
+ F h1=o+Y*1.39;
+ rect(m,h1+w*.65-Y*.21,X*1.23,w*.67-Y*.23,(i+j)%2==0?0xc52927:WHITE);
+ rect(m,h1+w*1.32-Y*.53,X*1.23,Y*.12,(i+j)%2==0?0xff6548:0xffe4a8);
+ rect(m,h1+w*.11-Y*.55,X*.64,Y*.054,lamp);
+ }
+ }
+ }
+}
+I void lamps(M m,F p,float s){
+ tube(m,p,p+4.8*Y,.105,.061,iron);
+ tube(m,p,p+Y*.67,.21,.16,iron);
+ tube(m,p+Y*4.65,p+Y*5.36,.16,.32,lamp,6);
+ tube(m,p+Y*5.36,p+Y*5.72,.39,.052,iron,6);
+ for(float j=-1.;j<2.;j+=2.)bar(m,p+Y*4.65+X*j*.16,p+Y*5.36+X*j*.29,.032,iron);
+}
+I void cathedral(M m,F p){
+ box(m,p+Y*7.,F(16,12,10),stone);
+ for(int j=-1;j<2;j+=2){
+ F q=p+X*(11.*float(j))+10*Z;
+ box(m,q+Y*10.,F(4.4,16,4.4),0xffdc9d);
+ for(int i=0;i<4;i++)box(m,q+Y*(25.9-float(i)*4.),F(4.8,.26,4.8),stone);
+ for(int i=-1;i<=1;i++)rect(m,q+Z*4.41+Y*23.8+X*2.4*float(i),X*.65,Y*1.27,iron);
+ tube(m,q+26.*Y,q+31.*Y,4.4,1.,0x534050,8);
+ bar(m,q+31.*Y,q+34.*Y,.14,iron);bar(m,q+33.*Y-X,q+33.*Y+X,.14,iron);
+ }
+}
+I void city(M m,uint i){
+ if(i<64)bridge(m,int(i));
+ if(i<54*15)home(m,i);
+ if(i==0){
+ for(float s=-1.;s<2.;s+=2.){
+ box(m,F(0,1.2,s*127),F(240,1.8,62),ROAD+0xc39483);
+ box(m,F(0,1.25,s*65.),F(240,1.72,.25),0x756373);
+ box(m,F(0,2.88,s*65.),F(240,.13,.31),0xf3c399);
+ }
+ cathedral(m,F(-20,63,-157));
+ F p=F(-75,57,-157);
+ for(int j=0;j<5;j++){
+   float w=4.8-.5*float(j);
+   box(m,p,F(w,4.6,w),stone);box(m,p+Y*4.66,F(w+.5,.4,w+.5),WHITE);
+   rect(m,p+Z*(w+.01),X*.96,Y*2.7,iron);p+=Y*9.;
+ }
+ tube(m,p-Y*4.,p+Y*3.,3.,.1,iron);
+ }
+ if(i<30){
+ float x=float(i)*12.-174.;
+ if(abs(x-48.)>5.)lamps(m,F(x,3,-65.8),1);
+ box(m,F(x,3.35,-65.25),F(.23,.36,.19),iron);
+ if(i%3==0)lamps(m,F(x,3,68),-1);
+ }
+ if(i<400){
+ float x=float(i%200)*1.2-120.;
+ float z=i<200?-73.8:-71.6;
+ float y=8.05+.68*cos(x*.38+z);
+ F p=F(x,y,z);
+ bar(m,p,F(x+1.2,8.05+.68*cos((x+1.2)*.38+z),z),.023,iron);
+ orb(m,p-Y*.086,F(.077,.102,.077),i%4==0?LIT+0xff2a1e:lamp,6);
+ if(i%2==0)tri(m,p,p+X*.57,p+X*.33-Y*.72,colors[i%11]);
+ }
+}

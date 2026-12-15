@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+python3 - <<'PY'
+import zlib
+b=zlib.compress(open('world.metal','rb').read(),9)
+print('compressed Metal',len(b))
+open('blob.h','w').write('static const unsigned char code[]={'+','.join(map(str,b))+'};')
+PY
+xcrun clang -arch arm64 -mcpu=apple-m1 -mmacosx-version-min=13.0 -Oz -fno-unwind-tables -fno-asynchronous-unwind-tables -ffast-math -fno-objc-arc -Wl,-no_data_const,-dead_strip,-x -framework Cocoa -framework Metal -framework QuartzCore -framework AudioToolbox -lz main.m -o Syzygy "$@"
+strip -x Syzygy
+codesign --force --sign - Syzygy
+ls -l Syzygy

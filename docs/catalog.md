@@ -1,0 +1,41 @@
+# Catalog guide
+
+## Preview
+
+Use Python 3.11 or later and Node.js 26 with npm. The site has no runtime package dependencies.
+
+```sh
+npm test
+npm run dev -- --port auto
+```
+
+Open the printed loopback address. Stop the server with Ctrl+C. Rebuild and reload after edits. The generated `dist` directory is disposable. [Production delivery](production-delivery.md) builds a fresh copy from a verified commit.
+
+## Add a run
+
+1. Put the complete build inputs under `demos/<slug>/`. Build from a separate copy. Everything in the source folder goes into the ZIP. Leave out executables, private metadata, development logs, credentials and recordings.
+2. Add three representative JPEG frames to `site/stills/`, named `<slug>-0.jpg` through `<slug>-2.jpg`. The first is the cover.
+3. Add a matching `data/<slug>.json` using [Syzygy](../data/syzygy.json) as an example. Use a unique lowercase slug. Include the build command, output name and original SHA-256. A regenerated Mach-O UUID or ad hoc signature can change the checksum.
+4. Set `youtubeId` to the 11-character video ID after checking the title, platform, model and embedding permission. Leave it null while a video is unavailable. The player loads only after a click. Test over HTTP or HTTPS so the embedded player receives an origin.
+5. Run the tests and open the entry from the gallery. Verify the source archive, per-call table, comparison view, and the actual player when linked.
+
+## Interpret the trajectory
+
+Times are seconds from the start of the creation turn or OpenCode build session. `duration` measures the recording. `seconds` measures the build session, including testing. Amiga briefs are summarized from the build requests. The port had access to the original and a flexible size target. The Mac prompts are reproduced as given.
+
+Each `calls` row has six fields in order.
+
+| Field | Meaning |
+| --- | --- |
+| Elapsed | Seconds when usage was recorded |
+| Uncached | Input tokens outside the cache |
+| Cached | Input tokens served from cache |
+| Output | All output tokens, including reasoning |
+| Reasoning | Subset of output counted as reasoning |
+| USD | Recorded cost or estimate for this call |
+
+For GPT runs multiply uncached input, cached input and output by their respective stored rates per million tokens, sum and divide by one million. The Amiga estimates reuse the Mac Astra reference rates. Estimates exclude subscriptions and separate tool charges. Each reference date describes the price snapshot.
+
+The optional `sessionExtra` has the same five quantities after elapsed time. It reconciles the recorded session total with the sum of the calls. The DeepSeek session includes an additional 473 uncached input tokens, 10 output tokens and $0.0000523. Only session totals include this difference.
+
+Each `actions` row pairs elapsed seconds with a broad activity label. The labels come from tool names and command patterns. One invocation can combine several activities. They do not prove that a command succeeded. The public dataset excludes raw transcripts, hidden reasoning, tool contents and session identifiers.

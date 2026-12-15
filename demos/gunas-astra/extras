@@ -1,0 +1,160 @@
+I void boat(M m,F p,float t,float size){
+ float tilt=.044*sin(t*.71+p.x);
+ F u=X*size,v=Y*size,w=Z*size;
+ p.y+=.105*sin(t*.68+p.x);
+ for(float s=-1.;s<2.;s+=2.){
+ for(int i=-8;i<8;i++){
+ float a=float(i)/8.,b=a+.125;
+ F d=AT(a*8.,.98+1.41*a*a*a*a,s*1.78*(1.-a*a));
+ F e=AT(b*8.,.98+1.41*b*b*b*b,s*1.78*(1.-b*b));
+ face(m,d,e,p+b*7.*u-v,p+a*7.*u-v,0x431c22);
+ face(m,d,e,e+v*.17,d+v*.17,0xf5b742);
+ face(m,d+v*.17,e+v*.17,e+v*.32,d+v*.32,0xc62628);
+ face(m,d,e,AT(b*8.,.9+.9*b*b*b*b,0.),AT(a*8.,.9+.9*a*a*a*a,0.),0x652821);
+ }
+ }
+ F mast=AT(.55,11.8,tilt*7.);
+ bar(m,p,mast,.125*size,0x421920);
+ for(float s=-1.;s<2.;s+=2.){
+ bar(m,mast,p+u*7.7*s+v*2.39,size*.036,iron);
+ for(int j=0;j<4;j++){
+ F q=AT(float(j)*1.12-2.7,1.52,s*.58);
+ tube(m,q-w*.53,q+w*.53,.486*size,.486*size,0xad4f29);
+ for(float k=-1.;k<2.;k+=2.)tube(m,q+w*.38*k,q+w*.45*k,.5*size,.5*size,iron);
+ }
+ }
+ bar(m,AT(-5,10.6,-1.7),AT(5.,11.6,1.7),.12*size,0x421920);
+ bar(m,AT(-3,4.,0.),AT(-11.,.32,1.),.094*size,0x532420);
+ bar(m,AT(-3,4.,0.),AT(-3,1.,0.),.081*size,iron);
+ for(int i=-6;i<6;i++){
+ float a=float(i)/6.,b=a+1./6.;
+ F f=AT(a*4.68,11.1+a*.46,1.6*a),g=AT(b*4.68,11.1+b*.46,1.6*b);
+ for(int j=1;j<=6;j++){
+ float k=float(j)/6.,z1=(1.-k)*1.6;
+ F q=AT(a*(4.68-k),11.1+a*.46-k*7.7,a*z1-1.6*sin(k*PI)*(1.-a*a)+tilt);
+ F r=AT(b*(4.68-k),11.1+b*.46-k*7.7,b*z1-1.6*sin(k*PI)*(1.-b*b)+tilt);
+ face(m,f,g,r,q,i==-6||i==5||j==6?0xe77c34:(i%2==0?0xffe5b3:0xfff6d5));f=q;g=r;
+ }}
+ tri(m,mast,mast+v*1.25,mast+u*2.9+v*.69,0xf32225);
+}
+I void metro(M m,float t){
+ float zz=108.-fract((t-128.)/48.)*223.;
+ for(int i=0;i<5;i++){
+ F p=F(48,47.51,zz+float(i)*9.06);
+ box(m,p,F(1.71,1.53,4.4),0xe9ddd5);
+ box(m,p-Y*1.19,F(1.78,.32,4.39),0x255196);
+ box(m,p+Y*.24,F(1.74,.65,4.42),0x18162b);
+ box(m,p+Y*1.58,F(1.43,.152,3.8),0x414759);
+ for(float s=-1.;s<2.;s+=2.){
+ box(m,p-Y*.81+Z*4.41*s,F(1.68,.083,.061),lamp);
+ bar(m,p+X*s*1.78-Y*1.28+Z*4.3,p+X*s*1.78-Y*1.28-Z*4.3,.049,NEON+0xff1666);
+ for(int j=-3;j<=3;j++)rect(m,p+Y*.247+X*s*1.75+Z*1.21*float(j),Y*.52,Z*.514,LIT+0xffc054);
+ }
+ }
+}
+I void gull(M m,int i,float t){
+ float tick=t*.61+h(i)*10.;
+ F p=F(22.-fract((t+h(i)*24.)/63.)*102.,14.+h(i+2)*16.+2.*sin(tick),-39.+h(i+8)*47.);
+ for(float s=-1.;s<2.;s+=2.){
+ F b=p+Z*.56*s+Y*.27*cos(3.9*tick);
+ F a=b+Z*.64*s+Y*(.41*cos(3.9*tick-.83)-.12)+X*.226;
+ face(m,p-X*.19,p+X*.17,b+X*.144,b-X*.1,WHITE);
+ tri(m,b-X*.1,b+X*.144,a,iron);
+ }
+}
+float rush(float t){return -152.+(t-64.)*19.;}
+I void tunnel(M m,int i,float t){
+ float x=8.*float(i)-160.;
+ if(x<rush(t)-8.||x>rush(t)+180.)return;
+ float r=13.+3.*sin(x*.07+t*1.57)+1.4*exp(-4.*fract(t));
+ float twist=x*.027+t*.32;
+ for(int k=0;k<32;k++){
+ float l=float(k);
+ V b=cs(l*TAU/32.+twist),c=cs((l+1.)*TAU/32.+twist);
+ F p=F(x,0.,0.),a=p+F(0,b*r),d=p+F(0,c*r);
+ if(a.y< -4.)continue;
+ uint ink=LIT+((i%5==1||i%5==4)?0x22dbff:(i%5==0?0xff8a15:0xff064d));
+ bar(m,a,d,.162,ink);
+ if(k%2==0){
+ bar(m,a+F(0,b*1.12),a+F(0,b*2.5),.167,ink);
+ bar(m,a+F(0,b*.37),a+F(4.,b*.37),.064,ink);
+ }
+ }
+}
+I void fireworks(M m,int i,float t){
+ int burst=i/72;
+ float a=h(i+200)*TAU,z=h(i+12)*2.-1.,r=sqrt(1.-z*z);
+ F d=F(r*cs(a),z);
+ float age=fract((t+4.5*h(burst+7812))*.177);
+ F center=F(18.+87.*h(burst+812),43.+51.*h(burst+466),-86.+156.*h(burst+1111));
+ if(age>.82)return;
+ float radius=11.+19.*h(burst+4);
+ uint col=LIT+(burst%3==0?0xff5709:(burst%3==1?0xffcf3c:0x11aaff));
+ F p=center+radius*(1.-exp(-3.2*age))*d-Y*(age*age*28.);
+ F b=p-((1.-age)*d*3.-Y*age*3.);
+ bar(m,b,p,.218*(1.-age),col);
+}
+I void extra(M m,uint i,float t){
+ if(i<11)boat(m,F(-118.+float(i)*21.+sin(t*.19+float(i)),0,-52.+8.*h(i+25)),t,.7+h(i)*.45);
+ if(i==0){
+ boat(m,F(-34,0,9),t,1.07);
+ boat(m,F(14,0,32),t,.86);
+ metro(m,t);
+ }
+ if(i<29)gull(m,int(i),t);
+ if(t>=64&&t<80&&i<59)tunnel(m,i,t);
+ if(t>=140&&t<178&&i<1224)fireworks(m,i,t);
+}
+I void showtime(M m,uint i,float t){
+ if(t>=80.&&t<96.){
+  float beat=exp(-5.*fract(t)),tick=t*.34;
+  if(i<3){
+    F p=F((float(i)-1.)*28.26,47.+cos(t*3.14159)*.72,-60.);
+    float a=8.+beat*.67;
+    for(int j=0;j<16;j++){
+     float an=tick+float(j)*TAU/16.;
+     V b=cs(an),e=cs(an+TAU/16.);
+     F u=F(b.x,0,b.y),v=F(e.x,0,e.y);
+     float up=j%2==0?6.6:2.4;
+     F f=p+u*a,g=p+v*a,l=f+u+Y*up,k=g+v+Y*(9.-up);
+     face(m,f,g,k,l,GOLD);
+     bar(m,f-Y*.28,g-Y*.28,.43,GOLD);
+     bar(m,l,k,.166,LIT+0xffae24);
+     bar(m,f+Y*1.07,g+Y*1.07,.2,iron);
+     if(j%2==0)orb(m,l,F(.57),lamp,6);
+    }
+  }
+  if(i<200){
+    float j=float(i);
+    F f=F(j*.72-72.,4.,-73.);
+    float r=2.+(4.+beat*8.)*(1.+cos(j*.39+tick))*h(i+61);
+    for(float a=0.;a<r;a+=1.36)rect(m,f+Y*a,X*.23,Y*.46,a<10.?LIT+0x1494ff:LIT+0xff1144);
+  }
+  if(i<570){
+   float j=float(i);
+   float ph=t*.3+h(i+9)*44.;
+   F p=F(h(i+1)*164.-82.+sin(ph)*2.,fract(h(i+666)-t*.044)*71.,h(i+7)*42.-69.);
+   rect(m,p,F(.4*cs(ph),0),F(.0,-.4,.28),i%3==0?LIT+0xff1543:lamp);
+  }
+ }
+ if(t>=128.&&t<144.){
+ if(i<34){
+   float z=4.*float(i)-64.;
+   float y=51.+1.2*sin(.221*z+t*1.57);
+   uint c=LIT+(i%3==0?0xff0a31:0x0ccaff);
+   for(float s=-1.;s<2.;s+=2.){
+    F a=F(48.+4.35*s,46.1,z),b=F(a.x,y,z),d=F(48.,y+2.6,z);
+    bar(m,a,b,.065,c);
+    bar(m,b,d,.065,c);
+    bar(m,a,a+Z*3.93,.105,lamp);
+    bar(m,d,d+Z*3.93,.043,lamp);
+   }
+ }
+ if(i<420){
+  float k=fract(h(i*831)-t*.042)*175.-86.;
+  float j=2.9+h(i+7)*15.;
+  F p=F(48.+(i%2==0?j:-j),41.+h(i+161)*26.,k);
+  bar(m,p,p+Z*(h(i+9)*2.8+.22),.027,LIT+(i%3==0?0xff1a0c:0x22bbff));
+ }
+ }
+}

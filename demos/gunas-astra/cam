@@ -1,0 +1,90 @@
+Cam camera(float t){
+ Cam a;
+ a.t=t;a.night=S(51.,64.,t)-.43*S(79.,84.,t)+.43*S(88.,95.,t)-S(166.,181.,t);
+ a.bass=exp(-5.*fract(t));a.flash=0;
+ float f=1.86,roll=0.;
+ F E,O;
+ if(t<16.){
+ float k=t*.0625;
+ E=mix(F(-87,2.1,47),F(-52,19,31),k);
+ O=mix(F(18,13,-12),F(26,12,-32),k);f=1.89-k*.28;
+ roll=.062*(1.-S(0.,8.,t));
+ }else if(t<24.){
+ float k=(t-16.)*.125;
+ E=F(-41.+48.*k,3.1+4.*k,-27.-k*6.);
+ O=F(-10.+23.*k,8.,-62.);roll=-.067+.11*k;
+ }else if(t<28.){
+ float k=(t-24.)*.25;
+ E=F(-3.7+2.55*k,3.19+.23*k,-65.91-.81*k);
+ O=F(-.79,3.69,-67.82);roll=-.07*k;
+ }else if(t<32.){
+ float k=(t-28.)*.25;
+ E=F(-1.36+.44*k,3.58-k*.28,-66.92-k*.49);
+ O=F(-1.235,3.29,-67.6);f=1.54;roll=.26*k;
+ }else if(t<44.){
+ int i=t<36.?-1:(t<40.?1:0);
+ float k=fract(t*.25),j=float(i);
+ O=F(1.57*j,4.57,-68.-abs(j)*.54);
+ E=O+turn(F(0,-.55+.81*k,1.72-.28*k),(.5-k)*.9+j*.26);
+ roll=.133*sin(k*3.14+j);
+ }else if(t<48.){
+ float k=S(44.,48.,t);
+ E=F(.16-.39*k,4.75-.95*k,-66.83+2.2*k);
+ O=F(0,4.86-.65*k,-68.);
+ f=1.6+.32*k;
+ }else if(t<56.||t>=144.&&t<152.){
+ float k=fract(t*.125);
+ O=F(0,4.13,-68.);
+ E=O+turn(F(0,-.65+.37*sin(6.28*k),3.29-.6*sin(3.14*k)),(k-.5)*(t>100.?-1.73:1.55));
+ roll=.122*sin(k*TAU);f=1.62+.07*a.bass;
+ }else if(t<64.){
+ float k=(t-56.)*.125;
+ E=F(3.-20.*k,4.4+19.*k,-65.5+84.*k*k);
+ O=F(2.*k,4.2+15.*k*k,-68.+16.*k*k);
+ f=1.82-.22*k;roll=.113*sin(k*5.);
+ }else if(t<80.){
+ float k=t-64.;
+ E=F(rush(t),4.6+1.51*sin(k*1.05),4.4*sin(k*.73));O=F(E.x+21.,3.,0.);
+ roll=.42*sin(k*.86)+TAU*S(10.,15.7,k);f=1.23+.07*a.bass;
+ }else if(t<88.){
+ float k=(t-80.)*.125;
+ E=F(-46.+74.*k,6.+4.*k,-5.+15.*sin(PI*k));
+ O=F(0,24,-65);roll=.11*sin(k*TAU);f=1.91+.056*a.bass;
+ }else if(t<96.){
+ float k=(t-88.)*.125;
+ E=F(12.-26.*k,33.+3.*k,-32.-7.*k);
+ O=F(0,32.,-61.);f=1.68+.086*a.bass;roll=-.14*cos(3.14*k);
+ }else if(t<128.){
+ E=F(-60,12,23);O=F(45,28,-33);
+ }else if(t<136.){
+ float k=(t-128.)*.125;
+ E=F(48.+2.*cos(k*TAU),47.37+3.*k,-62.+120.*k);
+ O=F(48.,47.37,85.);
+ f=1.16+.1*a.bass;roll=.14*sin(k*TAU);
+ }else if(t<144.){
+ float k=(t-136.)*.125;
+ float z=108.-(t-128.)/48.*223.;
+ O=F(48,47,z+5.);E=F(32.-k*23.,51.+k*8.,z-24.);roll=-.1+.23*k;
+ }else if(t<160.){
+ float k=fract(t*.25);
+ float j=t<156.?1.:-1.;
+ O=F(j*1.57,4.51,-68.54);
+ E=O+turn(F(0,-.62+.52*k,1.76),j*(k-.5));
+ roll=.17*sin(k*5.);
+ }else if(t<176.){
+ float k=(t-160.)*.0625;
+ E=F(-32.-k*60.,5.+29.*k,42.-38.*k);
+ O=F(44.-16.*k,34.-10.*k,-14.);
+ f=1.45+.4*k;
+ }else{
+ float k=(t-176.)*.0625;
+ E=F(-66.-38.*k,13.+k*27.,39.+k*18.);
+ O=F(30.-k*7.,12.,-30.);
+ f=1.66;
+ }
+ a.eye=E;a.front=normalize(O-E);a.right=normalize(cross(a.front,Y));
+ a.right=a.right*cos(roll)+cross(a.right,a.front)*sin(roll);
+ a.up=cross(a.right,a.front);
+ a.focal=f;a.sun=normalize(F(.97,.235,-.19));
+ return a;
+}

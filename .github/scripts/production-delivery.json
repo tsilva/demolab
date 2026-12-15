@@ -1,0 +1,19 @@
+{
+  "repository": "tsilva/demolab",
+  "githubRepositoryId": 1497743468,
+  "identityId": null,
+  "infisicalProjectId": null,
+  "trustedSyncRevision": null,
+  "secretNames": [],
+  "configNames": [],
+  "publicBuildNames": [],
+  "destination": "vercel",
+  "vercelProjectId": "prj_3T713jAgRc802y77tKcbM7o8SQZ8",
+  "vercelProjectName": "demolab",
+  "vercelTeamId": "team_eE2Iv7IMqPOx8ZVN2xNfR2f0",
+  "productionDomains": [
+    "demolab.tsilva.eu"
+  ],
+  "rootDirectory": ".",
+  "nodeVersion": "26"
+}

@@ -1,0 +1,107 @@
+float stripe(float d,float w,float aa){return 1.-S(w-aa,w+aa,d);}
+F pottery(V p,float t,float aa){
+ F milk=F(.94,.947,.818),indigo=F(.011,.05,.32),sky=F(.064,.393,.81),sun=F(1.,.55,.02);
+ V f=fract(p)-.5;
+ float r=length(f),an=atan2(f.y,f.x);
+ float seam=max(abs(f.x),abs(f.y));
+ V w=abs(f);
+ if(w.y>w.x)w=w.yx;
+ V u=V(.5)-w;
+ float d=length(u);
+ float k=.287+.087*cos(an*4.+t*.55);
+ F c=mix(milk,sky,stripe(abs(r-k),.072,aa));
+ c=mix(c,indigo,stripe(abs(abs(r-k)-.05),.014,aa));
+ c=mix(c,milk,stripe(abs(r-k),.012,aa));
+ float leaf=length((w-V(.206,0))*V(.61,1.))-.061;
+ c=mix(c,indigo,stripe(leaf,.007,aa));
+ c=mix(c,sky,stripe(leaf,-.028,aa));
+ c=mix(c,indigo,stripe(abs(r-.115),.012,aa));
+ c=mix(c,sun,stripe(r,.088,aa));
+ c=mix(c,indigo,stripe(r,.046,aa));
+ c=mix(c,indigo,stripe(d,.216,aa));
+ c=mix(c,milk,stripe(abs(d-.181),.01,aa));
+ c=mix(c,sky,stripe(abs(d-.141),.012,aa));
+ c=mix(c,milk,stripe(sq(rot(u,-PI*.25),V(.099,.03)),.0,aa));
+ c=mix(c,sun,stripe(d,.066,aa));
+ c=mix(c,indigo,stripe(abs(length(u-V(.02,.295))-.04),.011,aa));
+ c=mix(c,indigo,stripe(abs(length(w-V(.265,.221))-.05),.01,aa));
+ c=mix(c,indigo,stripe(abs(seam-.5),.004,aa)*.73);
+ return mix(c,F(.46,.51,.79),S(.04,.16,aa));
+}
+F brass(float v,float a){
+ float s=sin(v*3.+a*.9),l=pow(sat(s),9.);
+ return mix(F(.23,.049,.015),F(1.,.52,.045),sat(s*1.1+.68))+F(.8,.85,.67)*l+
+ F(.62,.27,.11)*pow(sat(sin(v*6.+a*4.)),17.);
+}
+F porcelain(V q,float t,float thump){
+ float b=t-96.;
+ V uv=q*V(ar,1.);
+ float k=S(.5,11.,b);
+ V ray=rot(uv,t*.12+.26*sin(t*.4));
+ ray+=.13*V(sin(t*.4),cos(t*.36))*k;
+ float dist=length(ray),ang=atan2(ray.y,ray.x);
+ float reach=2.6+sin(b*.64);
+ V plane=ray*reach+V(0,b*.37);
+ V cyl=V(ang*1.9098593,3./(.05+dist)-t*1.17);
+ V map=plane;
+ map+=.063*V(sin(plane.y*3.+t),cos(plane.x*3.-t))*k;
+ F c=pottery(map,t,.004);
+ float fac=S(.08,.98,dist)*.81+.19;
+ float mask=1.-S(k*2.39-.35,k*2.39+.08,dist);
+ c=mix(c,pottery(cyl,t,.004/(.019+dist*dist))*fac,mask);
+ c+=mask*F(.9,.67,.4)*pow(.5+.5*cos(cyl.y*PI*.54),18.)*.56;
+ float rad=1.04-.043*thump;
+ if(b<8.){
+ float z=.86-S(2.,8.,b)*.56;
+ V record=ray*2.52;float r=length(record)*z;
+ float a=atan2(record.y,record.x);
+ float disc=1.-S(1.524,1.54,r);
+ float refl=.11+.63*pow(abs(sin(a+.42)),18.);
+ F black=F(.029,.021,.063)+F(.73,.65,.95)*refl*(.72+.28*sin(r*304.-a));
+ F vinyl=r<1.46?black:brass(r*22.,a);
+ if(r<.71){
+ vinyl=F(1.,.27,.063);
+ V x=rot(record,b*1.27)*z*97.+V(36,48);
+ float g=POLY(x,G0);
+ if(g<.0)vinyl=F(1.,.96,.79);
+ if(r<.061)vinyl=F(.031,.01,.095);
+ }
+ if(r>1.3&&r<1.33)vinyl=F(.95,.63,.043);
+ c=mix(c,vinyl,disc*(1.-S(6.6,8.,b)));
+ }
+ if(b>=8.){
+ V d=ray;
+ float speed=(b-8.)*.61+pow(max(0.,b-26.),2.)*.037;
+ float fade=S(8.,11.,b);
+ float night=S(14.,17.,b);
+ F under=F(.006,.011,.078)+F(.26,.021,.18)*exp(-1.6*dist);
+ c=mix(c,under,night);
+ for(int i=10;i>=0;i--){
+ float idx=floor(speed)+float(i),z=float(i)+1.-fract(speed);
+ float angle=idx*1.4+t*.38;
+ V v=d*(z*.37);
+ v-=V(.23*cos(idx*1.3),.19*sin(idx*.86))*min(z*.46,1.);
+ v=rot(v,angle);
+ v.y*=1.+.35*sin(t*.7+idx);
+ float a=atan2(v.y,v.x),r=length(v);
+ float l=r-.84-.13*sin(a*6.+angle+t);
+ float w=.003*z;
+ float edge=abs(l)-.076;
+ float bars=floor(a*23.)+idx*51.;
+ float spike=(.2+.8*h(uint(int(bars+440.))))*(.32+.68*pow(sin(bars*.15+t*2.1),2.));
+ float eq=max(abs(fract(a*22.918)-.5)-.38,max(.98-r,r-1.08-spike*.35));
+ float power=(1.-S(7.,11.,z))*fade;
+ F color=mix(F(.05,.72,1.13),F(1.,.04,.26),.5+.5*cos(a*3.+idx*.7+t));
+ F tex=pottery(v*3.,t,w);
+ F surface=mix(tex,brass(l*9.,a+angle),S(.027,.034,abs(l)));
+ surface=mix(surface,brass(asin(clamp(l/.076,-1.,1.)),a+angle),night);
+ if(l<-.044)surface+=color*.49;
+ c+=color*power*night*.135*exp(-abs(l)*6.);
+ c=mix(c,color*(1.+.27*thump),power*night*(1.-S(-w,w,eq)));
+ c=mix(c,surface,power*(1.-S(-w,w,edge)));
+ float beads=length(V(r-.52,abs(fract(a*6.366)-.5)*.069));
+ c=mix(c,mix(brass(beads*61.,a),color,night),power*(1.-S(.018-w,.018+w,beads)));
+ }
+ }
+ return c*(1.-.145*dot(q,q));
+}
