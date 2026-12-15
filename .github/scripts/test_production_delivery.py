@@ -153,7 +153,7 @@ class CompletedCIGateTests(unittest.TestCase):
         with (
             patch.dict(os.environ, self.env, clear=True),
             patch.object(d, "configuration", return_value=self.config),
-            patch.object(d.sys, "argv", ["production_delivery.py", "prepare"]),
+            patch.object(d.sys, "argv", ["production_delivery.py", "promote"]),
             patch.object(d, "request", side_effect=[
                 {"object": {"sha": self.sha}}, {"workflow_runs": []},
             ]),
@@ -174,6 +174,44 @@ class CompletedCIGateTests(unittest.TestCase):
             with self.assertRaises(d.DeliveryError):
                 d.context(self.config)
 
+
+class PrebuiltTests(unittest.TestCase):
+    def test_only_project_coordinates_reach_the_shared_build(self):
+        config = d.configuration()
+        target = d.static_target(config)
+        self.assertEqual(set(target), {
+            "vercelProjectId", "vercelProjectName", "productionDomains", "nodeVersion", "rootDirectory"
+        })
+        for key in ("secretNames", "configNames", "publicBuildNames"):
+            with self.subTest(key=key), self.assertRaises(d.DeliveryError):
+                d.static_target(config | {key: ["UNREVIEWED"]})
+
+    def test_only_the_same_commit_run_and_attempt_can_be_promoted(self):
+        config = d.configuration()
+        sha = "a" * 40
+        deployment = "dpl_example"
+        meta = {"prebuiltCommit": sha, "prebuiltRun": "81", "prebuiltAttempt": "2"}
+        staged = {
+            "id": deployment, "projectId": config["vercelProjectId"], "target": "production",
+            "readyState": "READY", "prebuilt": True, "alias": [], "meta": meta,
+        }
+        env = {"GITHUB_RUN_ID": "81", "GITHUB_RUN_ATTEMPT": "2", "DEPLOYMENT_ID": deployment}
+        with (
+            patch.dict(os.environ, env, clear=True),
+            patch.object(d, "verify_project"),
+            patch.object(d, "vercel", return_value=staged) as api,
+        ):
+            d.verify_staged(config, deployment, sha)
+            for change in (
+                {"meta": meta | {"prebuiltCommit": "b" * 40}},
+                {"meta": meta | {"prebuiltRun": "80"}},
+                {"meta": meta | {"prebuiltAttempt": "1"}},
+                {"projectId": "prj_other"}, {"prebuilt": False}, {"alias": ["example.org"]},
+            ):
+                api.return_value = staged | change
+                with self.subTest(change=change), self.assertRaises(d.DeliveryError):
+                    d.promote(config, sha)
+            self.assertTrue(all(call.args[1] == "GET" for call in api.call_args_list))
 
 
 if __name__ == "__main__":

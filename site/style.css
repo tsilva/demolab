@@ -149,7 +149,7 @@ footer a:first-child{color:var(--ink);font-weight:650}
 .showcase .bar{height:clamp(72px,10svh,100px)}
 .showcase .brand{font-size:clamp(24px,2vw,34px);gap:.45em}
 .showcase .brand img{width:1.32em;height:1.32em}
-.showcase .github{width:48px;height:48px;background:#10101480;border-color:#fff3}
+.showcase .github{margin-right:max(-10px,-1vw);width:48px;height:48px;background:#10101480;border-color:#fff3}
 .showcase .github:hover{border-color:var(--green)}
 .showcase #main{width:100%}
 .showcase .archive{margin-top:54px}

@@ -90,40 +90,6 @@ def context(config):
     return sha
 
 
-def config_names(config):
-    names = config.get("configNames")
-    allowed = {
-        "ASSET_RETENTION_SECONDS",
-        "OPENROUTER_APP_NAME",
-        "OPENROUTER_MODEL",
-        "OPENROUTER_SITE_URL",
-        "R2_ACCOUNT_ID",
-        "R2_BUCKET_NAME",
-        "R2_ENDPOINT",
-        "R2_OBJECT_PREFIX",
-        "SENTRY_BASE_URL",
-        "SENTRY_DSN",
-        "SENTRY_ENVIRONMENT",
-        "SENTRY_ORG",
-        "SENTRY_PROJECT",
-        "SENTRY_TRACES_SAMPLE_RATE",
-        "TUBESCRIBE_PUBLIC_ORIGIN",
-    }
-    if (
-        not isinstance(names, list)
-        or any(not isinstance(name, str) for name in names)
-        or len(names) != len(set(names))
-        or any(name not in config["secretNames"] for name in names)
-        or any(
-            name not in allowed
-            and not name.startswith(("NEXT_PUBLIC_", "PUBLIC_", "VITE_"))
-            for name in names
-        )
-    ):
-        raise DeliveryError("Invalid pinned public configuration allowlist; no writes.")
-    return set(names)
-
-
 def validate_ci_run(run, config, sha):
     """Accept only the approved repository's successful main-push CI."""
     try:
@@ -253,91 +219,16 @@ def verify_domains(config):
             raise DeliveryError("Expected a verified Production domain on the pinned project.")
 
 
-def public_build_settings(config):
-    names = config["publicBuildNames"]
-    if not names:
-        return {}
-    if not set(names) <= config_names(config):
-        raise DeliveryError("Build settings must be explicitly classified as public Config.")
-    project = config["vercelProjectId"]
-    rows = vercel(config, "GET", f"/v10/projects/{project}/env")["envs"]
-    settings = {}
-    for key in names:
-        matches = [
-            row for row in rows
-            if row.get("key") == key and "production" in row.get("target", [])
-        ]
-        if len(matches) != 1:
-            raise DeliveryError("Expected one Production build setting for " + key + ".")
-        row = matches[0]
-        if (
-            row["target"] != ["production"]
-            or row.get("gitBranch")
-            or row.get("customEnvironmentIds")
-            or row.get("type") not in ("plain", "encrypted")
-            or row.get("visibility") not in (None, "config")
-            or not re.fullmatch(r"[A-Za-z0-9_-]+", row.get("id", ""))
-        ):
-            raise DeliveryError("Invalid public Production build setting " + key + ".")
-        value = vercel(config, "GET", f"/v1/projects/{project}/env/{row['id']}")
-        public = value.get("value")
-        if (
-            value.get("key") != key
-            or not isinstance(public, str)
-            or not public
-            or any(ord(char) < 32 or ord(char) == 127 for char in public)
-        ):
-            raise DeliveryError("Invalid public value for " + key + ".")
-        settings[key] = public
-    return settings
-
-
-def write_json(path, value):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("x") as stream:
-        json.dump(value, stream)
-
-
-def prepare(config):
-    root = config["rootDirectory"]
-    settings_file = json.loads((ROOT / root / "vercel.json").read_text())
-    if settings_file.get("git", {}).get("deploymentEnabled") is not False:
+def static_target(config):
+    """Only nonsecret project coordinates cross the reusable workflow boundary."""
+    if any(config[key] != [] for key in ("secretNames", "configNames", "publicBuildNames")):
+        raise DeliveryError("Static delivery requires empty application allowlists.")
+    settings = json.loads((ROOT / config["rootDirectory"] / "vercel.json").read_text())
+    if settings.get("git", {}).get("deploymentEnabled") is not False:
         raise DeliveryError("Expected automatic Vercel Git deployments to be disabled.")
-    project = verify_project(config)
-    verify_domains(config)
-    settings = public_build_settings(config)
-    fields = (
-        "framework", "nodeVersion", "buildCommand", "installCommand", "outputDirectory",
-        "directoryListing", "analyticsId", "rootDirectory", "sourceFilesOutsideRootDirectory",
-    )
-    link = {
-        "projectId": config["vercelProjectId"],
-        "orgId": config["vercelTeamId"],
-        "projectName": config["vercelProjectName"],
-    }
-    write_json(ROOT / root / ".vercel/project.json", link | {
-        "settings": {key: project.get(key) for key in fields},
-    })
-    if root != ".":
-        write_json(ROOT / ".vercel/repo.json", {
-            "remoteName": "origin",
-            "projects": [{"name": link["projectName"], "orgId": link["orgId"],
-                          "id": link["projectId"], "directory": root}],
-        })
-    with Path(required("GITHUB_ENV")).open("a") as stream:
-        for name, value in settings.items():
-            stream.write(f"{name}={value}\n")
-
-
-def verify_artifact(config):
-    output = ROOT / config["rootDirectory"] / ".vercel/output"
-    artifact = json.loads((output / "config.json").read_text())
-    if artifact.get("version") != 3 or not any(
-        item.is_file()
-        for directory in ("static", "functions")
-        for item in (output / directory).rglob("*")
-    ):
-        raise DeliveryError("Expected a nonempty Vercel Build Output API artifact.")
+    return {key: config[key] for key in (
+        "vercelProjectId", "vercelProjectName", "productionDomains", "nodeVersion", "rootDirectory"
+    )}
 
 
 def verify_staged(config, deployment_id, sha):
@@ -360,36 +251,6 @@ def verify_staged(config, deployment_id, sha):
         raise DeliveryError("Vercel did not verify the staged prebuilt commit and Actions run.")
 
 
-def stage(config, sha):
-    verify_artifact(config)
-    env = os.environ.copy()
-    if config["rootDirectory"] == ".":
-        env["VERCEL_ORG_ID"] = config["vercelTeamId"]
-        env["VERCEL_PROJECT_ID"] = config["vercelProjectId"]
-    else:
-        env.pop("VERCEL_ORG_ID", None)
-        env.pop("VERCEL_PROJECT_ID", None)
-    response = subprocess.run(
-        [
-            "vercel", "deploy", "--prebuilt", "--prod", "--skip-domain", "--archive=tgz",
-            "--yes", "--non-interactive", "--meta", "prebuiltCommit=" + sha,
-            "--meta", "prebuiltRun=" + required("GITHUB_RUN_ID"),
-            "--meta", "prebuiltAttempt=" + required("GITHUB_RUN_ATTEMPT"),
-        ],
-        cwd=ROOT, env=env, capture_output=True, text=True, timeout=900,
-    )
-    if response.returncode:
-        raise DeliveryError("Vercel prebuilt upload failed; CLI output suppressed.")
-    payload = json.loads(response.stdout)
-    deployment_id = payload.get("deployment", {}).get("id", "")
-    if payload.get("status") != "ok" or not isinstance(deployment_id, str):
-        raise DeliveryError("Vercel did not confirm prebuilt upload.")
-    verify_staged(config, deployment_id, sha)
-    with Path(required("GITHUB_OUTPUT")).open("a") as stream:
-        stream.write(f"deployment_id={deployment_id}\n")
-    print(f"Verified staged prebuilt deployment {deployment_id} commit {sha}")
-
-
 def wait_for_alias(config, domain, deployment_id):
     for attempt in range(24):
         try:
@@ -410,6 +271,7 @@ def wait_for_alias(config, domain, deployment_id):
 
 def promote(config, sha):
     deployment_id = required("DEPLOYMENT_ID")
+    verify_project(config)
     verify_staged(config, deployment_id, sha)
     verify_domains(config)
     context(config)
@@ -421,19 +283,18 @@ def promote(config, sha):
 
 
 def main():
-    if len(sys.argv) != 2 or sys.argv[1] not in ("check", "prepare", "stage", "promote"):
-        raise DeliveryError("Use check, prepare, stage or promote.")
+    if len(sys.argv) != 2 or sys.argv[1] not in ("check", "promote"):
+        raise DeliveryError("Use check or promote.")
     operation = sys.argv[1]
     config = configuration()
     sha = context(config)
     verify_checkout(sha)
     verify_ci(config, sha)
+    target = static_target(config)
     if operation == "check":
+        with Path(required("GITHUB_OUTPUT")).open("a") as stream:
+            print("target=" + json.dumps(target, separators=(",", ":")), file=stream)
         print("CI passed for commit " + sha)
-    elif operation == "prepare":
-        prepare(config)
-    elif operation == "stage":
-        stage(config, sha)
     else:
         promote(config, sha)
 

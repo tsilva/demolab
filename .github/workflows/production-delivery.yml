@@ -30,6 +30,8 @@ jobs:
         github.event.workflow_run.head_repository.id == github.repository_id))
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    outputs:
+      target: ${{ steps.ci.outputs.target }}
     permissions:
       contents: read
       actions: read
@@ -42,95 +44,44 @@ jobs:
       - name: Test delivery boundaries without credentials
         run: python3 -m unittest discover -s .github/scripts -p test_production_delivery.py
       - name: Verify this commit's completed CI
+        id: ci
         run: python3 .github/scripts/production_delivery.py check
         env:
           GH_TOKEN: ${{ github.token }}
 
-  deploy:
-    name: Build, stage and promote the exact CI commit
+  prebuilt:
+    name: Build and stage the verified commit
     needs: checks
+    permissions:
+      contents: read
+    # The called job reads the caller's Production environment, with no inherited secrets.
+    uses: tsilva/.github/.github/workflows/vercel-prebuilt.yml@de3e3b4789d367009d4e771c1f648a7da3a993db
+    with:
+      project_id: ${{ fromJSON(needs.checks.outputs.target).vercelProjectId }}
+      project_name: ${{ fromJSON(needs.checks.outputs.target).vercelProjectName }}
+      production_domains: ${{ toJSON(fromJSON(needs.checks.outputs.target).productionDomains) }}
+      node_version: ${{ fromJSON(needs.checks.outputs.target).nodeVersion }}
+      root_directory: ${{ fromJSON(needs.checks.outputs.target).rootDirectory }}
+      promote: false
+
+  promote:
+    name: Verify the staged attempt and promote to Production
+    needs: prebuilt
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 10
     environment: Production
     permissions:
       contents: read
       actions: read
-    env:
-      APP_ROOT: "."
-      VERCEL_ORG_ID: "team_eE2Iv7IMqPOx8ZVN2xNfR2f0"
-      VERCEL_PROJECT_ID: "prj_3T713jAgRc802y77tKcbM7o8SQZ8"
-      VERCEL_TELEMETRY_DISABLED: '1'
     steps:
       - name: Check out the exact CI commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-
-      - name: Set up the Production Node.js major
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v6.3.0
-        with:
-          node-version: "26"
-          package-manager-cache: false
-
-      - name: Prepare the verified Vercel project and public build settings
-        run: python3 .github/scripts/production_delivery.py prepare
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-
-      - name: Install the pinned Vercel CLI
-        run: |
-          npm install --prefix "$RUNNER_TEMP/vercel-cli" --no-save --ignore-scripts --min-release-age=1 vercel@65.4.0
-          echo "$RUNNER_TEMP/vercel-cli/node_modules/.bin" >> "$GITHUB_PATH"
-
-      - name: Install pinned uv for a locked Python build
-        if: hashFiles(format('{0}/uv.lock', env.APP_ROOT)) != ''
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
-        with:
-          version: '0.11.13'
-          enable-cache: 'false'
-          working-directory: ${{ env.APP_ROOT }}
-
-      - name: Install locked JavaScript dependencies
-        working-directory: ${{ env.APP_ROOT }}
-        run: |
-          set -euo pipefail
-          if [[ -f pnpm-lock.yaml ]]; then
-            package_manager=$(jq -er '.packageManager | select(test("^pnpm@[0-9]+\\.[0-9]+\\.[0-9]+$"))' package.json)
-            pnpm_dir="$RUNNER_TEMP/pnpm"
-            npm install --prefix "$pnpm_dir" --no-save --ignore-scripts --min-release-age=1 "$package_manager"
-            export PATH="$pnpm_dir/node_modules/.bin:$PATH"
-            echo "$pnpm_dir/node_modules/.bin" >> "$GITHUB_PATH"
-            pnpm install --frozen-lockfile --ignore-scripts
-          elif [[ -f package-lock.json ]]; then
-            npm ci --ignore-scripts --min-release-age=1
-          elif [[ -f package.json ]]; then
-            echo 'A supported lockfile is required' >&2
-            exit 1
-          fi
-
-      - name: Build the Production artifact in GitHub Actions
-        env:
-          VERCEL: '1'
-          VERCEL_ENV: production
-          VERCEL_TARGET_ENV: production
-          VERCEL_GIT_COMMIT_SHA: ${{ github.sha }}
-          VERCEL_GIT_COMMIT_REF: ${{ github.ref_name }}
-          VERCEL_DEPLOYMENT_ID: gha-${{ github.run_id }}-${{ github.run_attempt }}
-          VERCEL_SKEW_PROTECTION_ENABLED: '1'
-        run: vercel build --prod --non-interactive --output "$GITHUB_WORKSPACE/$APP_ROOT/.vercel/output"
-
-      - name: Stage and verify the prebuilt deployment
-        id: stage
-        run: python3 .github/scripts/production_delivery.py stage
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-
       - name: Promote and verify the live Production domains
         run: python3 .github/scripts/production_delivery.py promote
         env:
           GH_TOKEN: ${{ github.token }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          DEPLOYMENT_ID: ${{ steps.stage.outputs.deployment_id }}
+          DEPLOYMENT_ID: ${{ needs.prebuilt.outputs.staged_deployment }}
