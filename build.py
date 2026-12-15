@@ -1,6 +1,7 @@
 """Generate a portable static gallery and a standalone source archive per demo."""
 import argparse
 from datetime import date
+from hashlib import sha256
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 import math
@@ -86,6 +87,13 @@ def build():
     data = json.dumps(records, ensure_ascii=False, separators=(',',':'), allow_nan=False)
     (OUT/'catalog.json').write_text(data+'\n')
     (OUT/'catalog.js').write_text('const catalog = '+data+';\n')
+    # A previous visit may have cached scripts beyond the lifetime of the HTML.
+    index = OUT/'index.html'
+    html = index.read_text()
+    for asset in ('style.css', 'catalog.js', 'app.js'):
+        version = sha256((OUT/asset).read_bytes()).hexdigest()[:16]
+        html = html.replace(f'"{asset}"', f'"{asset}?v={version}"')
+    index.write_text(html)
     print(f'{len(records)} runs, {len(videos)} linked YouTube videos', flush=True)
 
 

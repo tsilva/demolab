@@ -9,7 +9,7 @@ npm test
 npm run dev -- --port auto
 ```
 
-Open the printed loopback address. Stop the server with Ctrl+C. Rebuild and reload after edits. The generated `dist` directory is disposable. [Production delivery](production-delivery.md) builds a fresh copy from a verified commit.
+Open the printed loopback address. Stop the server with Ctrl+C. Rebuild and reload after edits. The generated `dist` directory is disposable. The build adds content hashes to script and stylesheet URLs so returning visitors load changed files immediately. [Production delivery](production-delivery.md) builds a fresh copy from a verified commit.
 
 ## Add a run
 

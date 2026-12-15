@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const {createHash} = require('node:crypto');
 const {stats, chart, ytURL, clock, sourceActions, comparisonRows, comparisonFor} = require('../site/app.js');
 const catalog = require('../dist/catalog.json').map(stats);
 const run = id => catalog.find(d => d.id === id);
@@ -68,4 +69,12 @@ test('release chronology uses the exact model variant independently of build dat
     ['2026-09-22','2026-09-29','2026-11-17','2026-12-11']);
   assert.equal(comparisonRows(catalog,'porto','cost',true)[0].cost,
     Math.min(...catalog.filter(d => d.group === 'Porto').map(d => d.cost)));
+});
+
+test('the gallery requests the current scripts and styles even after a cached visit', () => {
+  const html = fs.readFileSync('dist/index.html','utf8');
+  for (const asset of ['style.css','catalog.js','app.js']) {
+    const version = createHash('sha256').update(fs.readFileSync('dist/' + asset)).digest('hex').slice(0,16);
+    assert.ok(html.includes('"' + asset + '?v=' + version + '"'));
+  }
 });
