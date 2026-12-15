@@ -95,7 +95,7 @@ function boot(data) {
     state.query = legacyAmiga ? 'Amiga 1200' : comparison?.[3] || '';
     state.slide = Math.max(0, slides.findIndex(d => focus ? d.id === focus : legacyAmiga && d.platform === state.query));
     main.innerHTML = '<section class="feature" aria-label="Featured demos" aria-roledescription="carousel"></section>' +
-      '<section class="archive wrap" id="archive" tabindex="-1"><div class="between"><div><h2>Demo archive <sup id="count" aria-live="polite"></sup></h2>' +
+      '<section class="archive wrap" id="archive" tabindex="-1"><div class="between"><div><h2>Demo archive</h2><span id="count" role="status"></span>' +
       '<p class="limit">One executable per demo, up to 64 KB (65,536 bytes) including embedded assets.</p></div>' +
       '<input type="search" aria-label="Search demos, models, platforms and harnesses" placeholder="Search demo, model or platform…"></div>' +
       '<div id="results"></div><p class="note">Model release dates from <a href="https://models.dev/">Models.dev ↗</a>. Build time includes testing. ' +
@@ -107,7 +107,8 @@ function boot(data) {
   }
   function drawTable() {
     const sections = archiveSections(runs, state.query, state.key, state.ascending);
-    main.querySelector('#count').textContent = sections.reduce((sum,s) => sum + s.rows.length,0);
+    const count = sections.reduce((sum,s) => sum + s.rows.length,0);
+    main.querySelector('#count').textContent = count + (count === 1 ? ' demo' : ' demos');
     const results = main.querySelector('#results');
     if (!sections.length) {
       results.innerHTML = '<p class="empty">No matching demos. <button class="more" data-clear>Clear search</button></p>';
