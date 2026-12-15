@@ -12,13 +12,13 @@ What can a model fit into one 64K executable? DemoLab collects demoscene program
 
 [![An eclipse over an ocean in Syzygy](site/stills/syzygy-0.jpg)](https://youtu.be/hmYiEN690I0)
 
-[Watch Syzygy on YouTube](https://youtu.be/hmYiEN690I0) · [Mac source](demos/syzygy) · [Amiga adaptation](demos/syzygy-a1200)
+[Watch Syzygy on YouTube](https://youtu.be/hmYiEN690I0) · [Mac source](demos/open-theme/syzygy) · [Amiga adaptation](demos/open-theme/syzygy-a1200)
 
 The shows contain flashing lights and rapid movement.
 
 ## Explore the gallery
 
-With Python 3.11 or later, run this from the checkout root.
+[Open DemoLab](https://demolab.tsilva.eu/) to watch the demos and compare runs. To preview it locally, run this from the checkout root with Python 3.11 or later.
 
 ```sh
 python3 build.py
@@ -28,30 +28,37 @@ Open `dist/index.html` in a browser. Select a demo to see its prompt, original s
 
 ## Browse the source
 
-Eight Mac runs use an open brief. Four more take on the same theme in Porto. The two Amiga programs have separate briefs and were recorded in emulation.
+The tables follow the [DemoLab archive](https://demolab.tsilva.eu/#archive), with the newest model releases first. Select a demo name for its source or open its JSON file for the prompt, build command and run history. The Amiga 1200 recordings use emulation.
 
-| Demo | Model | Executable | Run data | Recording |
-| --- | --- | ---: | --- | --- |
-| [Syzygy](demos/syzygy) | GPT-6.3 Astra | 52,688 B | [JSON](data/syzygy.json) | [Watch](https://youtu.be/hmYiEN690I0) |
-| [Umbra](demos/umbra) | GPT-6.2 Astra | 53,568 B | [JSON](data/umbra.json) | [Watch](https://youtu.be/rk-jRJi5O_w) |
-| [Deep Signal](demos/deep-signal) | GPT-6.2 Sol | 55,232 B | [JSON](data/deep-signal.json) | [Watch](https://youtu.be/e9BOS4wEcD0) |
-| [SINGULARITY](demos/singularity-deepseek) | DeepSeek 4.1 Flash 1214 | 53,176 B | [JSON](data/singularity-deepseek.json) | [Watch](https://youtu.be/E7Nk7pRS4aY) |
-| [LACUNA](demos/lacuna-sol) | GPT-6.1 Sol | 54,048 B | [JSON](data/lacuna-sol.json) | [Watch](https://youtu.be/lvvVsbAp2_w) |
-| [SINGULARITY](demos/singularity-terra) | GPT-6.1 Terra | 52,648 B | [JSON](data/singularity-terra.json) | [Watch](https://youtu.be/nG7ZDi6EUcI) |
-| [AURORA](demos/aurora) | GPT-6 Sol | 34,056 B | [JSON](data/aurora.json) | [Watch](https://youtu.be/7LGkJLnWrhM) |
-| [LACUNA](demos/lacuna-astra) | GPT-6 Astra | 54,096 B | [JSON](data/lacuna-astra.json) | [Watch](https://youtu.be/v3jMoeSdqpc) |
-| [Gunas](demos/gunas-astra) | GPT-6.3 Astra | 52,736 B | [JSON](data/gunas-astra.json) | [Watch](https://youtu.be/JpTKur14C1s) |
-| [Gunas-da-Ribeira](demos/gunas-sol-62) | GPT-6.2 Sol | 55,296 B | [JSON](data/gunas-sol-62.json) | Pending |
-| [Ribeira64](demos/ribeira64) | GPT-6.1 Sol | 55,488 B | [JSON](data/ribeira64.json) | Pending |
-| [gunas-da-ribeira](demos/gunas-sol-60) | GPT-6 Sol | 53,408 B | [JSON](data/gunas-sol-60.json) | Pending |
-| [Syzygy (Amiga 1200)](demos/syzygy-a1200) | GPT-6.3 Astra | 62,992 B | [JSON](data/syzygy-a1200.json) | [Watch](https://youtu.be/wZWWyctWltU) |
-| [TIDAL (Amiga 1200)](demos/tidal) | GPT-6.3 Astra | 61,248 B | [JSON](data/tidal.json) | Pending |
+### [Open theme](demos/open-theme)
+
+| Model | Released | Demo source | Target platform | Bytes | Run data | Recording |
+| --- | --- | --- | --- | ---: | --- | --- |
+| DeepSeek 4.1 Flash 1214 | 2026-12-14 | [SINGULARITY](demos/open-theme/singularity-deepseek) | Apple silicon | 53,176 | [JSON](data/singularity-deepseek.json) | [Watch](https://youtu.be/E7Nk7pRS4aY) |
+| GPT-6.3 Astra | 2026-12-11 | [Syzygy](demos/open-theme/syzygy) | Apple silicon | 52,688 | [JSON](data/syzygy.json) | [Watch](https://youtu.be/hmYiEN690I0) |
+| GPT-6.3 Astra | 2026-12-11 | [Syzygy (port)](demos/open-theme/syzygy-a1200) | Amiga 1200 | 62,992 | [JSON](data/syzygy-a1200.json) | [Watch](https://youtu.be/wZWWyctWltU) |
+| GPT-6.3 Astra | 2026-12-11 | [TIDAL](demos/open-theme/tidal) | Amiga 1200 | 61,248 | [JSON](data/tidal.json) | Pending |
+| GPT-6.2 Astra | 2026-11-17 | [Umbra](demos/open-theme/umbra) | Apple silicon | 53,568 | [JSON](data/umbra.json) | [Watch](https://youtu.be/rk-jRJi5O_w) |
+| GPT-6.2 Sol | 2026-11-17 | [Deep Signal](demos/open-theme/deep-signal) | Apple silicon | 55,232 | [JSON](data/deep-signal.json) | [Watch](https://youtu.be/e9BOS4wEcD0) |
+| GPT-6.1 Terra | 2026-10-26 | [SINGULARITY](demos/open-theme/singularity-terra) | Apple silicon | 52,648 | [JSON](data/singularity-terra.json) | [Watch](https://youtu.be/nG7ZDi6EUcI) |
+| GPT-6.1 Sol | 2026-09-29 | [LACUNA](demos/open-theme/lacuna-sol) | Apple silicon | 54,048 | [JSON](data/lacuna-sol.json) | [Watch](https://youtu.be/lvvVsbAp2_w) |
+| GPT-6 Sol | 2026-09-22 | [AURORA](demos/open-theme/aurora) | Apple silicon | 34,056 | [JSON](data/aurora.json) | [Watch](https://youtu.be/7LGkJLnWrhM) |
+| GPT-6 Astra | 2026-09-04 | [LACUNA](demos/open-theme/lacuna-astra) | Apple silicon | 54,096 | [JSON](data/lacuna-astra.json) | [Watch](https://youtu.be/v3jMoeSdqpc) |
+
+### [Gunas da Ribeira](demos/gunas-da-ribeira)
+
+| Model | Released | Demo source | Target platform | Bytes | Run data | Recording |
+| --- | --- | --- | --- | ---: | --- | --- |
+| GPT-6.3 Astra | 2026-12-11 | [Gunas](demos/gunas-da-ribeira/gunas-astra) | Apple silicon | 52,736 | [JSON](data/gunas-astra.json) | [Watch](https://youtu.be/JpTKur14C1s) |
+| GPT-6.2 Sol | 2026-11-17 | [Gunas-da-Ribeira](demos/gunas-da-ribeira/gunas-sol-62) | Apple silicon | 55,296 | [JSON](data/gunas-sol-62.json) | Pending |
+| GPT-6.1 Sol | 2026-09-29 | [Ribeira64](demos/gunas-da-ribeira/ribeira64) | Apple silicon | 55,488 | [JSON](data/ribeira64.json) | Pending |
+| GPT-6 Sol | 2026-09-22 | [gunas-da-ribeira](demos/gunas-da-ribeira/gunas-sol-60) | Apple silicon | 53,408 | [JSON](data/gunas-sol-60.json) | Pending |
 
 ## Build a demo
 
-On an Apple silicon Mac with Xcode Command Line Tools and Python 3.11, copy the [Syzygy folder](demos/syzygy) to a working directory. Run `sh build` inside that copy, then launch `./Syzygy`. Press Escape to exit. The Mac original occupies 52,688 bytes. Its Amiga adaptation uses 62,992 bytes and a different rendering engine.
+On an Apple silicon Mac with Xcode Command Line Tools and Python 3.11, copy the [Syzygy folder](demos/open-theme/syzygy) to a working directory. Run `sh build` inside that copy, then launch `./Syzygy`. Press Escape to exit. The Mac original occupies 52,688 bytes. Its Amiga adaptation uses 62,992 bytes and a different rendering engine.
 
-For the other builds, use the command in each run's JSON file. The Amiga projects include generated assets and separate instructions for [Syzygy](demos/syzygy-a1200/BUILD.md) and [TIDAL](demos/tidal/BUILD.md). You need GNU Binutils targeting m68k-elf to assemble them.
+For the other builds, use the command in each run's JSON file. The Amiga projects include generated assets and separate instructions for [Syzygy](demos/open-theme/syzygy-a1200/BUILD.md) and [TIDAL](demos/open-theme/tidal/BUILD.md). You need GNU Binutils targeting m68k-elf to assemble them.
 
 ## Read the results
 

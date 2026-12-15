@@ -17,9 +17,23 @@ test('all source downloads exist and every run has a finite chart', () => {
 test('source links use the exact demo folder even when titles repeat', () => {
   for (const d of catalog) {
     const links = sourceActions(d);
-    assert.ok(fs.statSync('demos/' + d.id).isDirectory());
-    assert.ok(links.includes('href="https://github.com/tsilva/demolab/tree/main/demos/' + d.id + '"'));
+    const theme = d.group === 'Porto' ? 'gunas-da-ribeira' : 'open-theme';
+    assert.equal(d.sourcePath, 'demos/' + theme + '/' + d.id);
+    assert.ok(fs.statSync(d.sourcePath).isDirectory());
+    assert.ok(links.includes('href="https://github.com/tsilva/demolab/tree/main/' + d.sourcePath + '"'));
     assert.ok(links.includes('href="sources/' + d.id + '.zip" download'));
+  }
+});
+test('README indexes the same sources and run data in gallery order', () => {
+  const readme = fs.readFileSync('README.md', 'utf8');
+  const sections = archiveSections(catalog, '');
+  const rows = readme.split('\n').filter(line => line.startsWith('| ') && line.includes('](demos/'));
+  const runs = sections.flatMap(section => section.rows);
+  assert.equal(rows.length, runs.length);
+  for (const [i, d] of runs.entries()) {
+    assert.ok(rows[i].includes('](' + d.sourcePath + ')'));
+    assert.ok(rows[i].includes('](data/' + d.id + '.json)'));
+    assert.ok(rows[i].includes(d.released));
   }
 });
 test('session totals reconcile with the DeepSeek export', () => {

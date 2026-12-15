@@ -13,7 +13,7 @@ Open the printed loopback address. Stop the server with Ctrl+C. Rebuild and relo
 
 ## Add a run
 
-1. Put the complete build inputs under `demos/<slug>/`. Build from a separate copy. Everything in the source folder goes into the ZIP. Leave out executables, private metadata, development logs, credentials and recordings.
+1. Choose the gallery theme. For `group` set to `Open theme`, put the build inputs under `demos/open-theme/<slug>/`. For `Porto`, use `demos/gunas-da-ribeira/<slug>/`. Both target platforms use the same layout. Build from a separate copy. Everything in the source folder goes into the ZIP. Leave out executables, private metadata, development logs, credentials and recordings.
 2. Add three representative JPEG frames to `site/stills/`, named `<slug>-0.jpg` through `<slug>-2.jpg`. The first is the cover.
 3. Add a matching `data/<slug>.json` using [Syzygy](../data/syzygy.json) as an example. Use a unique lowercase slug. Include the build command, output name and original SHA-256. A regenerated Mach-O UUID or ad hoc signature can change the checksum.
 4. Set `youtubeId` to the 11-character video ID after checking the title, platform, model and embedding permission. Leave it null while a video is unavailable. The player loads only after a click. Test over HTTP or HTTPS so the embedded player receives an origin.
@@ -27,7 +27,7 @@ Record `harness` and `harnessVersion` on each run using the app and version acti
 
 The [open theme](https://demolab.tsilva.eu/#compare/open) and [Porto](https://demolab.tsilva.eu/#compare/porto) tables show the target platform for each run. Search for a platform or sort by that column. Links for LACUNA and SINGULARITY prefill the search field with the shared title. The former Amiga comparison link searches for Amiga 1200. Expand the prompts to see the original Mac challenge and separate Amiga briefs. Select a column to sort or reverse the order within each section. The default shows the newest model first.
 
-For a new model, add the exact model ID to `MODEL_RELEASES` in `build.py`. Check the [Models.dev catalog](https://models.dev/api.json) for the OpenAI or OpenRouter entry's `release_date`. Use the specific variant, including the DeepSeek revision. The generated catalog exports this as `released`. Build dates and price snapshots have separate fields. Check each GitHub link against `demos/<slug>/` and the ZIP against the same directory.
+For a new model, add the exact model ID to `MODEL_RELEASES` in `build.py`. Check the [Models.dev catalog](https://models.dev/api.json) for the OpenAI or OpenRouter entry's `release_date`. Use the specific variant, including the DeepSeek revision. The generated catalog exports this as `released`. Build dates and price snapshots have separate fields. The build derives `sourcePath` from the theme and slug for both the GitHub link and ZIP contents. The run URL, `data/<slug>.json` and `sources/<slug>.zip` depend only on the slug. Keep the two source tables in the root README in gallery order, newest model release first.
 
 ## Featured recordings
 

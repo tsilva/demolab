@@ -28,7 +28,7 @@ function chart(d, metric) {
 
 const zip = d => '<a class="button secondary" href="sources/' + d.id + '.zip" download>↓ &nbsp; Source ZIP</a>';
 function sourceActions(d) {
-  const folder = 'https://github.com/tsilva/demolab/tree/main/demos/' + encodeURIComponent(d.id);
+  const folder = 'https://github.com/tsilva/demolab/tree/main/' + d.sourcePath;
   return '<div class="actions source-actions">' +
     '<a class="button" href="' + folder + '" target="_blank" rel="noopener">Browse on GitHub ↗</a>' +
     zip(d) + '</div>';

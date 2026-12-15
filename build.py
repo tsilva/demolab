@@ -14,6 +14,9 @@ ROOT = Path(__file__).resolve().parent
 OUT = ROOT / 'dist'
 
 
+THEME_FOLDERS = {'Open theme': 'open-theme', 'Porto': 'gunas-da-ribeira'}
+
+
 # Models.dev release_date for the exact OpenAI and OpenRouter model IDs.
 MODEL_RELEASES = {
     'gpt-6-astra': '2026-09-04',
@@ -60,9 +63,13 @@ def build():
         d['released'] = MODEL_RELEASES[d['modelId']]
         assert date.fromisoformat(d['released']) <= date.fromisoformat(d['date'])
         validate(d)
+        d['sourcePath'] = f"demos/{THEME_FOLDERS[d['group']]}/{d['id']}"
         records.append(d)
-    ids = {x['id'] for x in records}
-    assert ids == {f.name for f in (ROOT/'demos').iterdir() if f.is_dir()} and ids
+    themes = {p for p in (ROOT/'demos').iterdir() if p.is_dir()}
+    assert themes == {ROOT/'demos'/name for name in THEME_FOLDERS.values()}
+    sources = {p for theme in themes for p in theme.iterdir() if p.is_dir()}
+    assert sources and sources == {ROOT/d['sourcePath'] for d in records}
+    assert not any(p.is_symlink() for p in themes | sources)
     videos = [x['youtubeId'] for x in records if x['youtubeId']]
     assert len(videos) == len(set(videos))
     if OUT.is_symlink():
@@ -83,7 +90,7 @@ def build():
                 version = sha256(asset.read_bytes()).hexdigest()[:16]
                 target = asset.rename(asset.with_name(f'{slug}.{version}.{ext}'))
                 d['preview'][ext] = target.relative_to(OUT).as_posix()
-        src = ROOT/'demos'/slug
+        src = ROOT/d['sourcePath']
         with ZipFile(OUT/'sources'/f'{slug}.zip','w') as archive:
             for path in sorted(src.rglob('*')):
                 if path.is_dir() or path.name == '.DS_Store':
