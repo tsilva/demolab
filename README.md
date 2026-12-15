@@ -30,22 +30,22 @@ Open `dist/index.html` in a browser. Select a demo to see its prompt, original s
 
 Eight Mac runs use an open brief. Four more take on the same theme in Porto. The two Amiga programs have separate briefs and were recorded in emulation.
 
-| Demo | Model | Executable | Run data |
-| --- | --- | ---: | --- |
-| [Syzygy](demos/syzygy) | GPT-6.3 Astra | 52,688 B | [JSON](data/syzygy.json) |
-| [Umbra](demos/umbra) | GPT-6.2 Astra | 53,568 B | [JSON](data/umbra.json) |
-| [Deep Signal](demos/deep-signal) | GPT-6.2 Sol | 55,232 B | [JSON](data/deep-signal.json) |
-| [SINGULARITY](demos/singularity-deepseek) | DeepSeek 4.1 Flash 1214 | 53,176 B | [JSON](data/singularity-deepseek.json) |
-| [LACUNA](demos/lacuna-sol) | GPT-6.1 Sol | 54,048 B | [JSON](data/lacuna-sol.json) |
-| [SINGULARITY](demos/singularity-terra) | GPT-6.1 Terra | 52,648 B | [JSON](data/singularity-terra.json) |
-| [AURORA](demos/aurora) | GPT-6 Sol | 34,056 B | [JSON](data/aurora.json) |
-| [LACUNA](demos/lacuna-astra) | GPT-6 Astra | 54,096 B | [JSON](data/lacuna-astra.json) |
-| [Gunas](demos/gunas-astra) | GPT-6.3 Astra | 52,736 B | [JSON](data/gunas-astra.json) |
-| [Gunas-da-Ribeira](demos/gunas-sol-62) | GPT-6.2 Sol | 55,296 B | [JSON](data/gunas-sol-62.json) |
-| [Ribeira64](demos/ribeira64) | GPT-6.1 Sol | 55,488 B | [JSON](data/ribeira64.json) |
-| [gunas-da-ribeira](demos/gunas-sol-60) | GPT-6 Sol | 53,408 B | [JSON](data/gunas-sol-60.json) |
-| [Syzygy (Amiga 1200)](demos/syzygy-a1200) | GPT-6.3 Astra | 62,992 B | [JSON](data/syzygy-a1200.json) |
-| [TIDAL (Amiga 1200)](demos/tidal) | GPT-6.3 Astra | 61,248 B | [JSON](data/tidal.json) |
+| Demo | Model | Executable | Run data | Recording |
+| --- | --- | ---: | --- | --- |
+| [Syzygy](demos/syzygy) | GPT-6.3 Astra | 52,688 B | [JSON](data/syzygy.json) | [Watch](https://youtu.be/hmYiEN690I0) |
+| [Umbra](demos/umbra) | GPT-6.2 Astra | 53,568 B | [JSON](data/umbra.json) | [Watch](https://youtu.be/rk-jRJi5O_w) |
+| [Deep Signal](demos/deep-signal) | GPT-6.2 Sol | 55,232 B | [JSON](data/deep-signal.json) | [Watch](https://youtu.be/e9BOS4wEcD0) |
+| [SINGULARITY](demos/singularity-deepseek) | DeepSeek 4.1 Flash 1214 | 53,176 B | [JSON](data/singularity-deepseek.json) | [Watch](https://youtu.be/E7Nk7pRS4aY) |
+| [LACUNA](demos/lacuna-sol) | GPT-6.1 Sol | 54,048 B | [JSON](data/lacuna-sol.json) | [Watch](https://youtu.be/lvvVsbAp2_w) |
+| [SINGULARITY](demos/singularity-terra) | GPT-6.1 Terra | 52,648 B | [JSON](data/singularity-terra.json) | [Watch](https://youtu.be/nG7ZDi6EUcI) |
+| [AURORA](demos/aurora) | GPT-6 Sol | 34,056 B | [JSON](data/aurora.json) | [Watch](https://youtu.be/7LGkJLnWrhM) |
+| [LACUNA](demos/lacuna-astra) | GPT-6 Astra | 54,096 B | [JSON](data/lacuna-astra.json) | [Watch](https://youtu.be/v3jMoeSdqpc) |
+| [Gunas](demos/gunas-astra) | GPT-6.3 Astra | 52,736 B | [JSON](data/gunas-astra.json) | [Watch](https://youtu.be/JpTKur14C1s) |
+| [Gunas-da-Ribeira](demos/gunas-sol-62) | GPT-6.2 Sol | 55,296 B | [JSON](data/gunas-sol-62.json) | Pending |
+| [Ribeira64](demos/ribeira64) | GPT-6.1 Sol | 55,488 B | [JSON](data/ribeira64.json) | Pending |
+| [gunas-da-ribeira](demos/gunas-sol-60) | GPT-6 Sol | 53,408 B | [JSON](data/gunas-sol-60.json) | Pending |
+| [Syzygy (Amiga 1200)](demos/syzygy-a1200) | GPT-6.3 Astra | 62,992 B | [JSON](data/syzygy-a1200.json) | [Watch](https://youtu.be/wZWWyctWltU) |
+| [TIDAL (Amiga 1200)](demos/tidal) | GPT-6.3 Astra | 61,248 B | [JSON](data/tidal.json) | Pending |
 
 ## Build a demo
 
