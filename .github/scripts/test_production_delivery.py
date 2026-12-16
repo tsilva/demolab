@@ -215,6 +215,44 @@ class PrebuiltTests(unittest.TestCase):
                 for check in (project, domains, staged):
                     check.assert_called_once()
 
+    def test_only_transient_reads_are_retried(self):
+        for method, error, count in [
+            ("GET", d.InterruptedRequest("lost"), 3), ("GET", d.ProviderError(503), 3),
+            ("GET", d.ProviderError(403), 1), ("POST", d.InterruptedRequest("lost"), 1),
+            ("POST", d.ProviderError(502), 1),
+        ]:
+            with (
+                self.subTest(method=method, error=error),
+                patch.object(d, "request_once", side_effect=error) as send,
+                patch.object(d.time, "sleep"),
+                self.assertRaises(d.DeliveryError),
+            ):
+                d.request(method, "https://example.org", "fake")
+            self.assertEqual(send.call_count, count)
+
+    def test_lost_promotion_reply_requires_exact_alias_and_never_reposts(self):
+        config = d.configuration()
+        domain = config["productionDomains"][0]
+        alias = {"alias": domain, "projectId": config["vercelProjectId"], "deploymentId": "dpl_current"}
+        for change in ({}, {"alias": "other"}, {"projectId": "wrong"}, {"deploymentId": "dpl_old"}):
+            with (
+                self.subTest(change=change),
+                patch.dict(os.environ, {"DEPLOYMENT_ID": "dpl_current"}),
+                patch.object(d, "verify_project"), patch.object(d, "verify_domains"),
+                patch.object(d, "verify_staged"), patch.object(d, "context", return_value="a"),
+                patch.object(d.time, "sleep"),
+                patch.object(d, "vercel", side_effect=[d.InterruptedRequest("lost")] + [alias | change]*24) as api,
+            ):
+                if change:
+                    with self.assertRaises(d.DeliveryError):
+                        d.promote(config, "a")
+                else:
+                    d.promote(config, "a")
+                methods = [call.args[1] for call in api.call_args_list]
+                self.assertEqual(methods[0], "POST")
+                self.assertEqual(methods.count("POST"), 1)
+                self.assertIn("GET", methods)
+
     def test_only_project_coordinates_reach_the_shared_build(self):
         config = d.configuration()
         target = d.static_target(config)

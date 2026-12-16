@@ -26,7 +26,10 @@ release without a build, promotion or purge.
    missing file or mixed deployment stops promotion.
 4. The promoter rechecks the push CI, current tip, project and domains. It
    requires the same manifest in the staged Vercel metadata, handoff and
-   complete public receipt. Vercel Git deployments remain disabled.
+   complete public receipt. Transient reads have bounded
+   retries. An interrupted promotion request is never replayed. Every
+   configured alias must point to the exact staged deployment before purge.
+   Vercel Git deployments remain disabled.
 5. The anonymous homepage has a one-day Cloudflare lifetime. Browsers must
    revalidate. The preflight checks the live policy and warms the previous
    release. After alias confirmation the isolated purge targets only

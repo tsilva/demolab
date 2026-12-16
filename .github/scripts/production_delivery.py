@@ -1,5 +1,6 @@
 """Verify the exact CI commit and promote its GitHub Actions build on Vercel."""
 
+import http.client
 import json
 import os
 import re
@@ -32,7 +33,25 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         raise DeliveryError("Provider redirect rejected.")
 
 
+class InterruptedRequest(DeliveryError):
+    """Transport failed without an authoritative HTTP result."""
+
+
 def request(method, url, token):
+    # A POST may already have taken effect when the response is lost.
+    for attempt in range(3):
+        try:
+            return request_once(method, url, token)
+        except (InterruptedRequest, ProviderError) as error:
+            if method != "GET" or attempt == 2:
+                raise
+            if isinstance(error, ProviderError) and error.status not in (408, 500, 502, 503, 504):
+                raise
+            print("Retrying interrupted provider read", attempt + 1)
+            time.sleep(0.5 * (attempt + 1))
+
+
+def request_once(method, url, token):
     headers = {
         "Content-Type": "application/json",
         "User-Agent": "production-delivery",
@@ -48,6 +67,8 @@ def request(method, url, token):
         raise ProviderError(error.code) from None
     except DeliveryError:
         raise
+    except (OSError, http.client.HTTPException, json.JSONDecodeError):
+        raise InterruptedRequest(f"Provider {method} interrupted; details suppressed.") from None
     except Exception:
         raise DeliveryError("Provider request failed; details suppressed.") from None
 
@@ -308,7 +329,16 @@ def promote(config, sha):
     if context(config) != sha:
         raise DeliveryError("Release identity changed during validation.")
     project = config["vercelProjectId"]
-    vercel(config, "POST", f"/v10/projects/{project}/promote/{deployment_id}")
+    if not config["productionDomains"]:
+        raise DeliveryError("No Production alias configured.")
+    try:
+        vercel(config, "POST", f"/v10/projects/{project}/promote/{deployment_id}")
+    except (InterruptedRequest, ProviderError) as error:
+        if isinstance(error, ProviderError) and error.status not in (500, 502, 503, 504):
+            raise
+        # The write may have committed. Never replay it. Only a verified
+        # pointer to this exact staged deployment can authorize the purge.
+        print("Ambiguous promotion response. Checking live aliases without resubmitting.")
     for domain in config["productionDomains"]:
         wait_for_alias(config, domain, deployment_id)
     print(f"Production READY: {deployment_id} commit {sha}")
