@@ -51,21 +51,35 @@ def validate(d):
         prev = t
     for t, action in d['actions']:
         assert 0 <= t <= d['seconds'] and action in {'Read','Edit','Shell','Tools','Build','Test / capture','Review frames'}
-    if 'download' in d:
-        download = d['download']
+    if 'tapeSha256' in d:
+        tape = ROOT/'site'/'downloads'/f"{d['id']}.tap"
+        assert sha256(tape.read_bytes()).hexdigest() == d['tapeSha256']
+    download = d.get('download')
+    assert download or 'portOf' not in d, f"Missing playable download for {d['id']}"
+    if download:
         ext = download['extension']
         assert (ext, download['format']) in {
-            ('bin', 'ROM'), ('zip', 'ZIP'), ('com', 'COM'), ('nes', 'NES'), ('vec', 'VEC')
+            ('adf', 'ADF'), ('bin', 'ROM'), ('chd', 'CHD'), ('com', 'COM'),
+            ('nes', 'NES'), ('tap', 'TAP'), ('vec', 'VEC'), ('z80', 'Z80'), ('zip', 'ZIP'),
         }
         path = ROOT/'site'/'downloads'/f"{d['id']}.{ext}"
-        assert sha256(path.read_bytes()).hexdigest() == download['sha256']
+        file = path.read_bytes()
+        assert sha256(file).hexdigest() == download['sha256'], f"Download checksum mismatch for {path.name}"
+        # Disk and tape hashes cover their full containers. The executable
+        # measures the program inside, so it has its own size and hash.
+        binary = None
         if ext == 'zip':
             with ZipFile(path) as archive:
                 assert archive.testzip() is None
                 binary = archive.read(d['binary'])
-        else:
-            binary = path.read_bytes()
-        assert len(binary) == d['bytes'] and sha256(binary).hexdigest() == d['sha256']
+        elif ext == 'adf':
+            assert len(file) == 901120 and file.startswith(b'DOS\0')
+        elif ext == 'chd':
+            assert file.startswith(b'MComprHD')
+        elif ext not in {'tap', 'z80'}:
+            binary = file
+        if binary is not None:
+            assert len(binary) == d['bytes'] and sha256(binary).hexdigest() == d['sha256']
     for n in range(3):
         assert (ROOT/'site'/'stills'/f"{d['id']}-{n}.jpg").is_file()
 

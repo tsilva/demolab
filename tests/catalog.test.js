@@ -201,7 +201,6 @@ test('the Spectrum tape loads the catalogued executable under the original theme
   assert.equal(d.group, run(d.portOf).group);
   assert.deepEqual(searchRows(catalog, 'Spectrum'), [d]);
   const path = '/downloads/' + d.id + '.tap';
-  assert.ok(sourceActions(d).includes('href="' + path + '" download'));
   const tape = fs.readFileSync('dist' + path);
   assert.equal(createHash('sha256').update(tape).digest('hex'), d.tapeSha256);
   const blocks = [];
@@ -278,14 +277,19 @@ test('Gunas and other shared titles distinguish models on the same platform', ()
   assert.equal(run('singularity-deepseek').path,'/singularity/apple-silicon/deepseek-4-1-flash-1214');
 });
 
-test('Downloadable ports link to distinct playable downloads and the Mac original', () => {
-  for (const [id,ext,size] of [['syzygy-atari2600','bin',32768],['syzygy-ps1','zip',47104],
-    ['syzygy-ibm-pc-cga','com',60160],['syzygy-nes','nes',49168],['syzygy-vectrex','vec',32768]]) {
-    const d = run(id);
-    assert.equal(d.portOf,'syzygy');
-    assert.equal(d.bytes,size);
-    const path = '/downloads/' + id + '.' + ext;
-    assert.ok(sourceActions(d).includes('href="' + path + '" download'));
+test('every port and each Amiga run offers a primary playable download', () => {
+  const formats = {
+    'Amiga 1200': ['adf','ADF'], 'Atari 2600': ['bin','ROM'], 'PlayStation': ['chd','CHD'],
+    'IBM PC CGA': ['com','COM'], 'NES': ['nes','NES'], 'Vectrex': ['vec','VEC'], 'ZX Spectrum 48K': ['z80','Z80']
+  };
+  for (const d of catalog.filter(d => d.portOf || d.platform === 'Amiga 1200')) {
+    const {extension, format} = d.download;
+    if (formats[d.platform]) assert.deepEqual([extension, format], formats[d.platform]);
+    const path = '/downloads/' + d.id + '.' + extension;
+    const html = sourceActions(d);
+    assert.ok(html.includes('<a class="button" href="' + path + '" download'));
+    assert.ok(html.includes('Download ' + format));
     assert.equal(createHash('sha256').update(fs.readFileSync('dist' + path)).digest('hex'), d.download.sha256);
   }
+  assert.ok(fs.existsSync('dist/downloads/syzygy-ps1.zip'));
 });

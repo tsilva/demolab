@@ -35,14 +35,15 @@ function runLink(d, watch = false) {
   return d.path + (watch ? '#watch' : '');
 }
 
-const zip = d => '<a class="button secondary" href="' + root + 'sources/' + d.id + '.zip" download><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 1v12m-5-5 5 5 5-5M2 14v4h16v-4"/></svg>Source ZIP</a>';
+const downloadIcon = '<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 1v12m-5-5 5 5 5-5M2 14v4h16v-4"/></svg>';
 function sourceActions(d) {
-  const download = d.download || (d.tapeSha256 && {format:'TAP', extension:'tap'});
+  const download = d.download;
   const folder = 'https://github.com/tsilva/demolab/tree/main/' + d.sourcePath;
   return '<div class="actions source-actions">' +
-    '<a class="button" href="' + folder + '" target="_blank" rel="noopener">Browse on GitHub<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></a>' +
-    zip(d) + (download ? '<a class="button secondary" href="' + root + 'downloads/' + d.id + '.' +
-      download.extension + '" download>Download ' + escapeText(download.format) + '</a>' : '') + '</div>';
+    (download ? '<a class="button" href="' + root + 'downloads/' + d.id + '.' +
+      download.extension + '" download>' + downloadIcon + 'Download ' + escapeText(download.format) + '</a>' : '') +
+    '<a class="button' + (download ? ' secondary' : '') + '" href="' + folder + '" target="_blank" rel="noopener">Browse on GitHub<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></a>' +
+    '<a class="button secondary" href="' + root + 'sources/' + d.id + '.zip" download>' + downloadIcon + 'Source ZIP</a></div>';
 }
 
 const comparisons = [
@@ -241,13 +242,18 @@ function boot(data) {
       '</dl><p>' + d.resolution + ' · ' + d.fps + ' fps · ' + d.audio + ' · ' + clock(d.duration) + '</p>' +
       (models.size > 1 ? '<a class="more" href="' + root + '#compare/' + comparison[0] + '/' + d.id +
         '">Compare ' + models.size + ' models · ' + comparison[1] + ' ↗</a>' : '') +
-      (d.tapeSha256 ? '<p class="note">Tested in emulation. Load the tape with <code>LOAD ""</code>. Press Space to exit.</p>' :
+      (d.download?.extension === 'z80' ? '<p class="note">Open the Z80 snapshot in a 48K Spectrum emulator. Press Space to exit.' +
+        (d.tapeSha256 ? ' You can also load the <a href="' + root + 'downloads/' + d.id + '.tap" download>TAP tape</a> with <code>LOAD ""</code>.' : '') + '</p>' :
         d.platform === 'Atari 2600' ? '<p class="note">Tested in Stella. Open the ROM as an NTSC F4 cartridge.</p>' :
-        d.platform === 'PlayStation' ? '<p class="note">Tested in PCSX-ReARMed. Extract the ZIP and open the CUE or PS-X EXE in a PlayStation emulator.</p>' :
+        d.platform === 'PlayStation' && d.download?.extension === 'chd' ?
+          '<p class="note">Open the CHD disc image in a PlayStation emulator such as PCSX-ReARMed.' +
+          (d.id === 'syzygy-ps1' ? ' For BIN/CUE or PS-X EXE, use the <a href="' + root +
+            'downloads/syzygy-ps1.zip" download>compatibility ZIP</a>.' : '') + '</p>' :
         d.platform === 'IBM PC CGA' ? '<p class="note">Tested in DOSBox Pure. Run the COM file in DOS with CGA graphics. Press Escape to exit.</p>' :
         d.platform === 'NES' ? '<p class="note">Tested in FCEUmm. Open the ROM in an NTSC NES emulator with CNROM support.</p>' :
         d.platform === 'Vectrex' ? '<p class="note">Tested in VecX. Load the cartridge and wait for the startup screen to finish.</p>' :
-        d.platform === 'Amiga 1200' ? '<p class="note">Tested in emulation.</p>' : '') +
+        d.platform === 'Amiga 1200' && d.download?.extension === 'adf' ?
+          '<p class="note">Boot the ADF from DF0: in a PAL Amiga 1200 emulator. The demo starts automatically. Click the left mouse button to exit.</p>' : '') +
       ports(runs, d) +
       '</aside></div><section class="block"><h2 class="eyebrow">' + (d.brief ? 'Build brief · summarized' : 'Original prompt') +
       '</h2><blockquote>' + escapeText(d.prompt) + '</blockquote></section>' +

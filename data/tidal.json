@@ -15,6 +15,11 @@
   "sha256": "72493de2524181ddd33417c5ca7fbe9e319642f7ee0a188b2199fb0d17120424",
   "command": "python3 build.py",
   "binary": "TIDAL",
+  "download": {
+    "format": "ADF",
+    "extension": "adf",
+    "sha256": "609c5108dbef120e707ca0c787051117e688aea11ae55af4636ebb4ca117de8a"
+  },
   "duration": 184.32,
   "resolution": "864×576",
   "fps": 50,

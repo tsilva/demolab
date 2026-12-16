@@ -64,13 +64,15 @@ The tables follow the [DemoLab archive](https://demolab.tsilva.eu/#archive), wit
 
 On an Apple Silicon Mac with Xcode Command Line Tools and Python 3.11, copy the [Syzygy folder](demos/open-theme/syzygy) to a working directory. Run `sh build` inside that copy, then launch `./Syzygy`. Press Escape to exit. The Mac original occupies 52,688 bytes. Its Amiga adaptation uses 62,992 bytes and a different rendering engine.
 
-For the ZX Spectrum 48K, [download the tape](https://demolab.tsilva.eu/downloads/syzygy-zx48k.tap) and load it with `LOAD ""`. Press Space to exit. To rebuild it, follow the [Spectrum build guide](demos/open-theme/syzygy-zx48k/BUILD.txt).
+Open the [Z80 snapshot](https://demolab.tsilva.eu/downloads/syzygy-zx48k.z80) in a 48K Spectrum emulator, or mount the [TAP tape](https://demolab.tsilva.eu/downloads/syzygy-zx48k.tap) and enter `LOAD ""`. Press Space to exit. To rebuild it, follow the [Spectrum build guide](demos/open-theme/syzygy-zx48k/BUILD.txt).
 
-Open the [Atari 2600 ROM](https://demolab.tsilva.eu/downloads/syzygy-atari2600.bin) in Stella as an NTSC F4 cartridge. For PlayStation, extract the [download](https://demolab.tsilva.eu/downloads/syzygy-ps1.zip) and load the CUE or PS-X EXE in PCSX-ReARMed. Keep the BIN beside the CUE.
+Open the [Atari 2600 ROM](https://demolab.tsilva.eu/downloads/syzygy-atari2600.bin) in Stella as an NTSC F4 cartridge. Open the [PlayStation CHD](https://demolab.tsilva.eu/downloads/syzygy-ps1.chd) in PCSX-ReARMed.
 
 Run the [IBM PC COM file](https://demolab.tsilva.eu/downloads/syzygy-ibm-pc-cga.com) in DOS with CGA graphics. Load the [NES cartridge](https://demolab.tsilva.eu/downloads/syzygy-nes.nes) in an NTSC emulator with CNROM support or the [Vectrex cartridge](https://demolab.tsilva.eu/downloads/syzygy-vectrex.vec) in VecX.
 
-For the other builds, use the command in each run's JSON file. The Amiga projects include generated assets and separate instructions for [Syzygy](demos/open-theme/syzygy-a1200/BUILD.md) and [TIDAL](demos/open-theme/tidal/BUILD.md). You need GNU Binutils targeting m68k-elf to assemble them.
+Boot the [Syzygy ADF](https://demolab.tsilva.eu/downloads/syzygy-a1200.adf) or [TIDAL ADF](https://demolab.tsilva.eu/downloads/tidal.adf) from DF0: in a PAL Amiga 1200 emulator. The demos start automatically. To rebuild them, follow the guides for [Syzygy](demos/open-theme/syzygy-a1200/BUILD.md) and [TIDAL](demos/open-theme/tidal/BUILD.md).
+
+For the other builds, use the command in each run's JSON file.
 
 ## Read the results
 

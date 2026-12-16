@@ -17,7 +17,8 @@ Open the printed loopback address. Stop the server with Ctrl+C. Rebuild and relo
 2. Add three representative JPEG frames to `site/stills/`, named `<slug>-0.jpg` through `<slug>-2.jpg`. The first is the cover and supplies the background color on the demo page. The selected thumbnail is highlighted until playback starts.
 3. Add a matching `data/<slug>.json` using [Syzygy](../data/syzygy.json) as an example. Use a unique lowercase slug. Include the build command, output name and original SHA-256. A regenerated Mach-O UUID or ad hoc signature can change the checksum.
 4. Set `youtubeId` to the 11-character video ID after checking the title, platform, model and embedding permission. Leave it null while a video is unavailable. The player loads only after a click. Test over HTTP or HTTPS so the embedded player receives an origin.
-5. Run the tests and open the entry from the gallery. Verify the source archive, trajectory chart, comparison view, and the actual player when linked.
+5. For a port, add a file visitors can open directly on the target system or in its emulator. Record its extension, button label and SHA-256 in `download`. Boot or run the packaged file before adding it to `site/downloads/`.
+6. Run the tests and open the entry from the gallery. Verify the playable download, source archive, trajectory chart, comparison view, and the actual player when linked.
 
 ## Gallery and comparisons
 
@@ -25,9 +26,19 @@ The gallery groups runs by creative theme. Use `group` for Open theme or Porto a
 
 For demos with ports, the Ports list shows every version, including the current page. The source carries the Original badge. Add each new platform's launch month (`YYYY-MM`) to `platformLaunch` in `site/app.js`. The list shows the hardware launch year and sorts by launch month, newest first. Undated platforms appear last.
 
-Search covers all sections and matches demos, models, platforms, harness names and versions. The size limit counts the executable and its embedded assets. All Syzygy ports fit within 65,536 bytes. The Spectrum run measures the 39,936-byte show.bin loaded into RAM. Its 40,051-byte [tape](../site/downloads/syzygy-zx48k.tap) includes the BASIC loader and tape framing. The optional `tapeSha256` records the checksum of the complete TAP in `site/downloads/<slug>.tap` and enables its download link.
+Search covers all sections and matches demos, models, platforms, harness names and versions. The size limit counts the executable and its embedded assets. All Syzygy ports fit within 65,536 bytes. The Spectrum run measures the 39,936-byte show.bin loaded into RAM. The primary [Z80 snapshot](../site/downloads/syzygy-zx48k.z80) starts the program directly in an emulator. Its optional [TAP tape](../site/downloads/syzygy-zx48k.tap) includes the BASIC loader and tape framing. `tapeSha256` records the checksum of the complete tape.
 
-For IBM PC CGA, NES, Vectrex, Atari 2600 and PlayStation, `download` records the button format, extension and SHA-256 of the file in `site/downloads/`. The build also verifies the size and hash of the playable binary. For PlayStation these refer to the PS-X EXE, including its header and padding. The larger BIN/CUE disc image contains the same program.
+The `download` record identifies the primary file at `site/downloads/<slug>.<extension>`. The build checks its SHA-256 and verifies the executable size and hash directly for ROMs and COM files. For packages, `bytes` and the run-level `sha256` still refer to the executable inside. Use `xdftool` to extract and compare an Amiga executable, `chdman extractcd` to compare a PlayStation disc with its original BIN/CUE, and the [Spectrum verification instructions](../demos/open-theme/syzygy-zx48k/BUILD.txt) to check a Z80 snapshot.
+
+To package a new Amiga floppy, assemble the [boot block](../tools/amiga-floppy-boot.s) with GNU Binutils targeting m68k-elf. Run these commands in the directory containing the built Hunk with `xdftool` from amitools on PATH. Substitute the demo's executable name for `Syzygy` and use the path to your checkout. The ADF filesystem timestamps can vary between builds.
+
+```sh
+m68k-elf-as --register-prefix-optional -m68000 -o boot.o /path/to/demolab/tools/amiga-floppy-boot.s
+m68k-elf-objcopy -O binary -j .text boot.o boot.bin
+printf 'SYS:Syzygy\n' > startup-sequence
+xdftool Syzygy.adf format Syzygy DOS0 + makedir S + write startup-sequence S \
+  + write Syzygy + boot write boot.bin
+```
 
 Record `harness` and `harnessVersion` on each run using the app and version active during that build. These fields describe Codex Desktop or OpenCode independently of the model release or the API provider. An app update can change the harness version between runs of the same model.
 

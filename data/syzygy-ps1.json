@@ -438,8 +438,8 @@
     ]
   ],
   "download": {
-    "format": "ZIP",
-    "extension": "zip",
-    "sha256": "3cd53229fc0c08faf36e80aaba9c2695bdf647605d3636b462191da58f72e82c"
+    "format": "CHD",
+    "extension": "chd",
+    "sha256": "cad7ca0419d5bfbea2703ebee1d5412e0bf513a367dce639248cb68069ddf365"
   }
 }

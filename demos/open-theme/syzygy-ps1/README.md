@@ -8,9 +8,11 @@ Use an LLVM toolchain with the little-endian MIPS target and Python 3.10 or newe
 
 Run `sh build.sh`. This produces Syzygy.exe and a standalone disc pair, Syzygy.cue and Syzygy.bin. The generated tables.h, payload.bin, demo.elf and object files can be removed after building.
 
+To make a single-file disc image, run `chdman createcd -i Syzygy.cue -o Syzygy.chd` from the build directory.
+
 ## Run
 
-Load Syzygy.exe in a PlayStation emulator, or open Syzygy.cue with Syzygy.bin next to it. Use NTSC at normal speed and a 4:3 viewport. Flashing effects and rapid cuts occur. The disc is a homebrew image without retail authentication. Verified with PCSX-ReARMed using its HLE BIOS. No physical hardware test.
+Open the [CHD disc image](https://demolab.tsilva.eu/downloads/syzygy-ps1.chd) in PCSX-ReARMed. For emulators that use BIN/CUE or PS-X EXE, extract the [compatibility ZIP](https://demolab.tsilva.eu/downloads/syzygy-ps1.zip) and open Syzygy.exe or Syzygy.cue. Keep Syzygy.bin beside the CUE. Use NTSC at normal speed and a 4:3 viewport. Flashing effects and rapid cuts occur. The disc is a homebrew image without retail authentication. Verified with PCSX-ReARMed using its HLE BIOS. Physical hardware remains untested.
 
 ## Approach
 

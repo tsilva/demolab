@@ -853,5 +853,10 @@
       "Tools"
     ]
   ],
+  "download": {
+    "format": "Z80",
+    "extension": "z80",
+    "sha256": "cb4c854ed44e467c1d4959aca2f294a23d2b59dd860e60d01a4f6db8a5560783"
+  },
   "tapeSha256": "c101c1acb0031b10e44250453f9cba106009a010fea21684693e1982a45cb74b"
 }

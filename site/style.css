@@ -69,6 +69,7 @@ aside::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:
 aside .more{display:block;margin-top:14px}
 aside p{font:13px/1.6 var(--mono);color:var(--dim);border-top:1px solid #ffffff20;padding-top:16px}
 aside .note{border:0;padding:0;margin:6px 0 0}
+aside .note a{color:var(--green);text-decoration:underline;text-underline-offset:.16em}
 dl{display:grid;grid-template-columns:1fr 1fr;gap:22px 12px;margin:26px 0}
 dt{margin-bottom:3px}
 dd{font-size:clamp(19px,1.8vw,27px);font-weight:550;letter-spacing:-.035em;font-variant-numeric:tabular-nums}

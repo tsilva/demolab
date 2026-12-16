@@ -16,6 +16,11 @@
   "sha256": "5fbb166f39d2a96cb8e1f673a40898b5e5a75f4a1a2fbd0ebceed89473a8a46f",
   "command": "python3 build.py",
   "binary": "Syzygy",
+  "download": {
+    "format": "ADF",
+    "extension": "adf",
+    "sha256": "277ccbba59dfbde6e765affa9e8ef1ac1d3f6b5d25cd0495b0f34779b1ed5015"
+  },
   "duration": 120.0,
   "resolution": "1024×512",
   "fps": 50,

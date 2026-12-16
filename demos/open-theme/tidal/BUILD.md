@@ -6,7 +6,7 @@ A single-file demo for a PAL Amiga 1200. The show runs for 96 bars, or 9,216 ver
 
 Use a stock PAL A1200 with a 68EC020, AGA and 2 MiB of Chip RAM. Allow at least 574 KB of contiguous free Chip RAM for the program, plus normal OS overhead. No Fast RAM or FPU is required.
 
-Copy the single file `TIDAL` to an Amiga volume in binary mode. From AmigaShell, change to its directory and enter `TIDAL`. If a transfer removed execute permission, use `Protect TIDAL +e`. Allow a few seconds for procedural setup. Press the left mouse button to return early or let the last scene fade out. Launch from the Shell. No Workbench icon or startup-message handler is included.
+Boot the [ADF floppy image](https://demolab.tsilva.eu/downloads/tidal.adf) from DF0: to start the demo automatically. If you built the Hunk yourself, copy `TIDAL` to an Amiga volume in binary mode and run it from AmigaShell. If a transfer removed execute permission, use `Protect TIDAL +e`. Allow a few seconds for procedural setup. Press the left mouse button to return early or let the last scene fade out.
 
 Expect rapid motion, bright palette changes and high-contrast rotating patterns.
 

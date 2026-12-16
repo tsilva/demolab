@@ -6,7 +6,7 @@ A two-minute native 68020 adaptation of Syzygy. The show has eight 32-beat passa
 
 Use a PAL Amiga 1200 or equivalent with AGA, a 68020-class CPU and 2 MiB of Chip RAM. The executable requests one 634,568-byte Chip RAM hunk. Allow additional room for the operating system. Fast RAM and an FPU are unnecessary.
 
-Transfer the file in binary mode. From AmigaShell, run the file by its name, either `Syzygy` inside the distribution ZIP or `Syzygy-A1200` for the standalone copy. If the file lost its execute bit, run `Protect Syzygy +e` with the corresponding filename. The program takes over the display and sound and suspends normal multitasking. Save work before starting it. Allow a moment for the textures to expand.
+Boot the [ADF floppy image](https://demolab.tsilva.eu/downloads/syzygy-a1200.adf) from DF0: to start the demo automatically. If you built the Hunk yourself, transfer it in binary mode and run `Syzygy` from AmigaShell. If the file lost its execute bit, run `Protect Syzygy +e`. The program takes over the display and sound and suspends normal multitasking. Save work before starting it. Allow a moment for the textures to expand.
 
 Press the left mouse button to return early, or let the final title fade out. This port uses Shell launch and mouse exit. It omits the original Mac keyboard controls for pausing, seeking and restarting. The show includes bright transitions, spinning views and fast cuts.
 
