@@ -98,8 +98,7 @@ function boot(data) {
       '<section class="archive wrap" id="archive" tabindex="-1"><div class="between"><div><h2>Demo archive</h2><span id="count" role="status"></span>' +
       '<p class="limit">One executable per demo, up to 64 KB (65,536 bytes) including embedded assets.</p></div>' +
       '<input type="search" aria-label="Search demos, models, platforms and harnesses" placeholder="Search demo, model or platform…"></div>' +
-      '<div id="results"></div><p class="note">Model release dates from <a href="https://models.dev/">Models.dev ↗</a>. ' +
-      '* Recorded OpenRouter cost. Other costs are API estimates. <a href="catalog.json" download>Download JSON ↓</a></p></section>';
+      '<div id="results"></div></section>';
     stopHero = mountHero(main.querySelector('.feature'), slides, state);
     main.querySelector('input').value = state.query;
     drawTable();
@@ -131,7 +130,7 @@ function boot(data) {
         '<span>' + title(d) + '<small>' + (d.portOf ? 'Port · ' : '') + (d.youtubeId ? '▶ ' : '') + clock(d.duration) +
         '</small></span></a></td><td class="target">' + escapeText(platformName(d)) + '</td><td>' + number(d.bytes) +
         '</td><td>' + clock(d.seconds) + '</td><td>' + number(d.tokens) + '</td><td>' +
-        usd(d.cost) + (d.rates?'':'*') + '</td></tr>').join('') + '</tbody></table></div></section>';
+        usd(d.cost) + '</td></tr>').join('') + '</tbody></table></div></section>';
   }
   const playButton = '<button class="button" data-play><span aria-hidden="true">▶</span>&nbsp; Play</button>';
   function media(d) {
