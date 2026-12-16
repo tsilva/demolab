@@ -75,6 +75,7 @@ function archiveSections(runs, query, key, ascending) {
 }
 
 function boot(data) {
+  document.querySelector('.brand').innerHTML = '<span class="sr-only">DemoLab</span>' + sceneBrand();
   const runs = data.map(stats);
   const get = id => runs.find(d => d.id === id);
   const slides = featuredIds.map(get).filter(d => d?.preview);

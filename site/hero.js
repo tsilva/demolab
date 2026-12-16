@@ -2,13 +2,70 @@
 
 const featuredIds = ['syzygy', 'gunas-astra', 'syzygy-a1200', 'singularity-deepseek', 'tidal'];
 
+// Original 100-unit display lettering. Keep the actual title in the heading for
+// assistive technology and fall back to text when a new glyph is needed.
+const sceneLetters = {
+  A: 'M0 100V16L16 0H66L82 16V100H55V69H27V100ZM27 47H55V23H27Z',
+  B: 'M0 0H65L80 15V40L70 50L82 61V85L67 100H0ZM27 21V40H54V21ZM27 59V79H55V59Z',
+  D: 'M0 0H62L82 20V80L62 100H0ZM28 23V77H49L55 71V29L49 23Z',
+  E: 'M0 0H78L70 23H27V39H67V60H27V77H78L70 100H0Z',
+  G: 'M17 0H83L75 23H31L27 27V73L31 77H56V61H42V41H82V100H17L0 83V17Z',
+  I: 'M0 0H28V100H0Z',
+  L: 'M0 0H28V76H74L66 100H0Z',
+  M: 'M0 100V0H30L49 38L68 0H98V100H72V44L49 84L26 44V100Z',
+  N: 'M0 100V0H27L57 53V0H83V100H56L26 48V100Z',
+  O: 'M16 0H66L82 16V84L66 100H16L0 84V16ZM27 27V73L31 77H51L55 73V27L51 23H31Z',
+  R: 'M0 0H66L82 16V52L68 66L87 100H56L40 69H27V100H0ZM27 23V46H55V23Z',
+  S: 'M16 0H82L74 23H29L26 26V38H66L82 54V84L66 100H0L8 77H53L56 74V62H16L0 46V16Z',
+  T: 'M0 0H86L79 25H55V100H27V25H0Z',
+  U: 'M0 0H27V73L31 77H51L55 73V0H82V84L66 100H16L0 84Z',
+  Y: 'M0 0H28V31L42 45L56 31V0H84V40L56 68V100H28V68L0 40Z',
+  Z: 'M0 0H82V21L36 77H82L74 100H0V79L46 23H0Z'
+};
+
+function lettering(text) {
+  let x = 0, paths = '';
+  for (const letter of text.toUpperCase()) {
+    if (!sceneLetters[letter]) return null;
+    paths += '<path transform="translate(' + x + ')" d="' + sceneLetters[letter] + '"/>';
+    x += ({I:28,L:74,M:98,R:87,T:86,Y:84}[letter] || 82) + 7;
+  }
+  return {paths, width:x-7};
+}
+
+function sceneBrand() {
+  const demo = lettering('Demo'), lab = lettering('Lab');
+  return '<svg aria-hidden="true" viewBox="0 0 ' + (demo.width+lab.width+34) + ' 100" fill-rule="evenodd" fill="currentColor">' +
+    '<g transform="translate(24) skewX(-13)">' + demo.paths +
+    '<g transform="translate(' + (demo.width+9) + ')" fill="var(--green)">' + lab.paths + '</g></g></svg>';
+}
+
+function sceneTitle(title) {
+  const letters = lettering(title);
+  if (!letters) return escapeText(title);
+  const {paths,width} = letters;
+  return '<span class="sr-only">' + escapeText(title) + '</span>' +
+    '<svg class="chrome" aria-hidden="true" style="--ratio:' + (width+33)/118 + '" viewBox="0 -6 ' + (width+33) + ' 118" fill-rule="evenodd">' +
+    '<defs><linearGradient id="metal" x2="0" y2="1">' +
+    '<stop stop-color="#fff"/><stop offset=".08" stop-color="#c5e1ff"/><stop offset=".31" stop-color="#687cc5"/>' +
+    '<stop offset=".49" stop-color="#f6feff"/><stop offset=".505" stop-color="#fff"/>' +
+    '<stop offset=".52" stop-color="#190d50"/><stop offset=".62" stop-color="#7739ac"/>' +
+    '<stop offset=".81" stop-color="#f58dc3"/><stop offset=".95" stop-color="#ffe4c1"/><stop offset="1" stop-color="#fff"/>' +
+    '</linearGradient><g id="letters" transform="translate(28) skewX(-13)">' + paths + '</g></defs>' +
+    '<g stroke-linejoin="round"><use href="#letters" y="6" fill="#190c32" stroke="#1b0c39" stroke-width="7"/>' +
+    '<use href="#letters" y="4" fill="#49256c" stroke="#a881e1" stroke-width="2"/>' +
+    '<use href="#letters" stroke="#160e31" stroke-width="5"/>' +
+    '<use href="#letters" fill="url(#metal)" stroke="#fff9ff" stroke-width="1.8"/></g></svg>';
+}
+
 function heroContent(d) {
-  const watch = d.youtubeId ? '/watch' : '';
-  return '<h1' + (d.title.length > 10 ? ' class="long"' : '') + '>' + escapeText(d.title) + '</h1>' +
-    '<p class="meta">' + escapeText(d.model) + ' <b>·</b> ' + escapeText(platformName(d)) +
-    '<span><b> · </b>' + number(d.bytes) + ' bytes <b>·</b> ' + clock(d.duration) + '</span></p>' +
-    '<a class="button" href="#run/' + d.id + watch + '">' +
-    (watch ? '<span aria-hidden="true">▶</span> Watch demo' : 'Explore run ↗') + '</a>';
+  const url = '#run/' + d.id;
+  return '<h1>' + sceneTitle(d.title) + '</h1>' +
+    '<p class="meta"><span>' + escapeText(d.model) + '</span> <b>/</b> <span>' + escapeText(platformName(d)) +
+    '</span> <b>/</b> <span>' + number(d.bytes) + ' bytes</span></p>' +
+    '<div class="hero-actions">' + (d.youtubeId ?
+      '<a class="button" href="' + url + '/watch"><svg aria-hidden="true" width="14" height="16" viewBox="0 0 14 16"><path fill="currentColor" d="M1 0L14 8 1 16Z"/></svg>Watch demo <span>' + clock(d.duration) + '</span></a>' : '') +
+    '<a class="view-run" href="' + url + '">Build details ↗</a></div>';
 }
 
 function mountHero(root, slides, state) {
@@ -18,22 +75,23 @@ function mountHero(root, slides, state) {
   state.paused ??= motion.matches || !!navigator.connection?.saveData;
   let visible = false, video, progress;
   root.innerHTML = '<div class="shade"></div><div class="copy"></div>' +
-    '<div class="hero-bottom"><a class="jump" href="#archive"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">' +
-    '<path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>' +
-    '<span>Scroll to </span>demo archive</a>' +
+    '<div class="hero-bottom"><a class="jump" href="#archive"><span aria-hidden="true"></span>Demo archive</a>' +
+    '<div class="reel" role="group" aria-label="Featured demos">' +
+    slides.map(d => '<button aria-label="' + escapeText(d.title + ' · ' + platformName(d)) + '">' +
+      '<img alt="" src="stills/' + d.id + '-0.jpg"></button>').join('') + '</div>' +
     '<div class="arrows" role="group" aria-label="Slideshow controls">' +
-    '<button data-move="-1" aria-label="Previous featured demo">←</button><span class="counter"></span>' +
-    '<button data-move="1" aria-label="Next featured demo">→</button>' +
+    '<button data-move="-1" aria-label="Previous featured demo">←</button>' +
     '<button class="toggle"><svg aria-hidden="true" viewBox="0 0 44 44">' +
     '<circle cx="22" cy="22" r="21" pathLength="100" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="100" stroke-dashoffset="100"/></svg>' +
-    '<span aria-hidden="true"></span></button></div></div>';
+    '<span aria-hidden="true"></span></button>' +
+    '<button data-move="1" aria-label="Next featured demo">→</button></div></div>';
 
   const toggle = root.querySelector('.toggle');
   const copy = root.querySelector('.copy');
-  const counter = root.querySelector('.counter');
-  const twoDigits = n => String(n).padStart(2,'0');
+  const thumbnails = root.querySelectorAll('.reel button');
 
   function sync() {
+    root.classList.toggle('still',state.paused || !visible || document.hidden);
     toggle.setAttribute('aria-label', state.paused ? 'Play slideshow' : 'Pause slideshow');
     toggle.lastElementChild.textContent = state.paused ? '▶' : '❚❚';
     copy.setAttribute('aria-live', state.paused ? 'polite' : 'off');
@@ -80,7 +138,7 @@ function mountHero(root, slides, state) {
       }
     }
     copy.innerHTML = heroContent(d);
-    counter.textContent = twoDigits(state.slide+1) + ' / ' + twoDigits(slides.length);
+    thumbnails.forEach((button,i) => button.setAttribute('aria-pressed',String(i === state.slide)));
     progress = toggle.querySelector('circle').animate(
       [{strokeDashoffset:100},{strokeDashoffset:0}],{duration:7000,fill:'both'});
     progress.onfinish = () => show(state.slide+1);
@@ -105,6 +163,9 @@ function mountHero(root, slides, state) {
   root.querySelectorAll('[data-move]').forEach(button => {
     button.addEventListener('click',() => show(state.slide + Number(button.dataset.move)));
   });
+  thumbnails.forEach((button,i) => {
+    button.addEventListener('click',() => show(i));
+  });
   toggle.addEventListener('click',() => {
     state.paused = !state.paused;
     sync();
@@ -124,4 +185,4 @@ function mountHero(root, slides, state) {
   };
 }
 
-if (typeof module !== 'undefined') module.exports = {featuredIds};
+if (typeof module !== 'undefined') module.exports = {featuredIds, lettering};

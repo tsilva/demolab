@@ -12,7 +12,7 @@ What can a model fit into one 64K executable? DemoLab collects demoscene program
 
 [![An eclipse over an ocean in Syzygy](site/stills/syzygy-0.jpg)](https://youtu.be/hmYiEN690I0)
 
-[Watch Syzygy on YouTube](https://youtu.be/hmYiEN690I0) · [Mac source](demos/open-theme/syzygy) · [Amiga adaptation](demos/open-theme/syzygy-a1200)
+[Watch the full YouTube playlist](https://www.youtube.com/playlist?list=PLU5SzzdL_hFI) · [Watch Syzygy on YouTube](https://youtu.be/hmYiEN690I0) · [Mac source](demos/open-theme/syzygy) · [Amiga adaptation](demos/open-theme/syzygy-a1200)
 
 The shows contain flashing lights and rapid movement.
 

@@ -31,9 +31,9 @@ For a new model, add the exact model ID to `MODEL_RELEASES` in `build.py`. Check
 
 ## Featured recordings
 
-The homepage rotates through muted excerpts every seven seconds. Only the active slide loads video. The slideshow pauses offscreen or in a hidden tab. Reduced motion and data saver start on a still until the visitor chooses Play. Watch demo opens the full YouTube recording when available. Other runs link to their details.
+The homepage rotates through muted excerpts every seven seconds. Select a thumbnail to jump to a demo, or use the arrows to step through the reel. Both controls keep the current play or pause setting. Only the active slide loads video. The slideshow pauses offscreen or in a hidden tab. Reduced motion and data saver start on a still until the visitor chooses Play. Watch demo opens the full YouTube recording when available. Build details opens the run page.
 
-To feature a run, add its slug to `featuredIds` in `site/hero.js` in presentation order. Supply a six to seven second silent H.264 MP4 with fast start and a JPEG of the first frame under `site/hero/<slug>.{mp4,jpg}`. The build adds content hashes to both filenames and exports their URLs in `preview`. Run `npm test` to check the published assets.
+To feature a run, add its slug to `featuredIds` in `site/hero.js` in presentation order. The custom lettering falls back to plain text for titles with missing glyphs. Supply a six to seven second silent H.264 MP4 with fast start and a JPEG of the first frame under `site/hero/<slug>.{mp4,jpg}`. The build adds content hashes to both filenames and exports their URLs in `preview`. Run `npm test` to check the published assets.
 
 | Run | Start in recording (s) | Source length (s) | Preview speed |
 | --- | ---: | ---: | ---: |
