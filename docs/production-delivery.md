@@ -18,7 +18,9 @@ release without a build, promotion or purge.
    `https://assets-demolab.tsilva.eu`. A final `?v=<SHA-256>` identifies
    the bytes. Legacy asset paths redirect without caching the redirect.
    Running `python3 build.py` locally still produces a portable gallery.
-3. The isolated publisher verifies the storage metadata and checksum of
+3. The isolated publisher starts setup alongside packaging. It requires a
+   successful preparation job and one verified archive for the current
+   repository, commit, run and attempt before any writes. It verifies the storage metadata and checksum of
    every omitted object before creating missing keys. Its previous index is
    an optimization hint. It cannot replace or delete published objects.
    The public reader checks the manifest, bytes, cache policy, CORS, download
@@ -36,6 +38,9 @@ release without a build, promotion or purge.
    `https://demolab.tsilva.eu/`. Live checks require matching-location
    replacement before expiry, bypasses for excluded requests, the new
    release marker and successful responses for the matching bundles.
+   Mixed-case HTTP/1.1 requests also have to bypass the cache. A persistent
+   connection provides a second way to observe the same location across
+   promotion. The browser must still see the current release as a cache hit.
    Detail pages bypass HTML caching. Lighthouse and daily cache checks run
    independently of production delivery.
 

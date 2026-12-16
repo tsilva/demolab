@@ -2,12 +2,6 @@ name: Publish immutable DemoLab files
 on:
   workflow_call:
     inputs:
-      artifact:
-        type: string
-        required: true
-      manifest:
-        type: string
-        required: true
       incremental:
         type: boolean
         required: true
@@ -32,11 +26,13 @@ jobs:
     outputs:
       receipt: ${{ steps.store.outputs.receipt }}
     steps:
+      - id: handoff
+        uses: tsilva/.github/.github/actions/gallery-handoff@d95577b3888478aa5d2fd8e8ddc187066f6273ce
       - id: store
-        uses: tsilva/.github/.github/actions/publish-r2-assets@5580f953b045098c58fd7b7f851f9ab99cae3132
+        uses: tsilva/.github/.github/actions/publish-r2-assets@d95577b3888478aa5d2fd8e8ddc187066f6273ce
         with:
-          artifact-id: ${{ inputs.artifact }}
-          manifest: ${{ inputs.manifest }}
+          artifact-id: ${{ steps.handoff.outputs.artifact }}
+          manifest: ${{ steps.handoff.outputs.manifest }}
           incremental: ${{ inputs.incremental }}
           verification: storage
       - name: Save only the verified public manifest as an untrusted reuse hint

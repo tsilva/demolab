@@ -15,10 +15,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+      - uses: tsilva/.github/.github/actions/hosted-node@d95577b3888478aa5d2fd8e8ddc187066f6273ce
         with:
           node-version: '26'
-          package-manager-cache: false
       - run: npm ci --ignore-scripts
       - run: npm test
       - name: Test release packaging and promotion safeguards
