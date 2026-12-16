@@ -176,6 +176,15 @@ class CompletedCIGateTests(unittest.TestCase):
 
 
 class PrebuiltTests(unittest.TestCase):
+    def test_pushes_pass_a_boolean_to_the_cache_workflow(self):
+        # workflow_run has no manual inputs. A missing input on its own
+        # produces an empty string that fails the reusable boolean contract.
+        workflow = (d.ROOT / ".github/workflows/production-delivery.yml").read_text()
+        self.assertIn("audit: ${{ github.event_name == 'schedule' || inputs.cache_audit == true }}", workflow)
+        adapter = (d.ROOT / ".github/workflows/prebuilt-delivery.yml").read_text()
+        self.assertLess(adapter.index("mode: cache-gate"), adapter.index("production_delivery.py promote"))
+
+
     def test_only_project_coordinates_reach_the_shared_build(self):
         config = d.configuration()
         target = d.static_target(config)
