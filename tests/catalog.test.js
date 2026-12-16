@@ -107,8 +107,8 @@ test('harness versions reflect each build, including the later ports', () => {
 
 test('gallery search respects the active comparison and release order', () => {
   const all = comparisonRows(catalog,'all');
-  assert.equal(searchRows(all,'').length,15);
-  assert.equal(searchRows(all,' codex desktop ').length,14);
+  assert.equal(searchRows(all,'').length,17);
+  assert.equal(searchRows(all,' codex desktop ').length,16);
   assert.equal(searchRows(all,'26.1212.21740')[0].id,'syzygy-a1200');
   assert.equal(searchRows(comparisonRows(catalog,'porto'),'OpenCode').length,0);
   assert.equal(searchRows(comparisonRows(catalog,'singularity'),'OpenCode')[0].id,'singularity-deepseek');
@@ -118,7 +118,7 @@ test('gallery search respects the active comparison and release order', () => {
 
 test('gallery sections show each run once and sort within themes', () => {
   const sections = archiveSections(catalog,'');
-  assert.deepEqual(sections.map(s => [s.id,s.rows.length]),[['open',11],['porto',4]]);
+  assert.deepEqual(sections.map(s => [s.id,s.rows.length]),[['open',13],['porto',4]]);
   assert.deepEqual(sections.flatMap(s => s.rows.map(d => d.id)).sort(),catalog.map(d => d.id).sort());
   for (const {rows} of sections) assert.ok(rows.every((d,i) => !i || d.released <= rows[i-1].released));
   assert.deepEqual(archiveSections(catalog,'Syzygy').map(s => s.id),['open']);
@@ -139,7 +139,7 @@ test('target platform is independent of theme and the port links to the original
 });
 
 test('archive platform icons preserve the visible labels and fall back to escaped text', () => {
-  for (const [id,label] of [['syzygy','Apple silicon'],['syzygy-a1200','Amiga 1200'],['syzygy-zx48k','ZX Spectrum 48K']]) {
+  for (const [id,label] of [['syzygy','Apple silicon'],['syzygy-a1200','Amiga 1200'],['syzygy-zx48k','ZX Spectrum 48K'],['syzygy-ps1','PlayStation'],['syzygy-atari2600','Atari 2600']]) {
     const html = platformLabel(run(id));
     assert.match(html, /<svg aria-hidden="true"/);
     assert.equal(html.replace(/<[^>]+>/g,''),label);
@@ -236,19 +236,33 @@ test('every demo URL has a static entry page, canonical URL and sitemap entry', 
   assert.equal(require('../vercel.json').cleanUrls, true);
 });
 
-test('Syzygy shares a demo prefix and each Ports section lists only its siblings', () => {
+test('Ports shows the whole family by hardware launch, marking the original and current version separately', () => {
   const syzygy = searchRows(catalog, 'Syzygy');
   assert.deepEqual(syzygy.map(d => d.path).sort(),
-    ['/syzygy/amiga-1200','/syzygy/apple-silicon','/syzygy/zx-spectrum-48k']);
+    ['/syzygy/amiga-1200','/syzygy/apple-silicon','/syzygy/atari-2600','/syzygy/playstation','/syzygy/zx-spectrum-48k']);
+  const targets = [run('syzygy'),run('syzygy-ps1'),run('syzygy-a1200'),run('syzygy-zx48k'),run('syzygy-atari2600')];
   for (const d of syzygy) {
-    const html = ports(catalog,d);
-    assert.equal(html.match(/<svg /g).length,2);
-    for (const r of syzygy) {
-      assert.equal(html.includes('href="' + r.path + '"'),r.id !== d.id);
-      assert.equal(html.includes(platformLabel(r)),r.id !== d.id);
-    }
+    const html = ports([...catalog].reverse(),d);
+    const rows = [...html.matchAll(/<li>(.*?)<\/li>/g)].map(m => m[1]);
+    assert.equal(rows.length,targets.length);
+    assert.deepEqual(rows.map(row => row.match(/<time>(\d+)<\/time>/)[1]),['2020','1994','1992','1982','1977']);
+    rows.forEach((row,i) => {
+      const r = targets[i];
+      assert.ok(row.includes(platformLabel(r)));
+      assert.equal(row.includes('Original'),r.id === 'syzygy');
+      assert.equal(row.includes('aria-current="page"'),r.id === d.id);
+      if (r.id === d.id) assert.doesNotMatch(row,/href=/);
+      else assert.ok(row.includes('href="' + r.path + '"'));
+    });
   }
   for (const d of catalog.filter(d => !syzygy.includes(d))) assert.equal(ports(catalog,d),'');
+});
+
+test('an older original keeps its badge below a newer port', () => {
+  const source = {id:'source',platform:'Amiga 1200',path:'/source'};
+  const port = {id:'port',platform:'Mac',path:'/port',portOf:source.id};
+  const html = ports([source,port],port);
+  assert.match(html,/Apple silicon.*<\/li><li>.*Amiga 1200.*Original/);
 });
 
 test('Gunas and other shared titles distinguish models on the same platform', () => {
@@ -258,4 +272,15 @@ test('Gunas and other shared titles distinguish models on the same platform', ()
     .map(model => '/gunas/apple-silicon/' + model));
   assert.equal(run('lacuna-sol').path,'/lacuna/apple-silicon/gpt-6-1-sol');
   assert.equal(run('singularity-deepseek').path,'/singularity/apple-silicon/deepseek-4-1-flash-1214');
+});
+
+test('Atari and PlayStation link to distinct playable downloads and the Mac original', () => {
+  for (const [id,ext,size] of [['syzygy-atari2600','bin',32768],['syzygy-ps1','zip',47104]]) {
+    const d = run(id);
+    assert.equal(d.portOf,'syzygy');
+    assert.equal(d.bytes,size);
+    const path = '/downloads/' + id + '.' + ext;
+    assert.ok(sourceActions(d).includes('href="' + path + '" download'));
+    assert.equal(createHash('sha256').update(fs.readFileSync('dist' + path)).digest('hex'), d.download.sha256);
+  }
 });

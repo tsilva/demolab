@@ -37,10 +37,12 @@ function runLink(d, watch = false) {
 
 const zip = d => '<a class="button secondary" href="' + root + 'sources/' + d.id + '.zip" download><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 1v12m-5-5 5 5 5-5M2 14v4h16v-4"/></svg>Source ZIP</a>';
 function sourceActions(d) {
+  const download = d.download || (d.tapeSha256 && {format:'TAP', extension:'tap'});
   const folder = 'https://github.com/tsilva/demolab/tree/main/' + d.sourcePath;
   return '<div class="actions source-actions">' +
     '<a class="button" href="' + folder + '" target="_blank" rel="noopener">Browse on GitHub<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></a>' +
-    zip(d) + (d.tapeSha256 ? '<a class="button secondary" href="' + root + 'downloads/' + d.id + '.tap" download>Download TAP</a>' : '') + '</div>';
+    zip(d) + (download ? '<a class="button secondary" href="' + root + 'downloads/' + d.id + '.' +
+      download.extension + '" download>Download ' + escapeText(download.format) + '</a>' : '') + '</div>';
 }
 
 const comparisons = [
@@ -69,7 +71,20 @@ function comparisonRows(runs, selection, key = 'released', ascending = false) {
 }
 
 const platformName = d => d.platform === 'Mac' ? 'Apple silicon' : d.platform;
+const platformLaunch = new Map([
+  ['Mac', '2020-11'],
+  ['PlayStation', '1994-12'],
+  ['Atari 2600', '1977-09'],
+  ['Amiga 1200', '1992-10'],
+  ['ZX Spectrum 48K', '1982-04']
+]);
 const platformIcons = new Map([
+  ['Atari 2600', '<path fill="#ff514c" d="M10.5 2h3v20h-3zM6.5 2h3C9.5 14 8 19 1 22v-4C5.5 15 6.5 11 6.5 2ZM17.5 2h-3C14.5 14 16 19 23 22v-4C18.5 15 17.5 11 17.5 2Z"/>'],
+  ['PlayStation', '<path fill="#ffcb32" d="M8 13 1.8 15.3Q-2 17 2 18.4L8 20v-2l-4-1 4-1.6Z"/>' +
+    '<path fill="#28c6aa" d="M13 16.6q5-2.2 9-.7 3.8 1.3-.3 3L13 22v-2.2l7-2.5q-1.6-.7-7 1.4Z"/>' +
+    '<path fill="#477cff" d="m2 18.4 6-2.2v2.1l-2.8 1Z"/>' +
+    '<path fill="#ff394b" d="M8.8 2 15 3.9q4.7 1.4 4.7 6.1 0 5.3-5.3 3.4V7.9q0-1.8-1.1-1.9-.9-.1-.9 1.4V22l-3.6-1.1Z"/>'],
+
   ['Mac', '<path fill="currentColor" d="M17.3.8c.1 1.4-.5 2.8-1.3 3.8-1 1.1-2.2 1.8-3.6 1.7-.1-1.3.5-2.7 1.4-3.7C14.7 1.6 16 .9 17.3.8ZM20.9 8.3c-3.9 2.3-3.3 7.5.8 9-.6 1.7-1.4 3-2.4 4.3-1.1 1.4-2.1 2-3.8 1.3-2.2-.9-3.5-.9-5.7 0-1.7.7-2.8.1-4-1.4C2.5 17.4.7 11 4.2 7.9c1.6-1.6 3.8-2.1 6-1.3 1.2.4 1.8.9 2.9.4 2.7-1.1 5.7-1.6 7.8 1.3Z"/>'],
   ['ZX Spectrum 48K', '<path fill="#f54242" d="M0 19 8 5h4L4 19Z"/>' +
     '<path fill="#ffda38" d="M4 19 12 5h4L8 19Z"/><path fill="#42df78" d="M8 19 16 5h4l-8 14Z"/>' +
@@ -103,11 +118,20 @@ function archiveSections(runs, query, key, ascending) {
 
 function ports(runs, d) {
   const original = d.portOf || d.id;
-  const versions = runs.filter(r => r.id !== d.id && (r.portOf || r.id) === original);
-  if (!versions.length) return '';
+  const versions = runs.filter(r => (r.portOf || r.id) === original);
+  if (versions.length < 2) return '';
+  const launch = r => platformLaunch.get(r.platform) || '';
+  versions.sort((a,b) => launch(b).localeCompare(launch(a)) || platformName(a).localeCompare(platformName(b)));
+  const items = versions.map(r => {
+    const label = platformLabel(r);
+    const target = r.id === d.id ? '<strong aria-current="page">' + label + '</strong>'
+      : '<a href="' + runLink(r) + '">' + label + '</a>';
+    const badge = r.id === original ? '<small>Original</small>' : '';
+    const year = launch(r).slice(0,4);
+    return '<li>' + target + badge + (year ? '<time>' + year + '</time>' : '') + '</li>';
+  });
   return '<nav class="ports" aria-labelledby="ports-title"><h2 class="eyebrow" id="ports-title">Ports</h2>' +
-    '<ul>' + versions.map(r => '<li><a href="' + runLink(r) + '">' + platformLabel(r) + '</a></li>').join('') +
-    '</ul></nav>';
+    '<ul>' + items.join('') + '</ul></nav>';
 }
 
 function boot(data) {
@@ -206,6 +230,8 @@ function boot(data) {
       (models.size > 1 ? '<a class="more" href="' + root + '#compare/' + comparison[0] + '/' + d.id +
         '">Compare ' + models.size + ' models · ' + comparison[1] + ' ↗</a>' : '') +
       (d.tapeSha256 ? '<p class="note">Tested in emulation. Load the tape with <code>LOAD ""</code>. Press Space to exit.</p>' :
+        d.platform === 'Atari 2600' ? '<p class="note">Tested in Stella. Open the ROM as an NTSC F4 cartridge.</p>' :
+        d.platform === 'PlayStation' ? '<p class="note">Tested in PCSX-ReARMed. Extract the ZIP and open the CUE or PS-X EXE in a PlayStation emulator.</p>' :
         d.platform === 'Amiga 1200' ? '<p class="note">Tested in emulation.</p>' : '') +
       ports(runs, d) +
       '</aside></div><section class="block"><h2 class="eyebrow">' + (d.brief ? 'Build brief · summarized' : 'Original prompt') +

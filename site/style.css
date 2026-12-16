@@ -95,8 +95,11 @@ td small{color:var(--dim);display:block;font:12px/1.4 var(--mono);margin-top:4px
 .comparison td:nth-child(2){color:var(--dim)}
 .ports{border-top:1px solid #ffffff20;margin-top:20px;padding-top:18px}
 .ports ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
-.ports a{display:inline-flex;color:var(--green);font-size:14px}
+.ports li{display:flex;align-items:center;gap:8px;min-height:24px;font-size:14px;flex-wrap:wrap}
+.ports a{display:inline-flex;color:var(--green)}
 .ports a:hover{text-decoration:underline;text-underline-offset:4px}
+.ports small{background:var(--green);color:var(--bg);padding:3px 6px;font:700 10px/1.2 var(--mono);letter-spacing:.05em;text-transform:uppercase}
+.ports time{margin-left:auto;color:var(--dim);font:12px var(--mono)}
 .ports svg{width:17px;height:17px;color:var(--ink)}
 .ports span,.target span{display:inline-flex;align-items:center;gap:8px;vertical-align:middle}
 .target svg{width:17px;height:17px}

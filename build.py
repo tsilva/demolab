@@ -51,6 +51,19 @@ def validate(d):
         prev = t
     for t, action in d['actions']:
         assert 0 <= t <= d['seconds'] and action in {'Read','Edit','Shell','Tools','Build','Test / capture','Review frames'}
+    if 'download' in d:
+        download = d['download']
+        ext = download['extension']
+        assert (ext, download['format']) in {('bin', 'ROM'), ('zip', 'ZIP')}
+        path = ROOT/'site'/'downloads'/f"{d['id']}.{ext}"
+        assert sha256(path.read_bytes()).hexdigest() == download['sha256']
+        if ext == 'zip':
+            with ZipFile(path) as archive:
+                assert archive.testzip() is None
+                binary = archive.read(d['binary'])
+        else:
+            binary = path.read_bytes()
+        assert len(binary) == d['bytes'] and sha256(binary).hexdigest() == d['sha256']
     for n in range(3):
         assert (ROOT/'site'/'stills'/f"{d['id']}-{n}.jpg").is_file()
 
