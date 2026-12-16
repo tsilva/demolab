@@ -46,14 +46,14 @@ The tables follow the [DemoLab archive](https://demolab.tsilva.eu/#archive), wit
 | GPT-6 Sol | 2026-09-22 | [AURORA](demos/open-theme/aurora) | Apple silicon | 34,056 | [JSON](data/aurora.json) | [Watch](https://youtu.be/7LGkJLnWrhM) |
 | GPT-6 Astra | 2026-09-04 | [LACUNA](demos/open-theme/lacuna-astra) | Apple silicon | 54,096 | [JSON](data/lacuna-astra.json) | [Watch](https://youtu.be/v3jMoeSdqpc) |
 
-### [Gunas da Ribeira](demos/gunas-da-ribeira)
+### [Gunas](demos/gunas-da-ribeira)
 
 | Model | Released | Demo source | Target platform | Bytes | Run data | Recording |
 | --- | --- | --- | --- | ---: | --- | --- |
 | GPT-6.3 Astra | 2026-12-11 | [Gunas](demos/gunas-da-ribeira/gunas-astra) | Apple silicon | 52,736 | [JSON](data/gunas-astra.json) | [Watch](https://youtu.be/JpTKur14C1s) |
-| GPT-6.2 Sol | 2026-11-17 | [Gunas-da-Ribeira](demos/gunas-da-ribeira/gunas-sol-62) | Apple silicon | 55,296 | [JSON](data/gunas-sol-62.json) | [Watch](https://youtu.be/YWGt6SlyvcY) |
-| GPT-6.1 Sol | 2026-09-29 | [Ribeira64](demos/gunas-da-ribeira/ribeira64) | Apple silicon | 55,488 | [JSON](data/ribeira64.json) | [Watch](https://youtu.be/CmQR2mQpnS8) |
-| GPT-6 Sol | 2026-09-22 | [gunas-da-ribeira](demos/gunas-da-ribeira/gunas-sol-60) | Apple silicon | 53,408 | [JSON](data/gunas-sol-60.json) | [Watch](https://youtu.be/eU9NwPMbwSs) |
+| GPT-6.2 Sol | 2026-11-17 | [Gunas](demos/gunas-da-ribeira/gunas-sol-62) | Apple silicon | 55,296 | [JSON](data/gunas-sol-62.json) | [Watch](https://youtu.be/YWGt6SlyvcY) |
+| GPT-6.1 Sol | 2026-09-29 | [Gunas](demos/gunas-da-ribeira/ribeira64) | Apple silicon | 55,488 | [JSON](data/ribeira64.json) | [Watch](https://youtu.be/CmQR2mQpnS8) |
+| GPT-6 Sol | 2026-09-22 | [Gunas](demos/gunas-da-ribeira/gunas-sol-60) | Apple silicon | 53,408 | [JSON](data/gunas-sol-60.json) | [Watch](https://youtu.be/eU9NwPMbwSs) |
 
 ## Build a demo
 

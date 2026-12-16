@@ -1,5 +1,7 @@
 """Generate a portable static gallery and a standalone source archive per demo."""
 import argparse
+from collections import Counter
+from html import escape
 from datetime import date
 from hashlib import sha256
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -53,6 +55,57 @@ def validate(d):
         assert (ROOT/'site'/'stills'/f"{d['id']}-{n}.jpg").is_file()
 
 
+HOST = 'https://demolab.tsilva.eu'
+
+
+def segment(text):
+    value = re.sub('[^a-z0-9]+', '-', text.lower()).strip('-')
+    assert value
+    return value
+
+
+def assign_routes(records):
+    by_id = {d['id']: d for d in records}
+    for d in records:
+        original = by_id[d.get('portOf', d['id'])]
+        assert 'portOf' not in original and original['group'] == d['group']
+        platform = 'Apple silicon' if d['platform'] == 'Mac' else d['platform']
+        d['path'] = '/' + segment(original['title']) + '/' + segment(platform)
+    counts = Counter(d['path'] for d in records)
+    for d in records:
+        if counts[d['path']] > 1:
+            d['path'] += '/' + segment(d['model'])
+    assert len({d['path'] for d in records}) == len(records), 'Duplicate demo URL'
+
+
+def write_pages(html, records):
+    # Each public route has a static entry page. Keep relative files on the
+    # gallery so dist/index.html also works without a web server.
+    template = re.sub(r'(src|href)="(?!https://|#)', r'\1="/', html)
+    template = template.replace('href="#gallery"', 'href="/#gallery"')
+    urls = [HOST + '/']
+    for d in records:
+        url = HOST + d['path']
+        urls.append(url)
+        title = ' · '.join([d['title'], 'Apple silicon' if d['platform']=='Mac' else d['platform'], d['model'], 'DemoLab'])
+        page = template.replace('<body>', f'<body data-run="{d["id"]}">')
+        page = page.replace('<title>DemoLab · 64K experiments</title>', f'<title>{escape(title)}</title>')
+        page = page.replace(f'href="{HOST}/"', f'href="{url}"')
+        target = OUT / (d['path'].lstrip('/') + '.html')
+        target.parent.mkdir(exist_ok=True, parents=True)
+        target.write_text(page)
+    sitemap = OUT / 'sitemap.xml'
+    entries = ''.join(f'  <url><loc>{url}</loc></url>\n' for url in sorted(urls[1:]))
+    sitemap.write_text(sitemap.read_text().replace('</urlset>', entries + '</urlset>'))
+
+
+class PreviewHandler(SimpleHTTPRequestHandler):
+    def translate_path(self, path):
+        target = Path(super().translate_path(path))
+        clean = Path(str(target) + '.html')
+        return str(clean if not target.exists() and clean.is_file() else target)
+
+
 def build():
     if not __debug__:
         raise RuntimeError('Run without Python optimization to keep data checks enabled.')
@@ -65,6 +118,7 @@ def build():
         validate(d)
         d['sourcePath'] = f"demos/{THEME_FOLDERS[d['group']]}/{d['id']}"
         records.append(d)
+    assign_routes(records)
     themes = {p for p in (ROOT/'demos').iterdir() if p.is_dir()}
     assert themes == {ROOT/'demos'/name for name in THEME_FOLDERS.values()}
     sources = {p for theme in themes for p in theme.iterdir() if p.is_dir()}
@@ -109,6 +163,7 @@ def build():
         version = sha256((OUT/asset).read_bytes()).hexdigest()[:16]
         html = html.replace(f'"{asset}"', f'"{asset}?v={version}"')
     index.write_text(html)
+    write_pages(html, records)
     print(f'{len(records)} runs, {len(videos)} linked YouTube videos', flush=True)
 
 
@@ -121,6 +176,6 @@ if __name__ == '__main__':
     if options.serve:
         from functools import partial
         port = 0 if options.port == 'auto' else int(options.port)
-        with ThreadingHTTPServer(('127.0.0.1', port), partial(SimpleHTTPRequestHandler, directory=OUT)) as server:
+        with ThreadingHTTPServer(('127.0.0.1', port), partial(PreviewHandler, directory=OUT)) as server:
             print(f'http://127.0.0.1:{server.server_port}/', flush=True)
             server.serve_forever()

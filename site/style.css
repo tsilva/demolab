@@ -93,7 +93,12 @@ td small{color:var(--dim);display:block;font:12px/1.4 var(--mono);margin-top:4px
 .comparison td a::after{content:'';position:absolute;inset:0}
 .comparison td:first-child{font:600 16px system-ui}
 .comparison td:nth-child(2){color:var(--dim)}
-.target span{display:inline-flex;align-items:center;gap:8px;vertical-align:middle}
+.ports{border-top:1px solid #ffffff20;margin-top:20px;padding-top:18px}
+.ports ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.ports a{display:inline-flex;color:var(--green);font-size:14px}
+.ports a:hover{text-decoration:underline;text-underline-offset:4px}
+.ports svg{width:17px;height:17px;color:var(--ink)}
+.ports span,.target span{display:inline-flex;align-items:center;gap:8px;vertical-align:middle}
 .target svg{width:17px;height:17px}
 .comparison .selected{background:#c7fc520b;box-shadow:inset 3px 0 var(--green)}
 .comparison .selected td:first-child{color:var(--green)}

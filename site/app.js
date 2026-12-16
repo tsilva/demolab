@@ -28,18 +28,25 @@ function chart(d, metric) {
     '<div class="between small"><span>0:00</span><span>' + (metric === 'cost' ? usd(total) : number(total) + ' tokens') + ' in ' + clock(d.seconds) + '</span></div>';
 }
 
-const zip = d => '<a class="button secondary" href="sources/' + d.id + '.zip" download><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 1v12m-5-5 5 5 5-5M2 14v4h16v-4"/></svg>Source ZIP</a>';
+const offline = typeof location !== 'undefined' && location.protocol === 'file:';
+const root = offline ? '' : '/';
+function runLink(d, watch = false) {
+  if (offline) return '#run/' + d.id + (watch ? '/watch' : '');
+  return d.path + (watch ? '#watch' : '');
+}
+
+const zip = d => '<a class="button secondary" href="' + root + 'sources/' + d.id + '.zip" download><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 1v12m-5-5 5 5 5-5M2 14v4h16v-4"/></svg>Source ZIP</a>';
 function sourceActions(d) {
   const folder = 'https://github.com/tsilva/demolab/tree/main/' + d.sourcePath;
   return '<div class="actions source-actions">' +
     '<a class="button" href="' + folder + '" target="_blank" rel="noopener">Browse on GitHub<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></a>' +
-    zip(d) + (d.tapeSha256 ? '<a class="button secondary" href="downloads/' + d.id + '.tap" download>Download TAP</a>' : '') + '</div>';
+    zip(d) + (d.tapeSha256 ? '<a class="button secondary" href="' + root + 'downloads/' + d.id + '.tap" download>Download TAP</a>' : '') + '</div>';
 }
 
 const comparisons = [
   ['all', 'All runs'],
   ['open', 'Open theme', 'Open theme'],
-  ['porto', 'Gunas da Ribeira', 'Porto'],
+  ['porto', 'Gunas', 'Porto'],
   ['lacuna', 'LACUNA', 'Open theme', 'LACUNA'],
   ['singularity', 'SINGULARITY', 'Open theme', 'SINGULARITY']
 ];
@@ -94,6 +101,15 @@ function archiveSections(runs, query, key, ascending) {
     .filter(section => section.rows.length);
 }
 
+function ports(runs, d) {
+  const original = d.portOf || d.id;
+  const versions = runs.filter(r => r.id !== d.id && (r.portOf || r.id) === original);
+  if (!versions.length) return '';
+  return '<nav class="ports" aria-labelledby="ports-title"><h2 class="eyebrow" id="ports-title">Ports</h2>' +
+    '<ul>' + versions.map(r => '<li><a href="' + runLink(r) + '">' + platformLabel(r) + '</a></li>').join('') +
+    '</ul></nav>';
+}
+
 function boot(data) {
   document.querySelector('.brand').innerHTML = '<span class="sr-only">DemoLab</span>' + sceneBrand();
   const runs = data.map(stats);
@@ -102,8 +118,7 @@ function boot(data) {
   let stopHero;
   const main = document.querySelector('#main');
   const state = {slide: 0, query: '', key: 'released', ascending: false};
-  const link = d => '#run/' + d.id;
-  const still = (d, n=0) => 'stills/' + d.id + '-' + n + '.jpg';
+  const still = (d, n=0) => root + 'stills/' + d.id + '-' + n + '.jpg';
   const title = d => escapeText(d.title);
   const fact = (k,v) => '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>';
   const costType = d => d.rates ? 'Est. API cost' : 'Recorded cost';
@@ -146,7 +161,7 @@ function boot(data) {
         (state.key===k ? ' aria-sort="' + (state.ascending?'ascending':'descending') + '"' : '') + '><button data-key="' + k + '">' +
         name + (state.key===k ? (state.ascending?' ↑':' ↓') : '') + '</button></th>').join('') +
       '</tr></thead><tbody>' + rows.map(d => '<tr' + (d.id===focus?' class="selected"':'') + '><td>' + escapeText(d.model) +
-        '<small>' + escapeText(harness(d)) + '</small></td><td>' + d.released + '</td><td><a href="' + link(d) + '"><img src="' + still(d) + '" alt="">' +
+        '<small>' + escapeText(harness(d)) + '</small></td><td>' + d.released + '</td><td><a href="' + runLink(d) + '"><img src="' + still(d) + '" alt="">' +
         '<span>' + title(d) + '<small>' + (d.portOf ? 'Port · ' : '') + (d.youtubeId ? '▶ ' : '') + clock(d.duration) +
         '</small></span></a></td><td class="target">' + platformLabel(d) + '</td><td>' + number(d.bytes) +
         '</td><td>' + clock(d.seconds) + '</td><td>' + number(d.tokens) + '</td><td>' +
@@ -177,12 +192,10 @@ function boot(data) {
     main.querySelector('.screen').replaceChildren(player);
   }
   function detail(d) {
-    const original = d.portOf || d.id;
-    const versions = runs.filter(r => r.id !== d.id && (r.portOf || r.id) === original);
     const comparison = comparisonFor([d]);
     const models = new Set(comparisonRows(runs,comparison[0]).filter(r => r.prompt === d.prompt).map(r => r.modelId));
     main.innerHTML = '<section class="page"><div class="backdrop" aria-hidden="true"><img src="' + still(d) + '" alt=""></div>' +
-      '<a class="back" href="#gallery">' + chevrons + ' Gallery</a>' +
+      '<a class="back" href="' + root + '#gallery">' + chevrons + ' Gallery</a>' +
       '<div class="between title"><div class="identity"><h1>' + sceneTitle(d.title) + '</h1>' +
       '<p class="byline"><span>' + escapeText(d.model) + '</span><span>' + escapeText(platformName(d)) +
       '</span><span>' + d.date + '</span></p><p class="harness">' + escapeText(harness(d)) + '</p></div>' +
@@ -190,27 +203,33 @@ function boot(data) {
       '<aside><h2 class="eyebrow">Build summary</h2><dl>' + fact('Executable', number(d.bytes)+' B') + fact('Build time',clock(d.seconds)) +
       fact(costType(d),usd(d.cost)) + fact('Tokens',compact(d.tokens)) + fact('Calls',d.count) + fact('Effort',escapeText(d.effort)) +
       '</dl><p>' + d.resolution + ' · ' + d.fps + ' fps · ' + d.audio + ' · ' + clock(d.duration) + '</p>' +
-      (models.size > 1 ? '<a class="more" href="#compare/' + comparison[0] + '/' + d.id +
+      (models.size > 1 ? '<a class="more" href="' + root + '#compare/' + comparison[0] + '/' + d.id +
         '">Compare ' + models.size + ' models · ' + comparison[1] + ' ↗</a>' : '') +
       (d.tapeSha256 ? '<p class="note">Tested in emulation. Load the tape with <code>LOAD ""</code>. Press Space to exit.</p>' :
         d.platform === 'Amiga 1200' ? '<p class="note">Tested in emulation.</p>' : '') +
-      versions.map(r => '<a class="more" href="' + link(r) + '">See the ' + escapeText(platformName(r)) + ' version ↗</a>').join('') +
+      ports(runs, d) +
       '</aside></div><section class="block"><h2 class="eyebrow">' + (d.brief ? 'Build brief · summarized' : 'Original prompt') +
       '</h2><blockquote>' + escapeText(d.prompt) + '</blockquote></section>' +
       '<section class="block"><div class="between"><h2 class="eyebrow">Build trajectory</h2><select aria-label="Chart metric" id="metric"><option value="tokens">Cumulative tokens</option><option value="cost">Cumulative cost</option></select></div>' +
       '<div id="chart">' + chart(d,'tokens') + '</div><dl class="usage">' + fact('Total tokens',number(d.tokens)) + fact('Uncached input',number(d.fresh)) +
       fact('Cached input',number(d.cached)) + fact('Output',number(d.output)) + fact('Of which reasoning',number(d.reasoning)) + '</dl></section></section>';
   }
-  const route = () => location.hash.slice(1).split('/');
+  const entry = document.body.dataset.run;
+  const route = () => entry ? ['run', entry, location.hash.slice(1)] : location.hash.slice(1).split('/');
   function render() {
     const [page,id,action] = route();
     const d = page === 'run' && get(id);
+    if (d && !entry && !offline) {
+      // Preserve old YouTube links without adding a redirect to browser history.
+      location.replace(d.path + location.search + (action === 'watch' ? '#watch' : ''));
+      return;
+    }
     stopHero?.();
     stopHero = null;
     document.body.classList.toggle('showcase', !d);
     const comparison = d ? detail(d) : gallery();
     if (d && action === 'watch') playRecording(d);
-    document.title = (d ? d.title + ' · ' + d.model : comparison?.[1] || '64K experiments') + ' · DemoLab';
+    document.title = (d ? d.title + ' · ' + platformName(d) + ' · ' + d.model : comparison?.[1] || '64K experiments') + ' · DemoLab';
     const target = comparison && !comparison[3] && main.querySelector('#' + comparison[0]);
     if (target) target.scrollIntoView();
     else if (page === 'about' || page === 'compare' || page === 'archive') main.querySelector('.archive').scrollIntoView();
@@ -255,5 +274,5 @@ function boot(data) {
   window.addEventListener('hashchange',render);
   render();
 }
-if (typeof module!=='undefined') module.exports={stats,chart,ytURL,clock,sourceActions,platformLabel,comparisonRows,comparisonFor,searchRows,archiveSections};
+if (typeof module!=='undefined') module.exports={runLink,ports,stats,chart,ytURL,clock,sourceActions,platformLabel,comparisonRows,comparisonFor,searchRows,archiveSections};
 else boot(catalog);

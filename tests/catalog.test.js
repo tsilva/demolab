@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {createHash} = require('node:crypto');
-const {stats, chart, ytURL, clock, sourceActions, platformLabel, comparisonRows, comparisonFor, searchRows, archiveSections} = require('../site/app.js');
+const {ports, runLink, stats, chart, ytURL, clock, sourceActions, platformLabel, comparisonRows, comparisonFor, searchRows, archiveSections} = require('../site/app.js');
 const catalog = require('../dist/catalog.json').map(stats);
 const run = id => catalog.find(d => d.id === id);
 
@@ -21,7 +21,7 @@ test('source links use the exact demo folder even when titles repeat', () => {
     assert.equal(d.sourcePath, 'demos/' + theme + '/' + d.id);
     assert.ok(fs.statSync(d.sourcePath).isDirectory());
     assert.ok(links.includes('href="https://github.com/tsilva/demolab/tree/main/' + d.sourcePath + '"'));
-    assert.ok(links.includes('href="sources/' + d.id + '.zip" download'));
+    assert.ok(links.includes('href="/sources/' + d.id + '.zip" download'));
   }
 });
 test('README indexes the same sources and run data in gallery order', () => {
@@ -199,9 +199,9 @@ test('the Spectrum tape loads the catalogued executable under the original theme
   assert.equal(d.portOf, 'syzygy');
   assert.equal(d.group, run(d.portOf).group);
   assert.deepEqual(searchRows(catalog, 'Spectrum'), [d]);
-  const path = 'downloads/' + d.id + '.tap';
+  const path = '/downloads/' + d.id + '.tap';
   assert.ok(sourceActions(d).includes('href="' + path + '" download'));
-  const tape = fs.readFileSync('dist/' + path);
+  const tape = fs.readFileSync('dist' + path);
   assert.equal(createHash('sha256').update(tape).digest('hex'), d.tapeSha256);
   const blocks = [];
   for (let offset = 0; offset < tape.length;) {
@@ -218,4 +218,44 @@ test('the Spectrum tape loads the catalogued executable under the original theme
   const code = blocks[3].subarray(1, -1);
   assert.equal(code.length, 39936);
   assert.equal(createHash('sha256').update(code).digest('hex'), d.sha256);
+});
+
+test('every demo URL has a static entry page, canonical URL and sitemap entry', () => {
+  const sitemap = fs.readFileSync('dist/sitemap.xml','utf8');
+  assert.equal(new Set(catalog.map(d => d.path)).size, catalog.length);
+  for (const d of catalog) {
+    const html = fs.readFileSync('dist' + d.path + '.html','utf8');
+    const url = 'https://demolab.tsilva.eu' + d.path;
+    assert.ok(html.includes('<body data-run="' + d.id + '">'));
+    assert.ok(html.includes('rel="canonical" href="' + url + '"'));
+    assert.ok(sitemap.includes('<loc>' + url + '</loc>'));
+    assert.match(html, /src="\/catalog\.js\?v=[0-9a-f]+"/);
+    assert.equal(runLink(d), d.path);
+    assert.equal(runLink(d, true), d.path + '#watch');
+  }
+  assert.equal(require('../vercel.json').cleanUrls, true);
+});
+
+test('Syzygy shares a demo prefix and each Ports section lists only its siblings', () => {
+  const syzygy = searchRows(catalog, 'Syzygy');
+  assert.deepEqual(syzygy.map(d => d.path).sort(),
+    ['/syzygy/amiga-1200','/syzygy/apple-silicon','/syzygy/zx-spectrum-48k']);
+  for (const d of syzygy) {
+    const html = ports(catalog,d);
+    assert.equal(html.match(/<svg /g).length,2);
+    for (const r of syzygy) {
+      assert.equal(html.includes('href="' + r.path + '"'),r.id !== d.id);
+      assert.equal(html.includes(platformLabel(r)),r.id !== d.id);
+    }
+  }
+  for (const d of catalog.filter(d => !syzygy.includes(d))) assert.equal(ports(catalog,d),'');
+});
+
+test('Gunas and other shared titles distinguish models on the same platform', () => {
+  const gunas = comparisonRows(catalog,'porto');
+  assert.ok(gunas.every(d => d.title === 'Gunas'));
+  assert.deepEqual(gunas.map(d => d.path),['gpt-6-3-astra','gpt-6-2-sol','gpt-6-1-sol','gpt-6-sol']
+    .map(model => '/gunas/apple-silicon/' + model));
+  assert.equal(run('lacuna-sol').path,'/lacuna/apple-silicon/gpt-6-1-sol');
+  assert.equal(run('singularity-deepseek').path,'/singularity/apple-silicon/deepseek-4-1-flash-1214');
 });

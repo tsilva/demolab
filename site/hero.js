@@ -73,13 +73,12 @@ const playIcon = '<svg aria-hidden="true" class="transport" viewBox="0 0 24 24" 
 const pauseIcon = '<svg aria-hidden="true" class="transport" viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg>';
 
 function heroContent(d) {
-  const url = '#run/' + d.id;
   return '<h1>' + sceneTitle(d.title) + '</h1>' +
     '<p class="meta"><span>' + escapeText(d.model) + '</span> <b>/</b> <span>' + escapeText(platformName(d)) +
     '</span> <b>/</b> <span>' + number(d.bytes) + ' bytes</span></p>' +
     '<div class="hero-actions">' + (d.youtubeId ?
-      '<a class="button" href="' + url + '/watch">' + playIcon + 'Watch demo <span>' + clock(d.duration) + '</span></a>' : '') +
-    '<a class="view-run" href="' + url + '">Build details ↗</a></div>';
+      '<a class="button" href="' + runLink(d, true) + '">' + playIcon + 'Watch demo <span>' + clock(d.duration) + '</span></a>' : '') +
+    '<a class="view-run" href="' + runLink(d) + '">Build details ↗</a></div>';
 }
 
 function mountHero(root, slides, state) {

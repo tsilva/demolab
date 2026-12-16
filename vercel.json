@@ -1,6 +1,7 @@
 {
   "git": {"deploymentEnabled": false},
   "framework": null,
+  "cleanUrls": true,
   "buildCommand": "python3 build.py",
   "outputDirectory": "dist",
   "headers": [
