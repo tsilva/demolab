@@ -45,7 +45,7 @@ function sceneTitle(title) {
   if (!letters) return escapeText(title);
   const {paths,width} = letters;
   return '<span class="sr-only">' + escapeText(title) + '</span>' +
-    '<svg class="chrome" aria-hidden="true" style="--ratio:' + (width+33)/118 + '" viewBox="0 -6 ' + (width+33) + ' 118" fill-rule="evenodd">' +
+    '<svg class="chrome" aria-hidden="true" width="' + (width+33)/118 + 'em" viewBox="0 -6 ' + (width+33) + ' 118" fill-rule="evenodd">' +
     '<defs><linearGradient id="metal" x2="0" y2="1">' +
     '<stop stop-color="#fff"/><stop offset=".08" stop-color="#c5e1ff"/><stop offset=".31" stop-color="#687cc5"/>' +
     '<stop offset=".49" stop-color="#f6feff"/><stop offset=".505" stop-color="#fff"/>' +

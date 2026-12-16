@@ -155,6 +155,10 @@ test('the wordmark and featured titles have display lettering with a plain text 
   assert.equal(lettering('New title!'),null);
 });
 
+test('featured artwork avoids inline styles blocked by the production CSP', () => {
+  assert.doesNotMatch(fs.readFileSync('dist/hero.js','utf8'), /\sstyle\s*=/i);
+});
+
 test('every featured demo has a versioned poster and fast-start silent clip', () => {
   const {featuredIds} = require('../site/hero.js');
   const ids = [...featuredIds];
