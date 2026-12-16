@@ -38,7 +38,7 @@ jobs:
           artifact-id: ${{ inputs.artifact }}
           manifest: ${{ inputs.manifest }}
           incremental: ${{ inputs.incremental }}
-          verification: full
+          verification: storage
       - name: Save only the verified public manifest as an untrusted reuse hint
         env:
           FILE: ${{ steps.store.outputs.manifest-path }}

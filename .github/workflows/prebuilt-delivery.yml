@@ -59,6 +59,12 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: .github/scripts
+      - name: Verify the exact public manifest, downloads and media before promotion
+        id: public
+        env:
+          STORED: ${{ needs.assets.outputs.receipt }}
+          DIGEST: ${{ needs.stage.outputs.manifest }}
+        run: python3 -B .github/scripts/verify_public.py
       - name: Require matching publication and staged release before promotion
         env:
           GH_TOKEN: ${{ github.token }}
@@ -66,7 +72,7 @@ jobs:
           DEPLOYMENT_ID: ${{ needs.stage.outputs.staged_deployment }}
           STAGED_MANIFEST: ${{ needs.stage.outputs.manifest }}
           HANDOFF_MANIFEST: ${{ needs.prepare.outputs.manifest }}
-          PUBLIC_RECEIPT: ${{ needs.assets.outputs.receipt }}
+          PUBLIC_RECEIPT: ${{ steps.public.outputs.receipt }}
         run: python3 -B .github/scripts/production_delivery.py promote
 
   refresh-pages:
