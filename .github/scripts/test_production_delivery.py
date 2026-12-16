@@ -185,6 +185,36 @@ class PrebuiltTests(unittest.TestCase):
         self.assertLess(adapter.index("mode: cache-gate"), adapter.index("production_delivery.py promote"))
 
 
+    def test_promotion_waits_for_each_target_check_and_final_tip(self):
+        for fail in ("verify_project", "verify_domains", "verify_staged", "context", None):
+            with (
+                self.subTest(fail=fail),
+                patch.dict(os.environ, {"DEPLOYMENT_ID": "dpl_example"}),
+                patch.object(d, "verify_project") as project,
+                patch.object(d, "verify_domains") as domains,
+                patch.object(d, "verify_staged") as staged,
+                patch.object(d, "context", return_value="b" if fail=="context" else "a") as tip,
+                patch.object(d, "vercel") as api,
+                patch.object(d, "wait_for_alias") as alias,
+            ):
+                config = d.configuration()
+                if fail:
+                    if fail != "context":
+                        getattr(d, fail).side_effect = d.DeliveryError("held")
+                    with self.assertRaises(d.DeliveryError):
+                        d.promote(config, "a")
+                    api.assert_not_called()
+                    alias.assert_not_called()
+                    if fail != "context":
+                        tip.assert_not_called()
+                else:
+                    d.promote(config, "a")
+                    tip.assert_called_once_with(config)
+                    self.assertEqual(api.call_args.args[1], "POST")
+                    alias.assert_called_once_with(config, "demolab.tsilva.eu", "dpl_example")
+                for check in (project, domains, staged):
+                    check.assert_called_once()
+
     def test_only_project_coordinates_reach_the_shared_build(self):
         config = d.configuration()
         target = d.static_target(config)

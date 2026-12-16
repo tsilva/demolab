@@ -9,6 +9,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -294,10 +295,18 @@ def wait_for_alias(config, domain, deployment_id):
 
 def promote(config, sha):
     deployment_id = required("DEPLOYMENT_ID")
-    verify_project(config)
-    verify_staged(config, deployment_id, sha)
-    verify_domains(config)
-    context(config)
+    # All three reads use pinned targets. Never open the promotion window
+    # until all checks pass and main is verified again.
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        checks = (
+            pool.submit(verify_project, config),
+            pool.submit(verify_staged, config, deployment_id, sha),
+            pool.submit(verify_domains, config),
+        )
+        for check in checks:
+            check.result()
+    if context(config) != sha:
+        raise DeliveryError("Release identity changed during validation.")
     project = config["vercelProjectId"]
     vercel(config, "POST", f"/v10/projects/{project}/promote/{deployment_id}")
     for domain in config["productionDomains"]:
