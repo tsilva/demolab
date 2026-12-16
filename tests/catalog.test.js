@@ -145,12 +145,12 @@ test('the README and header point to the same YouTube playlist', () => {
   assert.ok(fs.readFileSync('README.md','utf8').includes('](' + playlist[1] + ')'));
 });
 
-test('the wordmark and featured titles have display lettering with a plain text fallback', () => {
-  const {featuredIds, lettering} = require('../site/hero.js');
-  for (const title of ['DemoLab', ...featuredIds.map(id => run(id).title)]) {
+test('the wordmark and all demo titles have display lettering with a plain text fallback', () => {
+  const {lettering} = require('../site/hero.js');
+  for (const title of ['DemoLab', ...catalog.map(d => d.title)]) {
     const letters = lettering(title);
     assert.ok(letters.width > 0);
-    assert.equal(letters.paths.match(/<path /g).length,title.length);
+    assert.equal(letters.paths.match(/<path /g).length,title.replaceAll(" ", "").length);
   }
   assert.equal(lettering('New title!'),null);
 });

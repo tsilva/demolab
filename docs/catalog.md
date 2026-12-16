@@ -14,7 +14,7 @@ Open the printed loopback address. Stop the server with Ctrl+C. Rebuild and relo
 ## Add a run
 
 1. Choose the gallery theme. For `group` set to `Open theme`, put the build inputs under `demos/open-theme/<slug>/`. For `Porto`, use `demos/gunas-da-ribeira/<slug>/`. Both target platforms use the same layout. Build from a separate copy. Everything in the source folder goes into the ZIP. Leave out executables, private metadata, development logs, credentials and recordings.
-2. Add three representative JPEG frames to `site/stills/`, named `<slug>-0.jpg` through `<slug>-2.jpg`. The first is the cover.
+2. Add three representative JPEG frames to `site/stills/`, named `<slug>-0.jpg` through `<slug>-2.jpg`. The first is the cover and supplies the background color on the demo page. The selected thumbnail is highlighted until playback starts.
 3. Add a matching `data/<slug>.json` using [Syzygy](../data/syzygy.json) as an example. Use a unique lowercase slug. Include the build command, output name and original SHA-256. A regenerated Mach-O UUID or ad hoc signature can change the checksum.
 4. Set `youtubeId` to the 11-character video ID after checking the title, platform, model and embedding permission. Leave it null while a video is unavailable. The player loads only after a click. Test over HTTP or HTTPS so the embedded player receives an origin.
 5. Run the tests and open the entry from the gallery. Verify the source archive, trajectory chart, comparison view, and the actual player when linked.
@@ -29,11 +29,13 @@ The [open theme](https://demolab.tsilva.eu/#compare/open) and [Porto](https://de
 
 For a new model, add the exact model ID to `MODEL_RELEASES` in `build.py`. Check the [Models.dev catalog](https://models.dev/api.json) for the OpenAI or OpenRouter entry's `release_date`. Use the specific variant, including the DeepSeek revision. The generated catalog exports this as `released`. Build dates and price snapshots have separate fields. The build derives `sourcePath` from the theme and slug for both the GitHub link and ZIP contents. The run URL, `data/<slug>.json` and `sources/<slug>.zip` depend only on the slug. Keep the two source tables in the root README in gallery order, newest model release first.
 
+The homepage and demo pages share the title lettering in `site/hero.js`. For new characters, add a path to `sceneLetters` on a 100-unit grid and set its width in `letterWidths` if it differs from 82. The renderer falls back to plain text for unsupported characters. The catalog test checks that all published titles have artwork.
+
 ## Featured recordings
 
 The homepage rotates through muted excerpts every seven seconds. Select a thumbnail to jump to a demo, or use the arrows to step through the reel. Both controls keep the current play or pause setting. Only the active slide loads video. The slideshow pauses offscreen or in a hidden tab. Reduced motion and data saver start on a still until the visitor chooses Play. Watch demo opens the full YouTube recording when available. Build details opens the run page.
 
-To feature a run, add its slug to `featuredIds` in `site/hero.js` in presentation order. The custom lettering falls back to plain text for titles with missing glyphs. Supply a six to seven second silent H.264 MP4 with fast start and a JPEG of the first frame under `site/hero/<slug>.{mp4,jpg}`. The build adds content hashes to both filenames and exports their URLs in `preview`. Run `npm test` to check the published assets.
+To feature a run, add its slug to `featuredIds` in `site/hero.js` in presentation order. Supply a six to seven second silent H.264 MP4 with fast start and a JPEG of the first frame under `site/hero/<slug>.{mp4,jpg}`. The build adds content hashes to both filenames and exports their URLs in `preview`. Run `npm test` to check the published assets.
 
 | Run | Start in recording (s) | Source length (s) | Preview speed |
 | --- | ---: | ---: | ---: |

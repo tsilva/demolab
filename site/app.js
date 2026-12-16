@@ -21,16 +21,18 @@ function chart(d, metric) {
   });
   const commands = points.map(([t, value]) => 'H' + (t / d.seconds * 1000).toFixed(2) + 'V' + (190 - value / total * 180).toFixed(2)).join('');
   return '<svg class="plot" viewBox="0 0 1000 200" preserveAspectRatio="none" role="img" aria-label="Cumulative ' + metric + ' by elapsed time">' +
-    '<path d="M0 190' + commands + 'H1000V190Z" fill="#c7fc5217"/>' +
-    '<path d="M0 190' + commands + 'H1000" vector-effect="non-scaling-stroke" fill="none" stroke="#c7fc52" stroke-width="2"/></svg>' +
+    '<defs><linearGradient id="signal"><stop stop-color="#aa89ff"/><stop offset=".48" stop-color="#ff94c7"/>' +
+    '<stop offset=".74" stop-color="#ffcb86"/><stop offset="1" stop-color="#c7fc52"/></linearGradient></defs>' +
+    '<path d="M0 190' + commands + 'H1000V190Z" fill="url(#signal)" fill-opacity=".12"/>' +
+    '<path d="M0 190' + commands + 'H1000" vector-effect="non-scaling-stroke" fill="none" stroke="url(#signal)" stroke-width="2"/></svg>' +
     '<div class="between small"><span>0:00</span><span>' + (metric === 'cost' ? usd(total) : number(total) + ' tokens') + ' in ' + clock(d.seconds) + '</span></div>';
 }
 
-const zip = d => '<a class="button secondary" href="sources/' + d.id + '.zip" download>↓ &nbsp; Source ZIP</a>';
+const zip = d => '<a class="button secondary" href="sources/' + d.id + '.zip" download><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 1v12m-5-5 5 5 5-5M2 14v4h16v-4"/></svg>Source ZIP</a>';
 function sourceActions(d) {
   const folder = 'https://github.com/tsilva/demolab/tree/main/' + d.sourcePath;
   return '<div class="actions source-actions">' +
-    '<a class="button" href="' + folder + '" target="_blank" rel="noopener">Browse on GitHub ↗</a>' +
+    '<a class="button" href="' + folder + '" target="_blank" rel="noopener">Browse on GitHub<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></a>' +
     zip(d) + '</div>';
 }
 
@@ -84,7 +86,6 @@ function boot(data) {
   const state = {slide: 0, query: '', key: 'released', ascending: false};
   const link = d => '#run/' + d.id;
   const still = (d, n=0) => 'stills/' + d.id + '-' + n + '.jpg';
-  const desc = d => escapeText(d.model) + ' &nbsp; / &nbsp; ' + escapeText(platformName(d));
   const title = d => escapeText(d.title);
   const fact = (k,v) => '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>';
   const costType = d => d.rates ? 'Est. API cost' : 'Recorded cost';
@@ -133,12 +134,17 @@ function boot(data) {
         '</td><td>' + clock(d.seconds) + '</td><td>' + number(d.tokens) + '</td><td>' +
         usd(d.cost) + '</td></tr>').join('') + '</tbody></table></div></section>';
   }
-  const playButton = '<button class="button" data-play><span aria-hidden="true">▶</span>&nbsp; Play</button>';
+  const playButton = '<button class="button" data-play aria-label="Play">' + playIcon + '</button>';
   function media(d) {
     return '<div class="media"><div class="screen"><img src="' + still(d) + '" alt="' + title(d) + ' still 1">' +
       (d.youtubeId ? playButton : '') + '</div>' +
-      '<div class="strip">' + [0,1,2].map(n => '<button data-frame="' + n + '" aria-label="View still ' + (n+1) + '"><img src="' + still(d,n) + '" alt=""></button>').join('') +
+      '<div class="strip">' + [0,1,2].map(n => '<button data-frame="' + n + '" aria-pressed="' + (n===0) + '" aria-label="View still ' + (n+1) + '"><img src="' + still(d,n) + '" alt=""></button>').join('') +
       '<span>' + (d.youtubeId ? '<a href="https://youtu.be/' + d.youtubeId + '">YouTube ↗</a>' : 'Stills · YouTube pending') + '</span></div></div>';
+  }
+  function selectStill(frame) {
+    main.querySelectorAll('[data-frame]').forEach(button => {
+      button.setAttribute('aria-pressed',String(button.dataset.frame === frame));
+    });
   }
   function playRecording(d) {
     const url = ytURL(d.youtubeId);
@@ -149,24 +155,29 @@ function boot(data) {
     player.allowFullscreen=true;
     player.referrerPolicy='strict-origin-when-cross-origin';
     player.src=url;
+    selectStill(null);
     main.querySelector('.screen').replaceChildren(player);
   }
   function detail(d) {
     const paired = d.portOf ? get(d.portOf) : runs.find(r => r.portOf === d.id);
     const comparison = comparisonFor([d]);
     const models = new Set(comparisonRows(runs,comparison[0]).filter(r => r.prompt === d.prompt).map(r => r.modelId));
-    main.innerHTML = '<section class="page"><a class="back" href="#gallery">← Gallery</a><div class="between title"><div><h1>' + title(d) +
-      '</h1><p>' + desc(d) + ' &nbsp; / &nbsp; ' + d.date + '</p><p class="harness">Harness · ' + escapeText(harness(d)) + '</p></div>' + sourceActions(d) + '</div><div class="run">' + media(d) +
-      '<aside><div class="eyebrow">Build summary</div><dl>' + fact('Executable', number(d.bytes)+' B') + fact('Build time',clock(d.seconds)) +
+    main.innerHTML = '<section class="page"><div class="backdrop" aria-hidden="true"><img src="' + still(d) + '" alt=""></div>' +
+      '<a class="back" href="#gallery">' + chevrons + ' Gallery</a>' +
+      '<div class="between title"><div class="identity"><h1>' + sceneTitle(d.title) + '</h1>' +
+      '<p class="byline"><span>' + escapeText(d.model) + '</span><span>' + escapeText(platformName(d)) +
+      '</span><span>' + d.date + '</span></p><p class="harness">' + escapeText(harness(d)) + '</p></div>' +
+      sourceActions(d) + '</div><div class="run">' + media(d) +
+      '<aside><h2 class="eyebrow">Build summary</h2><dl>' + fact('Executable', number(d.bytes)+' B') + fact('Build time',clock(d.seconds)) +
       fact(costType(d),usd(d.cost)) + fact('Tokens',compact(d.tokens)) + fact('Calls',d.count) + fact('Effort',escapeText(d.effort)) +
       '</dl><p>' + d.resolution + ' · ' + d.fps + ' fps · ' + d.audio + ' · ' + clock(d.duration) + '</p>' +
       (models.size > 1 ? '<a class="more" href="#compare/' + comparison[0] + '/' + d.id +
         '">Compare ' + models.size + ' models · ' + comparison[1] + ' ↗</a>' : '') +
       (d.platform === 'Amiga 1200' ? '<p class="note">Tested in emulation.</p>' : '') +
       (paired ? '<a class="more" href="' + link(paired) + '">See the ' + escapeText(platformName(paired)) + ' version ↗</a>' : '') +
-      '</aside></div><section class="block"><div class="eyebrow">' + (d.brief ? 'Build brief · summarized' : 'Original prompt') +
-      '</div><blockquote>' + escapeText(d.prompt) + '</blockquote></section>' +
-      '<section class="block"><div class="between"><h2>Build trajectory</h2><select aria-label="Chart metric" id="metric"><option value="tokens">Cumulative tokens</option><option value="cost">Cumulative cost</option></select></div>' +
+      '</aside></div><section class="block"><h2 class="eyebrow">' + (d.brief ? 'Build brief · summarized' : 'Original prompt') +
+      '</h2><blockquote>' + escapeText(d.prompt) + '</blockquote></section>' +
+      '<section class="block"><div class="between"><h2 class="eyebrow">Build trajectory</h2><select aria-label="Chart metric" id="metric"><option value="tokens">Cumulative tokens</option><option value="cost">Cumulative cost</option></select></div>' +
       '<div id="chart">' + chart(d,'tokens') + '</div><dl class="usage">' + fact('Total tokens',number(d.tokens)) + fact('Uncached input',number(d.fresh)) +
       fact('Cached input',number(d.cached)) + fact('Output',number(d.output)) + fact('Of which reasoning',number(d.reasoning)) + '</dl></section></section>';
   }
@@ -215,6 +226,7 @@ function boot(data) {
       img.alt=d.title+' still '+(Number(frame)+1);
       img.src=still(d,frame);
       const screen=main.querySelector('.screen');
+      selectStill(frame);
       screen.replaceChildren(img);
       if (d.youtubeId) screen.insertAdjacentHTML('beforeend',playButton);
     }
