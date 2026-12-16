@@ -62,6 +62,21 @@ function comparisonRows(runs, selection, key = 'released', ascending = false) {
 }
 
 const platformName = d => d.platform === 'Mac' ? 'Apple silicon' : d.platform;
+const platformIcons = new Map([
+  ['Mac', '<path fill="currentColor" d="M17.3.8c.1 1.4-.5 2.8-1.3 3.8-1 1.1-2.2 1.8-3.6 1.7-.1-1.3.5-2.7 1.4-3.7C14.7 1.6 16 .9 17.3.8ZM20.9 8.3c-3.9 2.3-3.3 7.5.8 9-.6 1.7-1.4 3-2.4 4.3-1.1 1.4-2.1 2-3.8 1.3-2.2-.9-3.5-.9-5.7 0-1.7.7-2.8.1-4-1.4C2.5 17.4.7 11 4.2 7.9c1.6-1.6 3.8-2.1 6-1.3 1.2.4 1.8.9 2.9.4 2.7-1.1 5.7-1.6 7.8 1.3Z"/>'],
+  // Alternating bands and curved meridians form the Amiga Boing Ball.
+  ['Amiga 1200', '<circle cx="12" cy="12" r="11.5" fill="#fff"/>' +
+    '<path transform="rotate(22 12 12)" fill="#f32e46" fill-rule="evenodd" d="' +
+    'M3.87 3.87A11.5 11.5 0 0 1 20.13 3.87Z M.5 12H23.5A11.5 11.5 0 0 1 20.13 20.13H3.87A11.5 11.5 0 0 1 .5 12Z ' +
+    'M12 .5A11.5 11.5 0 0 0 12 23.5A8.13 11.5 0 0 1 12 .5Z M12 .5A8.13 11.5 0 0 1 12 23.5Z"/>']
+]);
+
+function platformLabel(d) {
+  const icon = platformIcons.get(d.platform);
+  const label = escapeText(platformName(d));
+  return icon ? '<span><svg aria-hidden="true" viewBox="0 0 24 24">' + icon + '</svg>' + label + '</span>' : label;
+}
+
 const harness = d => d.harness + ' ' + d.harnessVersion;
 function searchRows(rows, query) {
   const term = query.trim().toLowerCase();
@@ -130,7 +145,7 @@ function boot(data) {
       '</tr></thead><tbody>' + rows.map(d => '<tr' + (d.id===focus?' class="selected"':'') + '><td>' + escapeText(d.model) +
         '<small>' + escapeText(harness(d)) + '</small></td><td>' + d.released + '</td><td><a href="' + link(d) + '"><img src="' + still(d) + '" alt="">' +
         '<span>' + title(d) + '<small>' + (d.portOf ? 'Port · ' : '') + (d.youtubeId ? '▶ ' : '') + clock(d.duration) +
-        '</small></span></a></td><td class="target">' + escapeText(platformName(d)) + '</td><td>' + number(d.bytes) +
+        '</small></span></a></td><td class="target">' + platformLabel(d) + '</td><td>' + number(d.bytes) +
         '</td><td>' + clock(d.seconds) + '</td><td>' + number(d.tokens) + '</td><td>' +
         usd(d.cost) + '</td></tr>').join('') + '</tbody></table></div></section>';
   }
@@ -235,5 +250,5 @@ function boot(data) {
   window.addEventListener('hashchange',render);
   render();
 }
-if (typeof module!=='undefined') module.exports={stats,chart,ytURL,clock,sourceActions,comparisonRows,comparisonFor,searchRows,archiveSections};
+if (typeof module!=='undefined') module.exports={stats,chart,ytURL,clock,sourceActions,platformLabel,comparisonRows,comparisonFor,searchRows,archiveSections};
 else boot(catalog);

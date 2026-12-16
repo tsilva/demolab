@@ -93,6 +93,8 @@ td small{color:var(--dim);display:block;font:12px/1.4 var(--mono);margin-top:4px
 .comparison td a::after{content:'';position:absolute;inset:0}
 .comparison td:first-child{font:600 16px system-ui}
 .comparison td:nth-child(2){color:var(--dim)}
+.target span{display:inline-flex;align-items:center;gap:8px;vertical-align:middle}
+.target svg{width:17px;height:17px}
 .comparison .selected{background:#c7fc520b;box-shadow:inset 3px 0 var(--green)}
 .comparison .selected td:first-child{color:var(--green)}
 @media(min-width:961px) and (max-width:1280px){
@@ -135,6 +137,8 @@ hr.wrap{border:0;border-top:1px solid var(--line);margin:72px auto 88px}
   .byline span:nth-child(2)::before{display:none}
 }
 @media(max-width:360px){
+  .target span{gap:4px;font-size:12px}
+  .target svg{width:15px;height:15px}
   .source-actions .button{font-size:12px;padding:8px}
 }
 .mobile-sort{display:none}

@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {createHash} = require('node:crypto');
-const {stats, chart, ytURL, clock, sourceActions, comparisonRows, comparisonFor, searchRows, archiveSections} = require('../site/app.js');
+const {stats, chart, ytURL, clock, sourceActions, platformLabel, comparisonRows, comparisonFor, searchRows, archiveSections} = require('../site/app.js');
 const catalog = require('../dist/catalog.json').map(stats);
 const run = id => catalog.find(d => d.id === id);
 
@@ -136,6 +136,15 @@ test('target platform is independent of theme and the port links to the original
   assert.equal(searchRows(catalog,'Apple silicon').length,12);
   assert.deepEqual(comparisonRows(catalog,'open','platform',true).slice(0,2),section.rows);
   assert.deepEqual(comparisonRows(catalog,'open','platform',false).slice(-2),section.rows);
+});
+
+test('archive platform icons preserve the visible labels and fall back to escaped text', () => {
+  for (const [id,label] of [['syzygy','Apple silicon'],['syzygy-a1200','Amiga 1200']]) {
+    const html = platformLabel(run(id));
+    assert.match(html, /<svg aria-hidden="true"/);
+    assert.equal(html.replace(/<[^>]+>/g,''),label);
+  }
+  assert.equal(platformLabel({platform:'A&B'}),'A&amp;B');
 });
 
 test('the README and header point to the same YouTube playlist', () => {
