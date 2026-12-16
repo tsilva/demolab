@@ -65,6 +65,10 @@ jobs:
           STORED: ${{ needs.assets.outputs.receipt }}
           DIGEST: ${{ needs.stage.outputs.manifest }}
         run: python3 -B .github/scripts/verify_public.py
+      - name: Require the successful cache preflight for this attempt
+        uses: tsilva/.github/.github/actions/release-audit@5580f953b045098c58fd7b7f851f9ab99cae3132
+        with:
+          mode: cache-gate
       - name: Require matching publication and staged release before promotion
         env:
           GH_TOKEN: ${{ github.token }}

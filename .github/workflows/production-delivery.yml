@@ -1,22 +1,52 @@
 name: Production delivery
+run-name: ${{ (github.event_name == 'schedule' || inputs.cache_audit) && 'Audit public HTML cache' || 'Production delivery' }}
 on:
+  schedule:
+    - cron: '27 3 * * *'
   workflow_run:
     workflows: [CI]
     types: [completed]
     branches: [main]
   workflow_dispatch:
+    inputs:
+      cache_audit:
+        description: Check live cache policy without publishing or purging
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
-  group: production-secret-delivery
+  group: ${{ (github.event_name == 'schedule' || inputs.cache_audit) && 'cache-audit' || 'production-secret-delivery' }}
   cancel-in-progress: false
 
 jobs:
+  cache:
+    if: >-
+      github.repository == 'tsilva/demolab' && github.repository_id == '1497743468' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.actor_id == github.repository_owner_id &&
+        github.triggering_actor == github.repository_owner) ||
+       (github.event_name == 'workflow_run' && github.event.action == 'completed' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_sha == github.sha &&
+        github.event.workflow_run.path == '.github/workflows/ci.yml' &&
+        github.event.workflow_run.repository.id == github.repository_id &&
+        github.event.workflow_run.head_repository.id == github.repository_id))
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    uses: tsilva/.github/.github/workflows/cache-contract.yml@5580f953b045098c58fd7b7f851f9ab99cae3132
+    with:
+      audit: ${{ github.event_name == 'schedule' || inputs.cache_audit }}
+
   publish:
     if: >-
       github.repository == 'tsilva/demolab' && github.repository_id == '1497743468' &&
       github.ref == 'refs/heads/main' &&
-      ((github.event_name == 'workflow_dispatch' && github.actor_id == github.repository_owner_id &&
+      ((github.event_name == 'workflow_dispatch' && !inputs.cache_audit && github.actor_id == github.repository_owner_id &&
         github.triggering_actor == github.repository_owner) ||
        (github.event_name == 'workflow_run' && github.event.action == 'completed' &&
         github.event.workflow_run.event == 'push' &&

@@ -1,34 +1,59 @@
 # Production delivery
 
-Successful push CI on `main` starts the [Production workflow](../.github/workflows/production-delivery.yml).
-A manual dispatch also requires successful CI for the current commit.
-DemoLab checks the repository ID, workflow, CI run and attempt, and current
-branch tip before passing the [project settings](../.github/scripts/production-delivery.json)
-to the shared build.
+Successful push CI on `main` starts the website release. A manual dispatch
+also requires successful push CI for the exact current commit. Use a manual
+release to force a full asset transfer after a missing object or a failed
+incremental handoff. A dispatch with `cache_audit` checks the current live
+release without a build, promotion or purge.
 
-The pinned [Vercel prebuilt workflow](https://github.com/tsilva/.github/blob/de3e3b4789d367009d4e771c1f648a7da3a993db/.github/workflows/vercel-prebuilt.yml)
-builds in GitHub Actions and stages the output without assigning domains.
-DemoLab passes `promote: false` so its final job can verify the returned
-deployment ID against the exact commit, run and attempt. It rechecks CI, the
-repository link, the current branch tip and the domain before promoting that
-same deployment. Vercel Git deployments stay disabled.
+## Release sequence
 
-## Deployment access
+1. The shared static handoff and Vercel staging jobs validate the current
+   repository, branch, CI run and attempt. They independently package the
+   gallery in GitHub Actions. Only the staged build is eligible for promotion.
+2. The static build keeps HTML, the public catalog JSON, robots and sitemap
+   at Vercel. Every page includes its exact release ID and immutable manifest
+   URL. Scripts, styles, icons, stills, preview media, packaged downloads and
+   source ZIPs live under content-addressed paths at
+   `https://assets-demolab.tsilva.eu`. A final `?v=<SHA-256>` identifies
+   the bytes. Legacy asset paths redirect without caching the redirect.
+   Running `python3 build.py` locally still produces a portable gallery.
+3. The isolated publisher verifies the storage metadata and checksum of
+   every omitted object before creating missing keys. Its previous index is
+   an optimization hint. It cannot replace or delete published objects.
+   The public reader checks the manifest, bytes, cache policy, CORS, download
+   names and video ranges without a deployment credential. A challenge,
+   missing file or mixed deployment stops promotion.
+4. The promoter rechecks the push CI, current tip, project and domains. It
+   requires the same manifest in the staged Vercel metadata, handoff and
+   complete public receipt. Vercel Git deployments remain disabled.
+5. The anonymous homepage has a one-day Cloudflare lifetime. Browsers must
+   revalidate. The preflight checks the live policy and warms the previous
+   release. After alias confirmation the isolated purge targets only
+   `https://demolab.tsilva.eu/`. Live checks require matching-location
+   replacement before expiry, bypasses for excluded requests, the new
+   release marker and successful responses for the matching bundles.
+   Detail pages bypass HTML caching. Lighthouse and daily cache checks run
+   independently of production delivery.
 
-Both the shared build and the promotion job use DemoLab’s GitHub `Production`
-environment, restricted to the `main` branch. The owner-approved deployment
-credential is a Vercel token scoped to the `demolab` project, stored only as
-the environment secret `VERCEL_TOKEN`. This is a deployment bootstrap credential.
-The static site has no application secrets or public build settings. Adding
-any requires a separate review of the Infisical allowlist and delivery path.
+## Access and recovery
 
-To rotate the credential before it expires, create a replacement scoped to
-the same project, update the environment secret and verify a successful
-delivery before retiring the previous token. Never use a team-wide token.
+The project-scoped Vercel deployment token stays in the main-only
+`Production` environment as a deployment bootstrap credential. The static
+gallery has no application secrets. The OIDC publisher is restricted to the
+registered website workflow. Cache inspection and purge use separate
+pinned no-checkout workflows. Keep their exact Infisical access pins
+synchronized with reviewed changes.
 
-## Verify the release
+If a release fails before promotion, confirm the prior alias and rerun from
+the current verified commit. If failure follows promotion, inspect the
+actual public release before retrying. Restore the known-good gallery
+through a fresh full release using the verified pipeline and repeat the
+same purge and live checks. Keep every live and retained rollback manifest
+and its assets, including a grace period for already open pages. Never
+delete assets from the release job.
 
-Check the `Production READY` line against the successful CI SHA and confirm
-that `demolab.tsilva.eu` serves the same deployment over HTTPS. If a check fails
-after promotion, verify the live alias before retrying. When a new attempt is
-needed, rerun the full workflow so the staged deployment belongs to that attempt.
+Run `npm test`, then `python3 -B -m unittest discover -s tests` and
+`python3 -B -m unittest discover -s .github/scripts -p 'test_production_delivery*.py'`.
+Check [the workflow](../.github/workflows/production-delivery.yml) and
+the [catalog requirements](catalog.md) before changing any download.
