@@ -242,7 +242,10 @@ function boot(data) {
       '</dl><p>' + d.resolution + ' · ' + d.fps + ' fps · ' + d.audio + ' · ' + clock(d.duration) + '</p>' +
       (models.size > 1 ? '<a class="more" href="' + root + '#compare/' + comparison[0] + '/' + d.id +
         '">Compare ' + models.size + ' models · ' + comparison[1] + ' ↗</a>' : '') +
-      (d.download?.extension === 'z80' ? '<p class="note">Open the Z80 snapshot in a 48K Spectrum emulator. Press Space to exit.' +
+      (d.id === 'syzygy' && d.download?.extension === 'app.zip' ?
+        '<p class="note">Requires Apple Silicon and macOS 13 or later. Unzip the download, open Syzygy.app, and press Escape to exit. ' +
+        'macOS may ask you to <a href="https://support.apple.com/en-us/102445#openanyway">approve the first launch</a>.</p>' :
+        d.download?.extension === 'z80' ? '<p class="note">Open the Z80 snapshot in a 48K Spectrum emulator. Press Space to exit.' +
         (d.tapeSha256 ? ' You can also load the <a href="' + root + 'downloads/' + d.id + '.tap" download>TAP tape</a> with <code>LOAD ""</code>.' : '') + '</p>' :
         d.platform === 'Atari 2600' ? '<p class="note">Tested in Stella. Open the ROM as an NTSC F4 cartridge.</p>' :
         d.platform === 'PlayStation' && d.download?.extension === 'chd' ?

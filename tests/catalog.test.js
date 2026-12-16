@@ -293,3 +293,14 @@ test('every port and each Amiga run offers a primary playable download', () => {
   }
   assert.ok(fs.existsSync('dist/downloads/syzygy-ps1.zip'));
 });
+
+test('the Apple Silicon original offers a distinct playable app ZIP', () => {
+  const d = run('syzygy');
+  const path = '/downloads/syzygy.app.zip';
+  const html = sourceActions(d);
+  assert.equal(d.download.extension, 'app.zip');
+  assert.ok(html.includes('<a class="button" href="' + path + '" download'));
+  assert.ok(html.includes('Download macOS App'));
+  assert.ok(html.includes('href="/sources/syzygy.zip" download'));
+  assert.equal(createHash('sha256').update(fs.readFileSync('dist' + path)).digest('hex'), d.download.sha256);
+});

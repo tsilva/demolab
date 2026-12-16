@@ -15,6 +15,15 @@
   "sha256": "95e7ced3267d10dde3428002b4229f478669c96d2ae79f7a09801ba87a522a69",
   "command": "sh build",
   "binary": "Syzygy",
+  "download": {
+    "format": "macOS App",
+    "extension": "app.zip",
+    "sha256": "37fc0a0f7a72c0638e5d2dcb1fb7e838fad165c357be9ebdb19c5c6185fe3f7c",
+    "executable": {
+      "bytes": 52704,
+      "sha256": "1b183fcf3d11c9122fc6f3784439af93c7216498a1d9bee4184b798594a5d675"
+    }
+  },
   "duration": 120.0,
   "resolution": "3840×2160",
   "fps": 30,

@@ -60,9 +60,11 @@ The tables follow the [DemoLab archive](https://demolab.tsilva.eu/#archive), wit
 | GPT-6.1 Sol | 2026-09-29 | [Gunas](demos/gunas-da-ribeira/ribeira64) | Apple Silicon | 55,488 | [JSON](data/ribeira64.json) | [Watch](https://youtu.be/CmQR2mQpnS8) |
 | GPT-6 Sol | 2026-09-22 | [Gunas](demos/gunas-da-ribeira/gunas-sol-60) | Apple Silicon | 53,408 | [JSON](data/gunas-sol-60.json) | [Watch](https://youtu.be/eU9NwPMbwSs) |
 
-## Build a demo
+## Run or build a demo
 
-On an Apple Silicon Mac with Xcode Command Line Tools and Python 3.11, copy the [Syzygy folder](demos/open-theme/syzygy) to a working directory. Run `sh build` inside that copy, then launch `./Syzygy`. Press Escape to exit. The Mac original occupies 52,688 bytes. Its Amiga adaptation uses 62,992 bytes and a different rendering engine.
+On an Apple Silicon Mac with macOS 13 or later, unzip the [Syzygy macOS app](site/downloads/syzygy.app.zip) and open `Syzygy.app`. Press Escape to exit. macOS may require [approval on first launch](https://support.apple.com/en-us/102445#openanyway).
+
+To rebuild the 52,688-byte original, copy the [Syzygy source](demos/open-theme/syzygy) to a working directory and run `sh build` with Xcode Command Line Tools and Python 3.11 installed. Launch it with `./Syzygy` or run `sh package-app.sh` to make your own app ZIP.
 
 Open the [Z80 snapshot](https://demolab.tsilva.eu/downloads/syzygy-zx48k.z80) in a 48K Spectrum emulator, or mount the [TAP tape](https://demolab.tsilva.eu/downloads/syzygy-zx48k.tap) and enter `LOAD ""`. Press Space to exit. To rebuild it, follow the [Spectrum build guide](demos/open-theme/syzygy-zx48k/BUILD.txt).
 

@@ -8,8 +8,10 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 import math
 from pathlib import Path
+import plistlib
 import re
 import shutil
+from struct import unpack_from
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parent
@@ -30,6 +32,18 @@ MODEL_RELEASES = {
     'gpt-6.3-astra': '2026-12-11',
     'deepseek/deepseek-v4.1-flash-1214': '2026-12-14',
 }
+
+
+def macos_app_binary(archive, name):
+    contents = f'{name}.app/Contents'
+    plist = plistlib.loads(archive.read(f'{contents}/Info.plist'))
+    assert plist['CFBundlePackageType'] == 'APPL' and plist['CFBundleExecutable'] == name
+    member = archive.getinfo(f'{contents}/MacOS/{name}')
+    assert member.external_attr >> 16 & 0o111, f'{name} must be executable'
+    binary = archive.read(member)
+    magic, cpu, _, file_type = unpack_from('<4I', binary)
+    assert (magic, cpu, file_type) == (0xFEEDFACF, 0x0100000C, 2), 'Expected an arm64 Mach-O executable'
+    return binary
 
 
 def validate(d):
@@ -59,7 +73,7 @@ def validate(d):
     if download:
         ext = download['extension']
         assert (ext, download['format']) in {
-            ('adf', 'ADF'), ('bin', 'ROM'), ('chd', 'CHD'), ('com', 'COM'),
+            ('adf', 'ADF'), ('app.zip', 'macOS App'), ('bin', 'ROM'), ('chd', 'CHD'), ('com', 'COM'),
             ('nes', 'NES'), ('tap', 'TAP'), ('vec', 'VEC'), ('z80', 'Z80'), ('zip', 'ZIP'),
         }
         path = ROOT/'site'/'downloads'/f"{d['id']}.{ext}"
@@ -68,10 +82,16 @@ def validate(d):
         # Disk and tape hashes cover their full containers. The executable
         # measures the program inside, so it has its own size and hash.
         binary = None
-        if ext == 'zip':
+        binary_record = d
+        if ext in {'zip', 'app.zip'}:
             with ZipFile(path) as archive:
                 assert archive.testzip() is None
-                binary = archive.read(d['binary'])
+                if ext == 'app.zip':
+                    assert d['platform'] == 'Mac'
+                    binary = macos_app_binary(archive, d['binary'])
+                    binary_record = download['executable']
+                else:
+                    binary = archive.read(d['binary'])
         elif ext == 'adf':
             assert len(file) == 901120 and file.startswith(b'DOS\0')
         elif ext == 'chd':
@@ -79,7 +99,7 @@ def validate(d):
         elif ext not in {'tap', 'z80'}:
             binary = file
         if binary is not None:
-            assert len(binary) == d['bytes'] and sha256(binary).hexdigest() == d['sha256']
+            assert len(binary) == binary_record['bytes'] and sha256(binary).hexdigest() == binary_record['sha256']
     for n in range(3):
         assert (ROOT/'site'/'stills'/f"{d['id']}-{n}.jpg").is_file()
 
