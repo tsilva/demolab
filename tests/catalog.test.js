@@ -107,8 +107,8 @@ test('harness versions reflect each build, including the later ports', () => {
 
 test('gallery search respects the active comparison and release order', () => {
   const all = comparisonRows(catalog,'all');
-  assert.equal(searchRows(all,'').length,20);
-  assert.equal(searchRows(all,' codex desktop ').length,19);
+  assert.equal(searchRows(all,'').length,21);
+  assert.equal(searchRows(all,' codex desktop ').length,20);
   assert.equal(searchRows(all,'26.1212.21740')[0].id,'syzygy-a1200');
   assert.equal(searchRows(comparisonRows(catalog,'porto'),'OpenCode').length,0);
   assert.equal(searchRows(comparisonRows(catalog,'singularity'),'OpenCode')[0].id,'singularity-deepseek');
@@ -118,7 +118,7 @@ test('gallery search respects the active comparison and release order', () => {
 
 test('gallery sections show each run once and sort within themes', () => {
   const sections = archiveSections(catalog,'');
-  assert.deepEqual(sections.map(s => [s.id,s.rows.length]),[['open',16],['porto',4]]);
+  assert.deepEqual(sections.map(s => [s.id,s.rows.length]),[['open',17],['porto',4]]);
   assert.deepEqual(sections.flatMap(s => s.rows.map(d => d.id)).sort(),catalog.map(d => d.id).sort());
   for (const {rows} of sections) assert.ok(rows.every((d,i) => !i || d.released <= rows[i-1].released));
   assert.deepEqual(archiveSections(catalog,'Syzygy').map(s => s.id),['open']);
@@ -140,7 +140,7 @@ test('target platform is independent of theme and the port links to the original
 
 test('archive platform icons preserve the visible labels and fall back to escaped text', () => {
   for (const [id,label] of [['syzygy','Apple Silicon'],['syzygy-a1200','Amiga 1200'],['syzygy-zx48k','ZX Spectrum 48K'],['syzygy-ps1','PlayStation'],['syzygy-atari2600','Atari 2600'],
-    ['syzygy-ibm-pc-cga','IBM PC CGA'],['syzygy-nes','NES'],['syzygy-vectrex','Vectrex']]) {
+    ['syzygy-game-boy','Game Boy'],['syzygy-ibm-pc-cga','IBM PC CGA'],['syzygy-nes','NES'],['syzygy-vectrex','Vectrex']]) {
     const html = platformLabel(run(id));
     assert.match(html, /<svg aria-hidden="true"/);
     assert.equal(html.replace(/<[^>]+>/g,''),label);
@@ -240,15 +240,15 @@ test('every demo URL has a static entry page, canonical URL and sitemap entry', 
 test('Ports shows the whole family by hardware launch, marking the original and current version separately', () => {
   const syzygy = searchRows(catalog, 'Syzygy');
   assert.deepEqual(syzygy.map(d => d.path).sort(),
-    ['/syzygy/amiga-1200','/syzygy/apple-silicon','/syzygy/atari-2600',
+    ['/syzygy/amiga-1200','/syzygy/apple-silicon','/syzygy/atari-2600','/syzygy/game-boy',
       '/syzygy/ibm-pc-cga','/syzygy/nes','/syzygy/playstation','/syzygy/vectrex','/syzygy/zx-spectrum-48k']);
-  const targets = [run('syzygy'),run('syzygy-ps1'),run('syzygy-a1200'),run('syzygy-nes'),
+  const targets = [run('syzygy'),run('syzygy-ps1'),run('syzygy-a1200'),run('syzygy-game-boy'),run('syzygy-nes'),
     run('syzygy-vectrex'),run('syzygy-zx48k'),run('syzygy-ibm-pc-cga'),run('syzygy-atari2600')];
   for (const d of syzygy) {
     const html = ports([...catalog].reverse(),d);
     const rows = [...html.matchAll(/<li>(.*?)<\/li>/g)].map(m => m[1]);
     assert.equal(rows.length,targets.length);
-    assert.deepEqual(rows.map(row => row.match(/<time>(\d+)<\/time>/)[1]),['2020','1994','1992','1985','1982','1982','1981','1977']);
+    assert.deepEqual(rows.map(row => row.match(/<time>(\d+)<\/time>/)[1]),['2020','1994','1992','1989','1985','1982','1982','1981','1977']);
     rows.forEach((row,i) => {
       const r = targets[i];
       assert.ok(row.includes(platformLabel(r)));
@@ -280,7 +280,7 @@ test('Gunas and other shared titles distinguish models on the same platform', ()
 test('every port and each Amiga run offers a primary playable download', () => {
   const formats = {
     'Amiga 1200': ['adf','ADF'], 'Atari 2600': ['bin','ROM'], 'PlayStation': ['chd','CHD'],
-    'IBM PC CGA': ['com','COM'], 'NES': ['nes','NES'], 'Vectrex': ['vec','VEC'], 'ZX Spectrum 48K': ['z80','Z80']
+    'Game Boy': ['gb','GB ROM'], 'IBM PC CGA': ['com','COM'], 'NES': ['nes','NES'], 'Vectrex': ['vec','VEC'], 'ZX Spectrum 48K': ['z80','Z80']
   };
   for (const d of catalog.filter(d => d.portOf || d.platform === 'Amiga 1200')) {
     const {extension, format} = d.download;
@@ -292,6 +292,18 @@ test('every port and each Amiga run offers a primary playable download', () => {
     assert.equal(createHash('sha256').update(fs.readFileSync('dist' + path)).digest('hex'), d.download.sha256);
   }
   assert.ok(fs.existsSync('dist/downloads/syzygy-ps1.zip'));
+});
+
+test('Syzygy is a monochrome Game Boy cartridge with valid header and ROM checksums', () => {
+  const rom = fs.readFileSync('dist/downloads/syzygy-game-boy.gb');
+  assert.equal(rom.length, 65536);
+  assert.equal(rom.toString('ascii', 0x134, 0x13a), 'SYZYGY');
+  assert.equal(rom[0x143], 0);
+  assert.deepEqual([...rom.subarray(0x147, 0x14a)], [1, 1, 0]); // MBC1, four banks, no RAM
+  const header = rom.subarray(0x134, 0x14d).reduce((sum, byte) => sum - byte - 1, 0);
+  assert.equal(rom[0x14d], header & 255);
+  const total = rom.reduce((sum, byte) => sum + byte, 0) - rom[0x14e] - rom[0x14f];
+  assert.equal(rom.readUInt16BE(0x14e), total & 65535);
 });
 
 test('the Apple Silicon original offers a distinct playable app ZIP', () => {

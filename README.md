@@ -8,7 +8,7 @@
 
 # DemoLab
 
-What can a model fit into one 64K executable? DemoLab collects demoscene programs for Apple Silicon, PlayStation, Amiga 1200, NES, Vectrex, ZX Spectrum 48K, IBM PC CGA and Atari 2600. Compare the same creative brief across models, inspect the cost of each run, or rebuild a favorite from source.
+What can a model fit into one 64K executable? DemoLab collects demoscene programs for Apple Silicon, PlayStation, Amiga 1200, Game Boy, NES, Vectrex, ZX Spectrum 48K, IBM PC CGA and Atari 2600. Compare the same creative brief across models, inspect the cost of each run, or rebuild a favorite from source.
 
 [![An eclipse over an ocean in Syzygy](site/stills/syzygy-0.jpg)](https://youtu.be/hmYiEN690I0)
 
@@ -38,6 +38,7 @@ The tables follow the [DemoLab archive](https://demolab.tsilva.eu/#archive), wit
 | GPT-6.3 Astra | 2026-12-11 | [Syzygy](demos/open-theme/syzygy) | Apple Silicon | 52,688 | [JSON](data/syzygy.json) | [Watch](https://youtu.be/hmYiEN690I0) |
 | GPT-6.3 Astra | 2026-12-11 | [Syzygy (port)](demos/open-theme/syzygy-a1200) | Amiga 1200 | 62,992 | [JSON](data/syzygy-a1200.json) | [Watch](https://youtu.be/wZWWyctWltU) |
 | GPT-6.3 Astra | 2026-12-11 | [Syzygy (port)](demos/open-theme/syzygy-atari2600) | Atari 2600 | 32,768 | [JSON](data/syzygy-atari2600.json) | [Watch](https://youtu.be/2UDOwyxRK1U) |
+| GPT-6.3 Astra | 2026-12-11 | [Syzygy (port)](demos/open-theme/syzygy-game-boy) | Game Boy | 65,536 | [JSON](data/syzygy-game-boy.json) | [Still](site/stills/syzygy-game-boy-0.jpg) |
 | GPT-6.3 Astra | 2026-12-11 | [Syzygy (port)](demos/open-theme/syzygy-ibm-pc-cga) | IBM PC CGA | 60,160 | [JSON](data/syzygy-ibm-pc-cga.json) | [Watch](https://youtu.be/XeJ7fR8FxTM) |
 | GPT-6.3 Astra | 2026-12-11 | [Syzygy (port)](demos/open-theme/syzygy-nes) | NES | 49,168 | [JSON](data/syzygy-nes.json) | [Watch](https://youtu.be/FQeGgBmXSiI) |
 | GPT-6.3 Astra | 2026-12-11 | [Syzygy (port)](demos/open-theme/syzygy-ps1) | PlayStation | 47,104 | [JSON](data/syzygy-ps1.json) | [Watch](https://youtu.be/UMCyTzhZPLg) |
@@ -69,6 +70,8 @@ To rebuild the 52,688-byte original, copy the [Syzygy source](demos/open-theme/s
 Open the [Z80 snapshot](https://demolab.tsilva.eu/downloads/syzygy-zx48k.z80) in a 48K Spectrum emulator, or mount the [TAP tape](https://demolab.tsilva.eu/downloads/syzygy-zx48k.tap) and enter `LOAD ""`. Press Space to exit. To rebuild it, follow the [Spectrum build guide](demos/open-theme/syzygy-zx48k/BUILD.txt).
 
 Open the [Atari 2600 ROM](https://demolab.tsilva.eu/downloads/syzygy-atari2600.bin) in Stella as an NTSC F4 cartridge. Open the [PlayStation CHD](https://demolab.tsilva.eu/downloads/syzygy-ps1.chd) in PCSX-ReARMed.
+
+Open the [Game Boy ROM](site/downloads/syzygy-game-boy.gb) in Gambatte. Start pauses or resumes the show. Select restarts it. The demo contains flashing images.
 
 Run the [IBM PC COM file](https://demolab.tsilva.eu/downloads/syzygy-ibm-pc-cga.com) in DOS with CGA graphics. Load the [NES cartridge](https://demolab.tsilva.eu/downloads/syzygy-nes.nes) in an NTSC emulator with CNROM support or the [Vectrex cartridge](https://demolab.tsilva.eu/downloads/syzygy-vectrex.vec) in VecX.
 

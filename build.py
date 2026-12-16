@@ -74,7 +74,7 @@ def validate(d):
         ext = download['extension']
         assert (ext, download['format']) in {
             ('adf', 'ADF'), ('app.zip', 'macOS App'), ('bin', 'ROM'), ('chd', 'CHD'), ('com', 'COM'),
-            ('nes', 'NES'), ('tap', 'TAP'), ('vec', 'VEC'), ('z80', 'Z80'), ('zip', 'ZIP'),
+            ('gb', 'GB ROM'), ('nes', 'NES'), ('tap', 'TAP'), ('vec', 'VEC'), ('z80', 'Z80'), ('zip', 'ZIP'),
         }
         path = ROOT/'site'/'downloads'/f"{d['id']}.{ext}"
         file = path.read_bytes()

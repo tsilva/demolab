@@ -75,6 +75,7 @@ const platformName = d => d.platform === 'Mac' ? 'Apple Silicon' : d.platform;
 const platformLaunch = new Map([
   ['Mac', '2020-11'],
   ['PlayStation', '1994-12'],
+  ['Game Boy', '1989-04'],
   ['NES', '1985-10'],
   ['Vectrex', '1982-11'],
   ['IBM PC CGA', '1981-08'],
@@ -86,6 +87,9 @@ const platformIcons = new Map([
   ['IBM PC CGA', '<path fill="#f3eddf" d="M2 1h20v16H2zM1 18h22v5H1z"/>' +
     '<path fill="#161423" d="M4 3h16v12H4zM14 19h7v2h-7z"/><path fill="#56ffff" d="M6 5h6v2H6zM6 7h3v2H6z"/>' +
     '<path fill="#ff55ff" d="M9 10h8v3H9z"/>'],
+  ['Game Boy', '<path fill="#dad5cf" d="M4 1h16v18q0 4-4 4H4z"/><path fill="#454252" d="M6 3h12v9H6z"/>' +
+    '<path fill="#bad36e" d="M8 4h8v7H8z"/><path fill="#252436" d="M8 14h2v2h2v2h-2v2H8v-2H6v-2h2z"/>' +
+    '<g fill="#a02a60"><circle cx="14.5" cy="17.5" r="1.5"/><circle cx="17.5" cy="15.5" r="1.5"/></g>'],
   ['NES', '<path fill="#dad5cf" d="M0 4h24v16H0z"/><path fill="#302e35" d="M1 6h22v12H1z"/>' +
     '<path fill="#aaa9ae" d="M4 8h2v3h3v2H6v3H4v-3H2v-2h2zM10 13h4v2h-4z"/>' +
     '<g fill="#ff4844"><circle cx="17" cy="14" r="1.8"/><circle cx="21" cy="14" r="1.8"/></g>'],
@@ -253,6 +257,7 @@ function boot(data) {
           (d.id === 'syzygy-ps1' ? ' For BIN/CUE or PS-X EXE, use the <a href="' + root +
             'downloads/syzygy-ps1.zip" download>compatibility ZIP</a>.' : '') + '</p>' :
         d.platform === 'IBM PC CGA' ? '<p class="note">Tested in DOSBox Pure. Run the COM file in DOS with CGA graphics. Press Escape to exit.</p>' :
+        d.platform === 'Game Boy' ? '<p class="note">Open the .gb ROM in Gambatte. Press Start to pause or resume and Select to restart. Contains flashing images.</p>' :
         d.platform === 'NES' ? '<p class="note">Tested in FCEUmm. Open the ROM in an NTSC NES emulator with CNROM support.</p>' :
         d.platform === 'Vectrex' ? '<p class="note">Tested in VecX. Load the cartridge and wait for the startup screen to finish.</p>' :
         d.platform === 'Amiga 1200' && d.download?.extension === 'adf' ?

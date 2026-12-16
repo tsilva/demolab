@@ -20,6 +20,8 @@ Open the printed loopback address. Stop the server with Ctrl+C. Rebuild and relo
 5. For a port, add a file visitors can open directly on the target system or in its emulator. Record its extension, button label and SHA-256 in `download`. Boot or run the packaged file before adding it to `site/downloads/`.
 6. Run the tests and open the entry from the gallery. Verify the playable download, source archive, trajectory chart, comparison view, and the actual player when linked.
 
+For the original Game Boy, publish the uncompressed `.gb` cartridge with the label **GB ROM**. Follow the [Syzygy build instructions](../demos/open-theme/syzygy-game-boy/README.md) to reproduce the cartridge and check playback in Gambatte.
+
 ## Gallery and comparisons
 
 The gallery groups runs by creative theme. Use `group` for Open theme or Porto and `platform` for the target hardware. Ports inherit their original theme and identify the original run by slug in `portOf`.
