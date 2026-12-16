@@ -253,6 +253,21 @@ class PrebuiltTests(unittest.TestCase):
                 self.assertEqual(methods.count("POST"), 1)
                 self.assertIn("GET", methods)
 
+    def test_early_publisher_setup_keeps_every_promotion_dependency(self):
+        root = d.ROOT / ".github/workflows"
+        caller = (root / "production-delivery.yml").read_text()
+        adapter = (root / "prebuilt-delivery.yml").read_text()
+        publisher = (root / "public-asset-publish.yml").read_text()
+        self.assertIn("full-handoff: ${{ github.event_name == 'workflow_dispatch' || github.run_attempt != 1 }}", caller)
+        self.assertIn("!inputs.full-handoff && github.event_name == 'workflow_run' && github.run_attempt == 1", adapter)
+        self.assertIn("needs: [stage, prepare, assets]", adapter)
+        self.assertIn("HANDOFF_MANIFEST: ${{ needs.prepare.outputs.manifest }}", adapter)
+        self.assertIn("STORED: ${{ needs.assets.outputs.receipt }}", adapter)
+        self.assertNotIn("actions/checkout", publisher)
+        self.assertLess(publisher.index("actions/gallery-handoff@"), publisher.index("actions/publish-r2-assets@"))
+        for key in ("manifest", "artifact"):
+            self.assertIn("steps.handoff.outputs." + key, publisher)
+
     def test_only_project_coordinates_reach_the_shared_build(self):
         config = d.configuration()
         target = d.static_target(config)

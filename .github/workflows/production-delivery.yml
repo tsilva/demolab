@@ -62,6 +62,6 @@ jobs:
       actions: read
       id-token: write
     with:
-      full-handoff: true
+      full-handoff: ${{ github.event_name == 'workflow_dispatch' || github.run_attempt != 1 }}
     secrets:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
