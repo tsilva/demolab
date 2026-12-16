@@ -54,7 +54,9 @@ def validate(d):
     if 'download' in d:
         download = d['download']
         ext = download['extension']
-        assert (ext, download['format']) in {('bin', 'ROM'), ('zip', 'ZIP')}
+        assert (ext, download['format']) in {
+            ('bin', 'ROM'), ('zip', 'ZIP'), ('com', 'COM'), ('nes', 'NES'), ('vec', 'VEC')
+        }
         path = ROOT/'site'/'downloads'/f"{d['id']}.{ext}"
         assert sha256(path.read_bytes()).hexdigest() == download['sha256']
         if ext == 'zip':

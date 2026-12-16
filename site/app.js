@@ -74,11 +74,23 @@ const platformName = d => d.platform === 'Mac' ? 'Apple Silicon' : d.platform;
 const platformLaunch = new Map([
   ['Mac', '2020-11'],
   ['PlayStation', '1994-12'],
+  ['NES', '1985-10'],
+  ['Vectrex', '1982-11'],
+  ['IBM PC CGA', '1981-08'],
   ['Atari 2600', '1977-09'],
   ['Amiga 1200', '1992-10'],
   ['ZX Spectrum 48K', '1982-04']
 ]);
 const platformIcons = new Map([
+  ['IBM PC CGA', '<path fill="#f3eddf" d="M2 1h20v16H2zM1 18h22v5H1z"/>' +
+    '<path fill="#161423" d="M4 3h16v12H4zM14 19h7v2h-7z"/><path fill="#56ffff" d="M6 5h6v2H6zM6 7h3v2H6z"/>' +
+    '<path fill="#ff55ff" d="M9 10h8v3H9z"/>'],
+  ['NES', '<path fill="#dad5cf" d="M0 4h24v16H0z"/><path fill="#302e35" d="M1 6h22v12H1z"/>' +
+    '<path fill="#aaa9ae" d="M4 8h2v3h3v2H6v3H4v-3H2v-2h2zM10 13h4v2h-4z"/>' +
+    '<g fill="#ff4844"><circle cx="17" cy="14" r="1.8"/><circle cx="21" cy="14" r="1.8"/></g>'],
+  ['Vectrex', '<rect x="4" y="1" width="16" height="22" rx="3" fill="#b9b9cf"/>' +
+    '<path fill="#101019" d="M6 3h12v15H6zM8 20h8v1H8z"/>' +
+    '<path fill="none" stroke="#88ffff" stroke-width="1.4" d="m7 6 5 10 5-10-5 5Z"/>'],
   ['Atari 2600', '<path fill="#ff514c" d="M10.5 2h3v20h-3zM6.5 2h3C9.5 14 8 19 1 22v-4C5.5 15 6.5 11 6.5 2ZM17.5 2h-3C14.5 14 16 19 23 22v-4C18.5 15 17.5 11 17.5 2Z"/>'],
   ['PlayStation', '<path fill="#ffcb32" d="M8 13 1.8 15.3Q-2 17 2 18.4L8 20v-2l-4-1 4-1.6Z"/>' +
     '<path fill="#28c6aa" d="M13 16.6q5-2.2 9-.7 3.8 1.3-.3 3L13 22v-2.2l7-2.5q-1.6-.7-7 1.4Z"/>' +
@@ -232,6 +244,9 @@ function boot(data) {
       (d.tapeSha256 ? '<p class="note">Tested in emulation. Load the tape with <code>LOAD ""</code>. Press Space to exit.</p>' :
         d.platform === 'Atari 2600' ? '<p class="note">Tested in Stella. Open the ROM as an NTSC F4 cartridge.</p>' :
         d.platform === 'PlayStation' ? '<p class="note">Tested in PCSX-ReARMed. Extract the ZIP and open the CUE or PS-X EXE in a PlayStation emulator.</p>' :
+        d.platform === 'IBM PC CGA' ? '<p class="note">Tested in DOSBox Pure. Run the COM file in DOS with CGA graphics. Press Escape to exit.</p>' :
+        d.platform === 'NES' ? '<p class="note">Tested in FCEUmm. Open the ROM in an NTSC NES emulator with CNROM support.</p>' :
+        d.platform === 'Vectrex' ? '<p class="note">Tested in VecX. Load the cartridge and wait for the startup screen to finish.</p>' :
         d.platform === 'Amiga 1200' ? '<p class="note">Tested in emulation.</p>' : '') +
       ports(runs, d) +
       '</aside></div><section class="block"><h2 class="eyebrow">' + (d.brief ? 'Build brief · summarized' : 'Original prompt') +

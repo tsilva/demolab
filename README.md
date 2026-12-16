@@ -8,7 +8,7 @@
 
 # DemoLab
 
-What can a model fit into one 64K executable? DemoLab collects demoscene programs for Apple Silicon, PlayStation, Amiga 1200, ZX Spectrum 48K and Atari 2600. Compare the same creative brief across models, inspect the cost of each run, or rebuild a favorite from source.
+What can a model fit into one 64K executable? DemoLab collects demoscene programs for Apple Silicon, PlayStation, Amiga 1200, NES, Vectrex, ZX Spectrum 48K, IBM PC CGA and Atari 2600. Compare the same creative brief across models, inspect the cost of each run, or rebuild a favorite from source.
 
 [![An eclipse over an ocean in Syzygy](site/stills/syzygy-0.jpg)](https://youtu.be/hmYiEN690I0)
 
@@ -38,7 +38,10 @@ The tables follow the [DemoLab archive](https://demolab.tsilva.eu/#archive), wit
 | GPT-6.3 Astra | 2026-12-11 | [Syzygy](demos/open-theme/syzygy) | Apple Silicon | 52,688 | [JSON](data/syzygy.json) | [Watch](https://youtu.be/hmYiEN690I0) |
 | GPT-6.3 Astra | 2026-12-11 | [Syzygy (port)](demos/open-theme/syzygy-a1200) | Amiga 1200 | 62,992 | [JSON](data/syzygy-a1200.json) | [Watch](https://youtu.be/wZWWyctWltU) |
 | GPT-6.3 Astra | 2026-12-11 | [Syzygy (port)](demos/open-theme/syzygy-atari2600) | Atari 2600 | 32,768 | [JSON](data/syzygy-atari2600.json) | [Watch](https://youtu.be/2UDOwyxRK1U) |
+| GPT-6.3 Astra | 2026-12-11 | [Syzygy (port)](demos/open-theme/syzygy-ibm-pc-cga) | IBM PC CGA | 60,160 | [JSON](data/syzygy-ibm-pc-cga.json) | [Watch](https://youtu.be/XeJ7fR8FxTM) |
+| GPT-6.3 Astra | 2026-12-11 | [Syzygy (port)](demos/open-theme/syzygy-nes) | NES | 49,168 | [JSON](data/syzygy-nes.json) | [Watch](https://youtu.be/FQeGgBmXSiI) |
 | GPT-6.3 Astra | 2026-12-11 | [Syzygy (port)](demos/open-theme/syzygy-ps1) | PlayStation | 47,104 | [JSON](data/syzygy-ps1.json) | [Watch](https://youtu.be/UMCyTzhZPLg) |
+| GPT-6.3 Astra | 2026-12-11 | [Syzygy (port)](demos/open-theme/syzygy-vectrex) | Vectrex | 32,768 | [JSON](data/syzygy-vectrex.json) | [Watch](https://youtu.be/Iw4bIEXQbsE) |
 | GPT-6.3 Astra | 2026-12-11 | [Syzygy (port)](demos/open-theme/syzygy-zx48k) | ZX Spectrum 48K | 39,936 | [JSON](data/syzygy-zx48k.json) | [Watch](https://youtu.be/blGQ2l0d3G4) |
 | GPT-6.3 Astra | 2026-12-11 | [TIDAL](demos/open-theme/tidal) | Amiga 1200 | 61,248 | [JSON](data/tidal.json) | [Watch](https://youtu.be/8OXlJq34LWY) |
 | GPT-6.2 Astra | 2026-11-17 | [Umbra](demos/open-theme/umbra) | Apple Silicon | 53,568 | [JSON](data/umbra.json) | [Watch](https://youtu.be/rk-jRJi5O_w) |
@@ -64,6 +67,8 @@ On an Apple Silicon Mac with Xcode Command Line Tools and Python 3.11, copy the 
 For the ZX Spectrum 48K, [download the tape](https://demolab.tsilva.eu/downloads/syzygy-zx48k.tap) and load it with `LOAD ""`. Press Space to exit. To rebuild it, follow the [Spectrum build guide](demos/open-theme/syzygy-zx48k/BUILD.txt).
 
 Open the [Atari 2600 ROM](https://demolab.tsilva.eu/downloads/syzygy-atari2600.bin) in Stella as an NTSC F4 cartridge. For PlayStation, extract the [download](https://demolab.tsilva.eu/downloads/syzygy-ps1.zip) and load the CUE or PS-X EXE in PCSX-ReARMed. Keep the BIN beside the CUE.
+
+Run the [IBM PC COM file](https://demolab.tsilva.eu/downloads/syzygy-ibm-pc-cga.com) in DOS with CGA graphics. Load the [NES cartridge](https://demolab.tsilva.eu/downloads/syzygy-nes.nes) in an NTSC emulator with CNROM support or the [Vectrex cartridge](https://demolab.tsilva.eu/downloads/syzygy-vectrex.vec) in VecX.
 
 For the other builds, use the command in each run's JSON file. The Amiga projects include generated assets and separate instructions for [Syzygy](demos/open-theme/syzygy-a1200/BUILD.md) and [TIDAL](demos/open-theme/tidal/BUILD.md). You need GNU Binutils targeting m68k-elf to assemble them.
 

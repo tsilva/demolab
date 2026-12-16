@@ -27,7 +27,7 @@ For demos with ports, the Ports list shows every version, including the current 
 
 Search covers all sections and matches demos, models, platforms, harness names and versions. The size limit counts the executable and its embedded assets. All Syzygy ports fit within 65,536 bytes. The Spectrum run measures the 39,936-byte show.bin loaded into RAM. Its 40,051-byte [tape](../site/downloads/syzygy-zx48k.tap) includes the BASIC loader and tape framing. The optional `tapeSha256` records the checksum of the complete TAP in `site/downloads/<slug>.tap` and enables its download link.
 
-For the Atari cartridge and PlayStation package, `download` records the button format, extension and SHA-256 of the file in `site/downloads/`. The build also verifies the size and hash of the playable binary. For PlayStation these refer to the PS-X EXE, including its header and padding. The larger BIN/CUE disc image contains the same program.
+For IBM PC CGA, NES, Vectrex, Atari 2600 and PlayStation, `download` records the button format, extension and SHA-256 of the file in `site/downloads/`. The build also verifies the size and hash of the playable binary. For PlayStation these refer to the PS-X EXE, including its header and padding. The larger BIN/CUE disc image contains the same program.
 
 Record `harness` and `harnessVersion` on each run using the app and version active during that build. These fields describe Codex Desktop or OpenCode independently of the model release or the API provider. An app update can change the harness version between runs of the same model.
 
@@ -53,7 +53,7 @@ To feature a run, add its slug to `featuredIds` in `site/hero.js` in presentatio
 
 ## Interpret the trajectory
 
-Times are seconds from the start of the creation turn or OpenCode build session. `duration` measures the recording. `seconds` measures the build session, including testing. Syzygy port briefs summarize the requests. Each port uses the original Apple Silicon demo as its reference. The Atari and PlayStation builds shared one session. We split it after the Atari recording command, before the first PlayStation source files. Initial setup counts toward Atari, and final packaging and checks for both count toward PlayStation. Each call appears once. The Amiga port had a flexible size target. The Mac prompts are reproduced as given.
+Times are seconds from the start of the creation turn or OpenCode build session. `duration` measures the recording. `seconds` measures the build session, including testing. Syzygy port briefs summarize the requests. Each port uses the original Apple Silicon demo as its reference. The Atari and PlayStation builds shared one session. We split it after the Atari recording command, before the first PlayStation source files. Initial setup counts toward Atari, and final packaging and checks for both count toward PlayStation. IBM PC CGA, NES and Vectrex also shared a session. The first phase ends with CGA packaging and the second ends after NES packaging. Vectrex includes final checks and packaging for the trio. Each call appears once. These times measure consecutive phases, including tools and setup, so costs are estimates for the work in each phase. The Amiga port had a flexible size target. The Mac prompts are reproduced as given.
 
 Each `calls` row has six fields in order.
 
