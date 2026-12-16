@@ -93,22 +93,22 @@ test('the gallery requests the current scripts and styles even after a cached vi
   }
 });
 
-test('harness versions reflect each build, including the later Amiga port', () => {
+test('harness versions reflect each build, including the later ports', () => {
   for (const d of catalog) {
     if (d.id === 'singularity-deepseek') {
       assert.equal(d.harness,'OpenCode');
       assert.equal(d.harnessVersion,'2.5.1');
     } else {
       assert.equal(d.harness,'Codex Desktop');
-      assert.equal(d.harnessVersion,d.id === 'syzygy-a1200' ? '26.1212.21740' : '26.1209.22210');
+      assert.equal(d.harnessVersion,d.portOf === 'syzygy' ? '26.1212.21740' : '26.1209.22210');
     }
   }
 });
 
 test('gallery search respects the active comparison and release order', () => {
   const all = comparisonRows(catalog,'all');
-  assert.equal(searchRows(all,'').length,14);
-  assert.equal(searchRows(all,' codex desktop ').length,13);
+  assert.equal(searchRows(all,'').length,15);
+  assert.equal(searchRows(all,' codex desktop ').length,14);
   assert.equal(searchRows(all,'26.1212.21740')[0].id,'syzygy-a1200');
   assert.equal(searchRows(comparisonRows(catalog,'porto'),'OpenCode').length,0);
   assert.equal(searchRows(comparisonRows(catalog,'singularity'),'OpenCode')[0].id,'singularity-deepseek');
@@ -118,7 +118,7 @@ test('gallery search respects the active comparison and release order', () => {
 
 test('gallery sections show each run once and sort within themes', () => {
   const sections = archiveSections(catalog,'');
-  assert.deepEqual(sections.map(s => [s.id,s.rows.length]),[['open',10],['porto',4]]);
+  assert.deepEqual(sections.map(s => [s.id,s.rows.length]),[['open',11],['porto',4]]);
   assert.deepEqual(sections.flatMap(s => s.rows.map(d => d.id)).sort(),catalog.map(d => d.id).sort());
   for (const {rows} of sections) assert.ok(rows.every((d,i) => !i || d.released <= rows[i-1].released));
   assert.deepEqual(archiveSections(catalog,'Syzygy').map(s => s.id),['open']);
@@ -139,7 +139,7 @@ test('target platform is independent of theme and the port links to the original
 });
 
 test('archive platform icons preserve the visible labels and fall back to escaped text', () => {
-  for (const [id,label] of [['syzygy','Apple silicon'],['syzygy-a1200','Amiga 1200']]) {
+  for (const [id,label] of [['syzygy','Apple silicon'],['syzygy-a1200','Amiga 1200'],['syzygy-zx48k','ZX Spectrum 48K']]) {
     const html = platformLabel(run(id));
     assert.match(html, /<svg aria-hidden="true"/);
     assert.equal(html.replace(/<[^>]+>/g,''),label);
@@ -192,4 +192,30 @@ test('every featured demo has a versioned poster and fast-start silent clip', ()
       }
     }
   }
+});
+
+test('the Spectrum tape loads the catalogued executable under the original theme', () => {
+  const d = run('syzygy-zx48k');
+  assert.equal(d.portOf, 'syzygy');
+  assert.equal(d.group, run(d.portOf).group);
+  assert.deepEqual(searchRows(catalog, 'Spectrum'), [d]);
+  const path = 'downloads/' + d.id + '.tap';
+  assert.ok(sourceActions(d).includes('href="' + path + '" download'));
+  const tape = fs.readFileSync('dist/' + path);
+  assert.equal(createHash('sha256').update(tape).digest('hex'), d.tapeSha256);
+  const blocks = [];
+  for (let offset = 0; offset < tape.length;) {
+    const length = tape.readUInt16LE(offset);
+    const block = tape.subarray(offset + 2, offset + 2 + length);
+    assert.equal(block.length, length);
+    assert.equal(block.reduce((a,b) => a ^ b, 0), 0);
+    blocks.push(block);
+    offset += 2 + length;
+  }
+  assert.equal(blocks.length, 4);
+  assert.equal(blocks[2][1], 3);
+  assert.equal(blocks[2].readUInt16LE(12), d.bytes);
+  const code = blocks[3].subarray(1, -1);
+  assert.equal(code.length, 39936);
+  assert.equal(createHash('sha256').update(code).digest('hex'), d.sha256);
 });

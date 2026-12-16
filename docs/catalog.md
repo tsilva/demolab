@@ -13,7 +13,7 @@ Open the printed loopback address. Stop the server with Ctrl+C. Rebuild and relo
 
 ## Add a run
 
-1. Choose the gallery theme. For `group` set to `Open theme`, put the build inputs under `demos/open-theme/<slug>/`. For `Porto`, use `demos/gunas-da-ribeira/<slug>/`. Both target platforms use the same layout. Build from a separate copy. Everything in the source folder goes into the ZIP. Leave out executables, private metadata, development logs, credentials and recordings.
+1. Choose the gallery theme. For `group` set to `Open theme`, put the build inputs under `demos/open-theme/<slug>/`. For `Porto`, use `demos/gunas-da-ribeira/<slug>/`. All target platforms use the same layout. Build from a separate copy. Everything in the source folder goes into the ZIP. Leave out executables, private metadata, development logs, credentials and recordings.
 2. Add three representative JPEG frames to `site/stills/`, named `<slug>-0.jpg` through `<slug>-2.jpg`. The first is the cover and supplies the background color on the demo page. The selected thumbnail is highlighted until playback starts.
 3. Add a matching `data/<slug>.json` using [Syzygy](../data/syzygy.json) as an example. Use a unique lowercase slug. Include the build command, output name and original SHA-256. A regenerated Mach-O UUID or ad hoc signature can change the checksum.
 4. Set `youtubeId` to the 11-character video ID after checking the title, platform, model and embedding permission. Leave it null while a video is unavailable. The player loads only after a click. Test over HTTP or HTTPS so the embedded player receives an origin.
@@ -21,7 +21,7 @@ Open the printed loopback address. Stop the server with Ctrl+C. Rebuild and relo
 
 ## Gallery and comparisons
 
-The gallery groups runs by creative theme. Use `group` for Open theme or Porto and `platform` for the target hardware. Ports inherit their original theme and identify the original run by slug in `portOf`. Search covers all sections and matches demos, models, platforms, harness names and versions. The size limit counts the executable and its embedded assets. The Syzygy port had a flexible target and also fit within 65,536 bytes.
+The gallery groups runs by creative theme. Use `group` for Open theme or Porto and `platform` for the target hardware. Ports inherit their original theme and identify the original run by slug in `portOf`. Search covers all sections and matches demos, models, platforms, harness names and versions. The size limit counts the executable and its embedded assets. Both Syzygy ports fit within 65,536 bytes. The Spectrum run measures the 39,936-byte show.bin loaded into RAM. Its 40,051-byte [tape](../site/downloads/syzygy-zx48k.tap) includes the BASIC loader and tape framing. The optional `tapeSha256` records the checksum of the complete TAP in `site/downloads/<slug>.tap` and enables its download link.
 
 Record `harness` and `harnessVersion` on each run using the app and version active during that build. These fields describe Codex Desktop or OpenCode independently of the model release or the API provider. An app update can change the harness version between runs of the same model.
 
@@ -47,7 +47,7 @@ To feature a run, add its slug to `featuredIds` in `site/hero.js` in presentatio
 
 ## Interpret the trajectory
 
-Times are seconds from the start of the creation turn or OpenCode build session. `duration` measures the recording. `seconds` measures the build session, including testing. Amiga briefs are summarized from the build requests. The port had access to the original and a flexible size target. The Mac prompts are reproduced as given.
+Times are seconds from the start of the creation turn or OpenCode build session. `duration` measures the recording. `seconds` measures the build session, including testing. The Amiga and Spectrum briefs summarize the build requests. Both ports had access to the original. The Amiga port had a flexible size target. The Mac prompts are reproduced as given.
 
 Each `calls` row has six fields in order.
 
@@ -60,7 +60,7 @@ Each `calls` row has six fields in order.
 | Reasoning | Subset of output counted as reasoning |
 | USD | Recorded cost or estimate for this call |
 
-For GPT runs multiply uncached input, cached input and output by their respective stored rates per million tokens, sum and divide by one million. The Amiga estimates reuse the Mac Astra reference rates. Estimates exclude subscriptions and separate tool charges. Each reference date describes the price snapshot.
+For GPT runs multiply uncached input, cached input and output by their respective stored rates per million tokens, sum and divide by one million. The Amiga and Spectrum estimates reuse the Mac Astra reference rates. Estimates exclude subscriptions and separate tool charges. Each reference date describes the price snapshot.
 
 The optional `sessionExtra` has the same five quantities after elapsed time. It reconciles the recorded session total with the sum of the calls. The DeepSeek session includes an additional 473 uncached input tokens, 10 output tokens and $0.0000523. Only session totals include this difference.
 

@@ -1,0 +1,24 @@
+SYZYGY / ZX SPECTRUM 48K
+Two minutes, eight movements, one bit of sound
+
+Choose a standard 48K Spectrum at normal speed with beeper sound enabled.
+The demo has rapid cuts and flashing effects.
+
+  Syzygy.z80        Open in a Spectrum emulator for an instant start.
+  Syzygy.tap        Mount as a tape. Type LOAD "" and press Enter.
+  Syzygy-load.wav   Tape data for the EAR input. Do not listen on headphones.
+
+On the original keyboard, press J, then Symbol Shift + P twice for the
+two quotation marks. Press Enter and start the tape or play the WAV
+through the EAR connection. Loading at normal speed takes about 3m44s.
+The program starts automatically. Press Space to exit to BASIC.
+Reload the tape or snapshot to watch again.
+
+This is a Z80 adaptation of the Apple silicon demo, with 256 x 128
+graphics centered on the 256 x 192 screen and a new beeper arrangement
+of its score. It needs no AY chip or extra RAM. The tape and keyboard
+exit were tested in emulation. Real hardware and analog loading remain
+untested.
+
+Original demo and credits
+https://demolab.tsilva.eu/#run/syzygy

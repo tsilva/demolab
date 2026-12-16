@@ -8,11 +8,11 @@
 
 # DemoLab
 
-What can a model fit into one 64K executable? DemoLab collects demoscene programs for Apple silicon and Amiga 1200. Compare the same creative brief across models, inspect the cost of each run, or rebuild a favorite from source.
+What can a model fit into one 64K executable? DemoLab collects demoscene programs for Apple silicon, Amiga 1200 and ZX Spectrum 48K. Compare the same creative brief across models, inspect the cost of each run, or rebuild a favorite from source.
 
 [![An eclipse over an ocean in Syzygy](site/stills/syzygy-0.jpg)](https://youtu.be/hmYiEN690I0)
 
-[Watch the full YouTube playlist](https://www.youtube.com/playlist?list=PLU5SzzdL_hFI) · [Watch Syzygy on YouTube](https://youtu.be/hmYiEN690I0) · [Mac source](demos/open-theme/syzygy) · [Amiga adaptation](demos/open-theme/syzygy-a1200)
+[Watch the full YouTube playlist](https://www.youtube.com/playlist?list=PLU5SzzdL_hFI) · [Watch Syzygy on YouTube](https://youtu.be/hmYiEN690I0) · [Mac source](demos/open-theme/syzygy) · [Amiga adaptation](demos/open-theme/syzygy-a1200) · [Spectrum adaptation](demos/open-theme/syzygy-zx48k)
 
 The shows contain flashing lights and rapid movement.
 
@@ -28,7 +28,7 @@ Open `dist/index.html` in a browser. Select a demo to see its prompt, executable
 
 ## Browse the source
 
-The tables follow the [DemoLab archive](https://demolab.tsilva.eu/#archive), with the newest model releases first. Select a demo name for its source or open its JSON file for the prompt, build command and run history. The Amiga 1200 recordings use emulation.
+The tables follow the [DemoLab archive](https://demolab.tsilva.eu/#archive), with the newest model releases first. Select a demo name for its source or open its JSON file for the prompt, build command and run history. The Amiga and Spectrum recordings use emulation.
 
 ### [Open theme](demos/open-theme)
 
@@ -37,6 +37,7 @@ The tables follow the [DemoLab archive](https://demolab.tsilva.eu/#archive), wit
 | DeepSeek 4.1 Flash 1214 | 2026-12-14 | [SINGULARITY](demos/open-theme/singularity-deepseek) | Apple silicon | 53,176 | [JSON](data/singularity-deepseek.json) | [Watch](https://youtu.be/E7Nk7pRS4aY) |
 | GPT-6.3 Astra | 2026-12-11 | [Syzygy](demos/open-theme/syzygy) | Apple silicon | 52,688 | [JSON](data/syzygy.json) | [Watch](https://youtu.be/hmYiEN690I0) |
 | GPT-6.3 Astra | 2026-12-11 | [Syzygy (port)](demos/open-theme/syzygy-a1200) | Amiga 1200 | 62,992 | [JSON](data/syzygy-a1200.json) | [Watch](https://youtu.be/wZWWyctWltU) |
+| GPT-6.3 Astra | 2026-12-11 | [Syzygy (port)](demos/open-theme/syzygy-zx48k) | ZX Spectrum 48K | 39,936 | [JSON](data/syzygy-zx48k.json) | [Watch](https://youtu.be/blGQ2l0d3G4) |
 | GPT-6.3 Astra | 2026-12-11 | [TIDAL](demos/open-theme/tidal) | Amiga 1200 | 61,248 | [JSON](data/tidal.json) | [Watch](https://youtu.be/8OXlJq34LWY) |
 | GPT-6.2 Astra | 2026-11-17 | [Umbra](demos/open-theme/umbra) | Apple silicon | 53,568 | [JSON](data/umbra.json) | [Watch](https://youtu.be/rk-jRJi5O_w) |
 | GPT-6.2 Sol | 2026-11-17 | [Deep Signal](demos/open-theme/deep-signal) | Apple silicon | 55,232 | [JSON](data/deep-signal.json) | [Watch](https://youtu.be/e9BOS4wEcD0) |
@@ -57,6 +58,8 @@ The tables follow the [DemoLab archive](https://demolab.tsilva.eu/#archive), wit
 ## Build a demo
 
 On an Apple silicon Mac with Xcode Command Line Tools and Python 3.11, copy the [Syzygy folder](demos/open-theme/syzygy) to a working directory. Run `sh build` inside that copy, then launch `./Syzygy`. Press Escape to exit. The Mac original occupies 52,688 bytes. Its Amiga adaptation uses 62,992 bytes and a different rendering engine.
+
+For the ZX Spectrum 48K, [download the tape](https://demolab.tsilva.eu/downloads/syzygy-zx48k.tap) and load it with `LOAD ""`. Press Space to exit. To rebuild it, follow the [Spectrum build guide](demos/open-theme/syzygy-zx48k/BUILD.txt).
 
 For the other builds, use the command in each run's JSON file. The Amiga projects include generated assets and separate instructions for [Syzygy](demos/open-theme/syzygy-a1200/BUILD.md) and [TIDAL](demos/open-theme/tidal/BUILD.md). You need GNU Binutils targeting m68k-elf to assemble them.
 

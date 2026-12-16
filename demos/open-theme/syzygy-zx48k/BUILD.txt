@@ -1,0 +1,76 @@
+SYZYGY / 48K   |   SOURCE KIT
+
+From this directory run
+
+    python3 build.py
+    python3 tape.py
+
+The basic build uses Python 3.11 and z80asm 1.8 (the Debian/Homebrew
+assembler, not z88dk). Set Z80ASM to its executable path if needed.
+The two packed art banks are included. No Mac or emulator is required
+to assemble the tape. tape.py creates optional loading audio, checks
+the four XOR checksums and decodes the PCM pulse widths back to bytes.
+
+Syzygy.tap contains an autostart BASIC loader and a 39,936-byte block.
+The block loads at $6000, with its entry point at $DC00. Code and data
+end at $FBFF. Scratch, an interrupt vector and the stack occupy upper
+RAM above that address. The program restores the BASIC stack on exit.
+
+show.asm drives the effects and calls the beeper mixer between small
+pieces of drawing work. Each interrupt advances a fractional clock over
+1,024 sixteenths in 6,010 frames. score.py arranges the original chords,
+arpeggios and melody for three phase accumulators and percussion.
+letter.py draws the logo. build.py emits lookup tables and unrolled
+loops, assembles the binary and writes the tape.
+
+The eight 32-beat passages follow the original timeline. The eclipses,
+city and crystal animate quantized shader stills using scanline offsets,
+a city inversion and color waves. The orrery and flower draw moving XOR
+trails over mirrored stipple patterns. Two perspective tile maps with
+animated depth phases replace the 3D tunnel and temple shaders. Eight
+quick cuts interrupt the crystal scene. The Z80 updates parts of the
+screen on successive interrupts. No video or music files are streamed.
+
+OPTIONAL ART REGENERATION
+
+On an Apple silicon Mac with Xcode command line tools and NumPy 1.26.4,
+use the original main.m, score.h and world.metal in this directory of
+the DemoLab repository
+
+https://github.com/tsilva/demolab/tree/79613c10883651f5593c61289323b20162220357/demos/open-theme/syzygy
+
+    python3 render.py /path/to/demolab/demos/open-theme/syzygy
+    python3 build.py
+
+render.py creates a temporary test build without the original title and
+renders six reference frames. art.py packs bitplanes, attributes, maps
+and tile graphics. GPU differences may affect the generated pixels.
+Use the supplied art.bin and ground.bin to reproduce the released tape.
+
+VERIFICATION AND RECORDING
+
+Use SkoolKit 10.2 with its compiled simulator and Python 3.11. From
+the build directory run
+
+    tap2sna.py -c fast-load=0 -c cmio=1 -c timeout=600 -s 56320 Syzygy.tap Syzygy.z80
+    python3 verify.py
+
+The first command follows the ROM tape loader up to the USR call.
+verify.py checks the loaded bytes, every interrupt deadline with memory
+and I/O contention, scene changes, sound activity, the return address,
+stack, interrupt state, IY and alternate HL. It also tests Space.
+It writes 6,010 end-of-frame screen dumps to frames.scr and beeper
+transition times to edges.u32. Use a little-endian host for capture.
+
+With NumPy and FFmpeg (libx264 and AAC) on PATH run
+
+    sh record.sh
+
+This generates a contact sheet and an MP4. The video shows the active
+picture enlarged 4x with nearest-neighbor sampling. It omits the black
+margins and tape loading. Screen samples do not simulate mid-scanline
+tearing or analog display effects. Audio is integrated from port $FE
+at 44.1 kHz, filtered to soften switching noise and attenuated to keep
+headroom. There is no separate soundtrack.
+
+SkoolKit documentation at https://skoolkit.readthedocs.io/

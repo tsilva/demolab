@@ -33,7 +33,7 @@ function sourceActions(d) {
   const folder = 'https://github.com/tsilva/demolab/tree/main/' + d.sourcePath;
   return '<div class="actions source-actions">' +
     '<a class="button" href="' + folder + '" target="_blank" rel="noopener">Browse on GitHub<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></a>' +
-    zip(d) + '</div>';
+    zip(d) + (d.tapeSha256 ? '<a class="button secondary" href="downloads/' + d.id + '.tap" download>Download TAP</a>' : '') + '</div>';
 }
 
 const comparisons = [
@@ -64,6 +64,9 @@ function comparisonRows(runs, selection, key = 'released', ascending = false) {
 const platformName = d => d.platform === 'Mac' ? 'Apple silicon' : d.platform;
 const platformIcons = new Map([
   ['Mac', '<path fill="currentColor" d="M17.3.8c.1 1.4-.5 2.8-1.3 3.8-1 1.1-2.2 1.8-3.6 1.7-.1-1.3.5-2.7 1.4-3.7C14.7 1.6 16 .9 17.3.8ZM20.9 8.3c-3.9 2.3-3.3 7.5.8 9-.6 1.7-1.4 3-2.4 4.3-1.1 1.4-2.1 2-3.8 1.3-2.2-.9-3.5-.9-5.7 0-1.7.7-2.8.1-4-1.4C2.5 17.4.7 11 4.2 7.9c1.6-1.6 3.8-2.1 6-1.3 1.2.4 1.8.9 2.9.4 2.7-1.1 5.7-1.6 7.8 1.3Z"/>'],
+  ['ZX Spectrum 48K', '<path fill="#f54242" d="M0 19 8 5h4L4 19Z"/>' +
+    '<path fill="#ffda38" d="M4 19 12 5h4L8 19Z"/><path fill="#42df78" d="M8 19 16 5h4l-8 14Z"/>' +
+    '<path fill="#42caff" d="M12 19 20 5h4l-8 14Z"/>'],
   // Alternating bands and curved meridians form the Amiga Boing Ball.
   ['Amiga 1200', '<circle cx="12" cy="12" r="11.5" fill="#fff"/>' +
     '<path transform="rotate(22 12 12)" fill="#f32e46" fill-rule="evenodd" d="' +
@@ -174,7 +177,8 @@ function boot(data) {
     main.querySelector('.screen').replaceChildren(player);
   }
   function detail(d) {
-    const paired = d.portOf ? get(d.portOf) : runs.find(r => r.portOf === d.id);
+    const original = d.portOf || d.id;
+    const versions = runs.filter(r => r.id !== d.id && (r.portOf || r.id) === original);
     const comparison = comparisonFor([d]);
     const models = new Set(comparisonRows(runs,comparison[0]).filter(r => r.prompt === d.prompt).map(r => r.modelId));
     main.innerHTML = '<section class="page"><div class="backdrop" aria-hidden="true"><img src="' + still(d) + '" alt=""></div>' +
@@ -188,8 +192,9 @@ function boot(data) {
       '</dl><p>' + d.resolution + ' · ' + d.fps + ' fps · ' + d.audio + ' · ' + clock(d.duration) + '</p>' +
       (models.size > 1 ? '<a class="more" href="#compare/' + comparison[0] + '/' + d.id +
         '">Compare ' + models.size + ' models · ' + comparison[1] + ' ↗</a>' : '') +
-      (d.platform === 'Amiga 1200' ? '<p class="note">Tested in emulation.</p>' : '') +
-      (paired ? '<a class="more" href="' + link(paired) + '">See the ' + escapeText(platformName(paired)) + ' version ↗</a>' : '') +
+      (d.tapeSha256 ? '<p class="note">Tested in emulation. Load the tape with <code>LOAD ""</code>. Press Space to exit.</p>' :
+        d.platform === 'Amiga 1200' ? '<p class="note">Tested in emulation.</p>' : '') +
+      versions.map(r => '<a class="more" href="' + link(r) + '">See the ' + escapeText(platformName(r)) + ' version ↗</a>').join('') +
       '</aside></div><section class="block"><h2 class="eyebrow">' + (d.brief ? 'Build brief · summarized' : 'Original prompt') +
       '</h2><blockquote>' + escapeText(d.prompt) + '</blockquote></section>' +
       '<section class="block"><div class="between"><h2 class="eyebrow">Build trajectory</h2><select aria-label="Chart metric" id="metric"><option value="tokens">Cumulative tokens</option><option value="cost">Cumulative cost</option></select></div>' +
