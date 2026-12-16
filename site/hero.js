@@ -91,7 +91,7 @@ function mountHero(root, slides, state) {
     '<div class="hero-bottom"><a class="jump" href="#archive"><span aria-hidden="true"></span>Demo archive</a>' +
     '<div class="reel" role="group" aria-label="Featured demos">' +
     slides.map(d => '<button aria-label="' + escapeText(d.title + ' · ' + platformName(d)) + '">' +
-      '<img alt="" src="stills/' + d.id + '-0.jpg"></button>').join('') + '</div>' +
+      '<img alt="" src="' + galleryAsset('stills/' + d.id + '-0.jpg') + '"></button>').join('') + '</div>' +
     '<div class="arrows" role="group" aria-label="Slideshow controls">' +
     '<button data-move="-1" aria-label="Previous featured demo">' + chevrons + '</button>' +
     '<button class="toggle"><svg class="progress" aria-hidden="true" viewBox="0 0 44 44">' +
@@ -114,7 +114,7 @@ function mountHero(root, slides, state) {
       return;
     }
     progress.play();
-    if (!video.hasAttribute('src')) video.src = slides[state.slide].preview.mp4;
+    if (!video.hasAttribute('src')) video.src = galleryAsset(slides[state.slide].preview.mp4);
     if (!video.ended) {
       const current = video;
       current.play().catch(error => {
@@ -138,8 +138,8 @@ function mountHero(root, slides, state) {
     scene.className = 'scene';
     scene.dataset.demo = d.id;
     scene.setAttribute('aria-hidden','true');
-    scene.innerHTML = '<img class="wash" alt="" fetchpriority="high" src="' + d.preview.jpg + '">' +
-      '<video class="cover" muted playsinline preload="none" poster="' + d.preview.jpg + '"></video>';
+    scene.innerHTML = '<img class="wash" alt="" fetchpriority="high" src="' + galleryAsset(d.preview.jpg) + '">' +
+      '<video class="cover" muted playsinline preload="none" poster="' + galleryAsset(d.preview.jpg) + '"></video>';
     video = scene.querySelector('video');
     video.muted = true;
     root.prepend(scene);

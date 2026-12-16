@@ -231,6 +231,28 @@ def static_target(config):
     )}
 
 
+def verify_publication(meta):
+    digest = required("STAGED_MANIFEST")
+    if (not re.fullmatch(r"[a-f0-9]{64}", digest)
+            or digest != required("HANDOFF_MANIFEST")
+            or digest != meta.get("publicManifest")):
+        raise DeliveryError("Staged and independently packaged manifests must match.")
+    try:
+        receipt = json.loads(required("PUBLIC_RECEIPT"))
+        total = receipt["assets"]
+        valid = (
+            receipt["manifestSha256"] == digest and receipt["mode"] == "full"
+            and type(total) is int and 5 <= total <= 1024
+            and receipt["publicChecks"] == total and receipt["challenged"] == 0
+            and all(type(receipt[k]) is int and 0 <= receipt[k] <= total for k in ("uploaded", "reused"))
+            and receipt["uploaded"] + receipt["reused"] == total
+        )
+    except (TypeError, KeyError, ValueError):
+        valid = False
+    if not valid:
+        raise DeliveryError("The complete public CDN receipt is missing or does not match.")
+
+
 def verify_staged(config, deployment_id, sha):
     if not re.fullmatch(r"dpl_[A-Za-z0-9]+", deployment_id):
         raise DeliveryError("Invalid staged deployment ID.")
@@ -249,6 +271,7 @@ def verify_staged(config, deployment_id, sha):
         or meta.get("prebuiltAttempt") != required("GITHUB_RUN_ATTEMPT")
     ):
         raise DeliveryError("Vercel did not verify the staged prebuilt commit and Actions run.")
+    verify_publication(meta)
 
 
 def wait_for_alias(config, domain, deployment_id):
@@ -265,7 +288,7 @@ def wait_for_alias(config, domain, deployment_id):
                 print(f"{domain} is serving {deployment_id}")
                 return
         if attempt < 23:
-            time.sleep(5)
+            time.sleep((0.5, 1, 2, 4)[attempt] if attempt < 4 else 6)
     raise DeliveryError("Timed out waiting for the verified Production alias.")
 
 

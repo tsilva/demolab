@@ -30,6 +30,13 @@ function chart(d, metric) {
 
 const offline = typeof location !== 'undefined' && location.protocol === 'file:';
 const root = offline ? '' : '/';
+// The release catalog carries the exact URLs for dynamically selected files.
+// An offline build has no release index and retains relative paths.
+function galleryAsset(path, index = typeof releaseAssets === 'undefined' ? null : releaseAssets) {
+  if (offline || index === null) return root + path;
+  if (!Object.hasOwn(index, path)) throw new Error('Missing gallery asset: ' + path);
+  return index[path];
+}
 function runLink(d, watch = false) {
   if (offline) return '#run/' + d.id + (watch ? '/watch' : '');
   return d.path + (watch ? '#watch' : '');
@@ -40,10 +47,9 @@ function sourceActions(d) {
   const download = d.download;
   const folder = 'https://github.com/tsilva/demolab/tree/main/' + d.sourcePath;
   return '<div class="actions source-actions">' +
-    (download ? '<a class="button" href="' + root + 'downloads/' + d.id + '.' +
-      download.extension + '" download>' + downloadIcon + 'Download ' + escapeText(download.format) + '</a>' : '') +
+    (download ? '<a class="button" href="' + galleryAsset('downloads/' + d.id + '.' + download.extension) + '" download>' + downloadIcon + 'Download ' + escapeText(download.format) + '</a>' : '') +
     '<a class="button' + (download ? ' secondary' : '') + '" href="' + folder + '" target="_blank" rel="noopener">Browse on GitHub<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></a>' +
-    '<a class="button secondary" href="' + root + 'sources/' + d.id + '.zip" download>' + downloadIcon + 'Source ZIP</a></div>';
+    '<a class="button secondary" href="' + galleryAsset('sources/' + d.id + '.zip') + '" download>' + downloadIcon + 'Source ZIP</a></div>';
 }
 
 const comparisons = [
@@ -159,7 +165,7 @@ function boot(data) {
   let stopHero;
   const main = document.querySelector('#main');
   const state = {slide: 0, query: '', key: 'released', ascending: false};
-  const still = (d, n=0) => root + 'stills/' + d.id + '-' + n + '.jpg';
+  const still = (d, n=0) => galleryAsset('stills/' + d.id + '-' + n + '.jpg');
   const title = d => escapeText(d.title);
   const fact = (k,v) => '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>';
   const costType = d => d.rates ? 'Est. API cost' : 'Recorded cost';
@@ -250,7 +256,7 @@ function boot(data) {
         '<p class="note">Requires Apple Silicon and macOS 13 or later. Unzip the download, open Syzygy.app, and press Escape to exit. ' +
         'macOS may ask you to <a href="https://support.apple.com/en-us/102445#openanyway">approve the first launch</a>.</p>' :
         d.download?.extension === 'z80' ? '<p class="note">Open the Z80 snapshot in a 48K Spectrum emulator. Press Space to exit.' +
-        (d.tapeSha256 ? ' You can also load the <a href="' + root + 'downloads/' + d.id + '.tap" download>TAP tape</a> with <code>LOAD ""</code>.' : '') + '</p>' :
+        (d.tapeSha256 ? ' You can also load the <a href="' + galleryAsset('downloads/' + d.id + '.tap') + '" download>TAP tape</a> with <code>LOAD ""</code>.' : '') + '</p>' :
         d.platform === 'Atari 2600' ? '<p class="note">Tested in Stella. Open the ROM as an NTSC F4 cartridge.</p>' :
         d.platform === 'PlayStation' && d.download?.extension === 'chd' ?
           '<p class="note">Open the CHD disc image in a PlayStation emulator such as PCSX-ReARMed.' +
@@ -329,5 +335,5 @@ function boot(data) {
   window.addEventListener('hashchange',render);
   render();
 }
-if (typeof module!=='undefined') module.exports={runLink,ports,stats,chart,ytURL,clock,sourceActions,platformLabel,comparisonRows,comparisonFor,searchRows,archiveSections};
+if (typeof module!=='undefined') module.exports={galleryAsset,runLink,ports,stats,chart,ytURL,clock,sourceActions,platformLabel,comparisonRows,comparisonFor,searchRows,archiveSections};
 else boot(catalog);

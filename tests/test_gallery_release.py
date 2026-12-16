@@ -1,0 +1,84 @@
+"""Use the real gallery from the CI build, with a disposable deployment tree."""
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+import shutil
+import tempfile
+import unittest
+
+from tools.package_gallery import package, CDN, IMMUTABLE
+
+
+class GalleryRelease(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+
+    def build(self, label, mutate=None):
+        output = self.root / label / "output"
+        static = output / "static"
+        shutil.copytree("dist", static)
+        if mutate:
+            mutate(static)
+        before = {str(f.relative_to(static)): sha256(f.read_bytes()).hexdigest()
+                  for f in static.rglob("*") if f.is_file() and not f.is_symlink()}
+        (output / "config.json").write_text('{"version":3,"routes":[{"handle":"filesystem"}]}')
+        directory = output.parent / "public"
+        digest = package(output, directory, f"gha-{label}-1")
+        raw = (directory / "publication.json").read_bytes()
+        self.assertEqual(sha256(raw).hexdigest(), digest)
+        records = json.loads(raw)["objects"]
+        routes = json.loads((output / "config.json").read_bytes())["routes"]
+        self.assertEqual(routes.pop(), {"handle": "filesystem"})
+        self.assertEqual(len(routes), len(records))
+        by_path = {}
+        for record in records:
+            key = record["key"]
+            data = (directory / key).read_bytes()
+            checksum = sha256(data).hexdigest()
+            name = key.split("/", 2)[2]
+            self.assertNotIn(name, by_path)
+            self.assertEqual(key, f"site-assets/{checksum}/{name}")
+            self.assertEqual(record["sha256"], checksum)
+            self.assertEqual(record["size"], len(data))
+            self.assertEqual(record["cacheControl"], IMMUTABLE)
+            self.assertEqual(record["url"], f"{CDN}/{key}?v={checksum}")
+            redirects = [r for r in routes if re.fullmatch(r["src"], "/" + name)]
+            self.assertEqual(len(redirects), 1)
+            self.assertEqual(redirects[0]["status"], 307)
+            self.assertEqual(redirects[0]["headers"], {"Location": record["url"], "Cache-Control":"no-store"})
+            self.assertFalse((static / name).exists())
+            if name != "catalog.js":
+                self.assertEqual(checksum, before[name])
+            by_path[name] = record["url"]
+        index_file = directory / by_path["catalog.js"].split(CDN+"/")[1].split("?")[0]
+        index = json.loads(index_file.read_text().splitlines()[0].removeprefix("const releaseAssets = ")[:-1])
+        self.assertEqual(index, {k:v for k,v in by_path.items() if "/" in k})
+        for original in Path("dist").rglob("*.html"):
+            html = (static / original.relative_to("dist")).read_text()
+            self.assertIn(f'data-dpl-id="gha-{label}-1"', html)
+            self.assertIn(f'{CDN}/site-assets/{digest}/publication.json?v={digest}', html)
+            for name in ("style.css", "catalog.js", "app.js", "hero.js", "mark.svg"):
+                self.assertIn('"' + by_path[name] + '"', html)
+        return digest, by_path
+
+    def test_release_identity_changes_without_reuploading_unchanged_files(self):
+        self.assertEqual(self.build("1"), self.build("2"))
+
+    def test_same_path_changed_bytes_update_only_still_and_catalog(self):
+        _, old = self.build("3")
+        name = "stills/syzygy-0.jpg"
+        _, new = self.build("4", lambda root: (root / name).write_bytes(b"fixture"))
+        self.assertEqual({key for key in old if old[key] != new[key]}, {name, "catalog.js"})
+
+    def test_changed_packaged_download_fails_before_deployment(self):
+        with self.assertRaisesRegex(ValueError, "Changed download"):
+            self.build("5", lambda root: (root / "downloads/syzygy-game-boy.gb").write_bytes(b"bad"))
+
+    def test_missing_or_unexpected_files_cannot_be_published(self):
+        with self.assertRaisesRegex(ValueError, "Missing "):
+            self.build("6", lambda root: (root / "stills/syzygy-0.jpg").unlink())
+        with self.assertRaisesRegex(ValueError, "Unexpected public symlink"):
+            self.build("7", lambda root: (root / "stills/wrong.jpg").symlink_to("../catalog.js"))

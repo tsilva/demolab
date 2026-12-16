@@ -21,3 +21,7 @@ jobs:
           package-manager-cache: false
       - run: npm ci --ignore-scripts
       - run: npm test
+      - name: Test release packaging and promotion safeguards
+        run: |
+          python3 -B -m unittest discover -s tests -p test_gallery_release.py
+          python3 -B -m unittest discover -s .github/scripts -p test_production_delivery.py

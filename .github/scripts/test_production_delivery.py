@@ -187,22 +187,35 @@ class PrebuiltTests(unittest.TestCase):
                 d.static_target(config | {key: ["UNREVIEWED"]})
 
     def test_only_the_same_commit_run_and_attempt_can_be_promoted(self):
+        import json
         config = d.configuration()
         sha = "a" * 40
         deployment = "dpl_example"
-        meta = {"prebuiltCommit": sha, "prebuiltRun": "81", "prebuiltAttempt": "2"}
+        digest = "d" * 64
+        meta = {"prebuiltCommit": sha, "prebuiltRun": "81", "prebuiltAttempt": "2", "publicManifest": digest}
+        receipt = {"mode": "full", "manifestSha256": digest, "assets": 12, "publicChecks": 12,
+                   "challenged": 0, "uploaded": 1, "reused": 11}
         staged = {
             "id": deployment, "projectId": config["vercelProjectId"], "target": "production",
             "readyState": "READY", "prebuilt": True, "alias": [], "meta": meta,
         }
-        env = {"GITHUB_RUN_ID": "81", "GITHUB_RUN_ATTEMPT": "2", "DEPLOYMENT_ID": deployment}
+        env = {"GITHUB_RUN_ID": "81", "GITHUB_RUN_ATTEMPT": "2", "DEPLOYMENT_ID": deployment,
+               "STAGED_MANIFEST": digest, "HANDOFF_MANIFEST": digest, "PUBLIC_RECEIPT": json.dumps(receipt)}
         with (
             patch.dict(os.environ, env, clear=True),
             patch.object(d, "verify_project"),
             patch.object(d, "vercel", return_value=staged) as api,
         ):
             d.verify_staged(config, deployment, sha)
+            for bad in ({"mode": "storage"}, {"challenged": 1}, {"publicChecks": 11},
+                        {"manifestSha256": "0"*64}, {"reused": 10}):
+                with patch.dict(os.environ, {"PUBLIC_RECEIPT": json.dumps(receipt | bad)}), self.assertRaises(d.DeliveryError):
+                    d.verify_staged(config, deployment, sha)
+            for key in ("STAGED_MANIFEST", "HANDOFF_MANIFEST", "PUBLIC_RECEIPT"):
+                with patch.dict(os.environ, {key:"0"*64}), self.assertRaises(d.DeliveryError):
+                    d.verify_staged(config, deployment, sha)
             for change in (
+                {"meta": meta | {"publicManifest": "b" * 64}},
                 {"meta": meta | {"prebuiltCommit": "b" * 40}},
                 {"meta": meta | {"prebuiltRun": "80"}},
                 {"meta": meta | {"prebuiltAttempt": "1"}},

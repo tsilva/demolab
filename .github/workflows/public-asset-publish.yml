@@ -1,0 +1,52 @@
+name: Publish immutable DemoLab files
+on:
+  workflow_call:
+    inputs:
+      artifact:
+        type: string
+        required: true
+      manifest:
+        type: string
+        required: true
+      incremental:
+        type: boolean
+        required: true
+    outputs:
+      receipt:
+        value: ${{ jobs.publish.outputs.receipt }}
+permissions: {}
+jobs:
+  publish:
+    if: >-
+      github.repository_id == '1497743468' && github.ref == 'refs/heads/main' &&
+      github.workflow_ref == 'tsilva/demolab/.github/workflows/production-delivery.yml@refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: Production
+      deployment: false
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    outputs:
+      receipt: ${{ steps.store.outputs.receipt }}
+    steps:
+      - id: store
+        uses: tsilva/.github/.github/actions/publish-r2-assets@5580f953b045098c58fd7b7f851f9ab99cae3132
+        with:
+          artifact-id: ${{ inputs.artifact }}
+          manifest: ${{ inputs.manifest }}
+          incremental: ${{ inputs.incremental }}
+          verification: full
+      - name: Save only the verified public manifest as an untrusted reuse hint
+        env:
+          FILE: ${{ steps.store.outputs.manifest-path }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/gallery-index"
+          cp "$FILE" "$RUNNER_TEMP/gallery-index/publication.json"
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/gallery-index/publication.json
+          key: gallery-index-v1-${{ github.repository_id }}-${{ github.run_id }}-${{ github.run_attempt }}

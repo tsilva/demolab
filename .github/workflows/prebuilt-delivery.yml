@@ -1,0 +1,92 @@
+name: Verified gallery release
+on:
+  workflow_call:
+    inputs:
+      full-handoff:
+        type: boolean
+        default: true
+    secrets:
+      VERCEL_TOKEN:
+        required: true
+permissions: {}
+jobs:
+  stage:
+    permissions:
+      contents: read
+      actions: read
+    uses: tsilva/.github/.github/workflows/vercel-prebuilt.yml@5580f953b045098c58fd7b7f851f9ab99cae3132
+    with:
+      project_id: prj_3T713jAgRc802y77tKcbM7o8SQZ8
+      project_name: demolab
+      production_domains: '["demolab.tsilva.eu"]'
+      node_version: '26'
+      root_directory: .
+      static-gallery: true
+      promote: false
+    secrets:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+
+  prepare:
+    permissions:
+      contents: read
+      actions: read
+    uses: tsilva/.github/.github/workflows/static-gallery.yml@5580f953b045098c58fd7b7f851f9ab99cae3132
+    with:
+      full-handoff: ${{ inputs.full-handoff }}
+
+  assets:
+    needs: prepare
+    uses: ./.github/workflows/public-asset-publish.yml
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    with:
+      artifact: ${{ needs.prepare.outputs.artifact }}
+      manifest: ${{ needs.prepare.outputs.manifest }}
+      incremental: ${{ needs.prepare.outputs.incremental == 'true' }}
+
+  promote:
+    needs: [stage, prepare, assets]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      actions: read
+    environment: Production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - name: Require matching publication and staged release before promotion
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          DEPLOYMENT_ID: ${{ needs.stage.outputs.staged_deployment }}
+          STAGED_MANIFEST: ${{ needs.stage.outputs.manifest }}
+          HANDOFF_MANIFEST: ${{ needs.prepare.outputs.manifest }}
+          PUBLIC_RECEIPT: ${{ needs.assets.outputs.receipt }}
+        run: python3 -B .github/scripts/production_delivery.py promote
+
+  refresh-pages:
+    needs: promote
+    permissions:
+      actions: read
+      id-token: write
+    uses: tsilva/.github/.github/workflows/refresh-demolab.yml@55b8360ee2f886d249af8486516c80b099e51d26
+
+  verify-pages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: tsilva/.github/.github/actions/release-audit/verify@5580f953b045098c58fd7b7f851f9ab99cae3132
+        with:
+          shared-browser: true
+          framework: static
+          wait-for-purge: true
+          pages: https://demolab.tsilva.eu/
+          asset-prefix: https://assets-demolab.tsilva.eu

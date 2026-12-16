@@ -1,25 +1,23 @@
 name: Production delivery
-
 on:
   workflow_run:
     workflows: [CI]
     types: [completed]
     branches: [main]
   workflow_dispatch:
-
 permissions:
   contents: read
-
 concurrency:
   group: production-secret-delivery
   cancel-in-progress: false
 
 jobs:
-  checks:
-    name: Test delivery boundaries and verify completed CI
+  publish:
     if: >-
+      github.repository == 'tsilva/demolab' && github.repository_id == '1497743468' &&
       github.ref == 'refs/heads/main' &&
-      (github.event_name == 'workflow_dispatch' ||
+      ((github.event_name == 'workflow_dispatch' && github.actor_id == github.repository_owner_id &&
+        github.triggering_actor == github.repository_owner) ||
        (github.event_name == 'workflow_run' && github.event.action == 'completed' &&
         github.event.workflow_run.event == 'push' &&
         github.event.workflow_run.conclusion == 'success' &&
@@ -28,62 +26,12 @@ jobs:
         github.event.workflow_run.path == '.github/workflows/ci.yml' &&
         github.event.workflow_run.repository.id == github.repository_id &&
         github.event.workflow_run.head_repository.id == github.repository_id))
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    outputs:
-      target: ${{ steps.ci.outputs.target }}
+    uses: ./.github/workflows/prebuilt-delivery.yml
     permissions:
       contents: read
       actions: read
-    steps:
-      - name: Check out the exact main commit
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - name: Test delivery boundaries without credentials
-        run: python3 -m unittest discover -s .github/scripts -p test_production_delivery.py
-      - name: Verify this commit's completed CI
-        id: ci
-        run: python3 .github/scripts/production_delivery.py check
-        env:
-          GH_TOKEN: ${{ github.token }}
-
-  prebuilt:
-    name: Build and stage the verified commit
-    needs: checks
-    permissions:
-      contents: read
-    uses: tsilva/.github/.github/workflows/vercel-prebuilt.yml@de3e3b4789d367009d4e771c1f648a7da3a993db
+      id-token: write
     with:
-      project_id: ${{ fromJSON(needs.checks.outputs.target).vercelProjectId }}
-      project_name: ${{ fromJSON(needs.checks.outputs.target).vercelProjectName }}
-      production_domains: ${{ toJSON(fromJSON(needs.checks.outputs.target).productionDomains) }}
-      node_version: ${{ fromJSON(needs.checks.outputs.target).nodeVersion }}
-      root_directory: ${{ fromJSON(needs.checks.outputs.target).rootDirectory }}
-      promote: false
-    # Name only the deployment credential. The shared job selects Production.
+      full-handoff: true
     secrets:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-
-  promote:
-    name: Verify the staged attempt and promote to Production
-    needs: prebuilt
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    environment: Production
-    permissions:
-      contents: read
-      actions: read
-    steps:
-      - name: Check out the exact CI commit
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - name: Promote and verify the live Production domains
-        run: python3 .github/scripts/production_delivery.py promote
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          DEPLOYMENT_ID: ${{ needs.prebuilt.outputs.staged_deployment }}
