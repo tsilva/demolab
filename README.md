@@ -37,7 +37,7 @@ The tables follow the [DemoLab archive](https://demolab.tsilva.eu/#archive), wit
 | DeepSeek 4.1 Flash 1214 | 2026-12-14 | [SINGULARITY](demos/open-theme/singularity-deepseek) | Apple silicon | 53,176 | [JSON](data/singularity-deepseek.json) | [Watch](https://youtu.be/E7Nk7pRS4aY) |
 | GPT-6.3 Astra | 2026-12-11 | [Syzygy](demos/open-theme/syzygy) | Apple silicon | 52,688 | [JSON](data/syzygy.json) | [Watch](https://youtu.be/hmYiEN690I0) |
 | GPT-6.3 Astra | 2026-12-11 | [Syzygy (port)](demos/open-theme/syzygy-a1200) | Amiga 1200 | 62,992 | [JSON](data/syzygy-a1200.json) | [Watch](https://youtu.be/wZWWyctWltU) |
-| GPT-6.3 Astra | 2026-12-11 | [TIDAL](demos/open-theme/tidal) | Amiga 1200 | 61,248 | [JSON](data/tidal.json) | Pending |
+| GPT-6.3 Astra | 2026-12-11 | [TIDAL](demos/open-theme/tidal) | Amiga 1200 | 61,248 | [JSON](data/tidal.json) | [Watch](https://youtu.be/8OXlJq34LWY) |
 | GPT-6.2 Astra | 2026-11-17 | [Umbra](demos/open-theme/umbra) | Apple silicon | 53,568 | [JSON](data/umbra.json) | [Watch](https://youtu.be/rk-jRJi5O_w) |
 | GPT-6.2 Sol | 2026-11-17 | [Deep Signal](demos/open-theme/deep-signal) | Apple silicon | 55,232 | [JSON](data/deep-signal.json) | [Watch](https://youtu.be/e9BOS4wEcD0) |
 | GPT-6.1 Terra | 2026-10-26 | [SINGULARITY](demos/open-theme/singularity-terra) | Apple silicon | 52,648 | [JSON](data/singularity-terra.json) | [Watch](https://youtu.be/nG7ZDi6EUcI) |
@@ -50,9 +50,9 @@ The tables follow the [DemoLab archive](https://demolab.tsilva.eu/#archive), wit
 | Model | Released | Demo source | Target platform | Bytes | Run data | Recording |
 | --- | --- | --- | --- | ---: | --- | --- |
 | GPT-6.3 Astra | 2026-12-11 | [Gunas](demos/gunas-da-ribeira/gunas-astra) | Apple silicon | 52,736 | [JSON](data/gunas-astra.json) | [Watch](https://youtu.be/JpTKur14C1s) |
-| GPT-6.2 Sol | 2026-11-17 | [Gunas-da-Ribeira](demos/gunas-da-ribeira/gunas-sol-62) | Apple silicon | 55,296 | [JSON](data/gunas-sol-62.json) | Pending |
-| GPT-6.1 Sol | 2026-09-29 | [Ribeira64](demos/gunas-da-ribeira/ribeira64) | Apple silicon | 55,488 | [JSON](data/ribeira64.json) | Pending |
-| GPT-6 Sol | 2026-09-22 | [gunas-da-ribeira](demos/gunas-da-ribeira/gunas-sol-60) | Apple silicon | 53,408 | [JSON](data/gunas-sol-60.json) | Pending |
+| GPT-6.2 Sol | 2026-11-17 | [Gunas-da-Ribeira](demos/gunas-da-ribeira/gunas-sol-62) | Apple silicon | 55,296 | [JSON](data/gunas-sol-62.json) | [Watch](https://youtu.be/YWGt6SlyvcY) |
+| GPT-6.1 Sol | 2026-09-29 | [Ribeira64](demos/gunas-da-ribeira/ribeira64) | Apple silicon | 55,488 | [JSON](data/ribeira64.json) | [Watch](https://youtu.be/CmQR2mQpnS8) |
+| GPT-6 Sol | 2026-09-22 | [gunas-da-ribeira](demos/gunas-da-ribeira/gunas-sol-60) | Apple silicon | 53,408 | [JSON](data/gunas-sol-60.json) | [Watch](https://youtu.be/eU9NwPMbwSs) |
 
 ## Build a demo
 
