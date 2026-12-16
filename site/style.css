@@ -13,10 +13,10 @@ h2{font-size:clamp(25px,2.4vw,36px);font-weight:620}
 h3{font-size:21px;font-weight:600;letter-spacing:-.03em}
 header{border-bottom:1px solid var(--line)}
 .bar,.brand,.between,.actions,.arrows,.strip{display:flex;align-items:center}
-.bar{height:74px;justify-content:space-between}
-.brand{font-size:24px;font-weight:750;gap:10px}
-.github{display:grid;place-items:center;width:40px;height:40px;color:var(--ink);border:1px solid var(--line);border-radius:50%;background:var(--panel)}
-.github:hover,.github:focus-visible{color:var(--green);border-color:var(--green)}
+.bar{height:74px;gap:10px}
+.brand{margin-right:auto;font-size:24px;font-weight:750;gap:10px}
+.header-link{display:grid;place-items:center;width:40px;height:40px;color:var(--ink);border:1px solid var(--line);border-radius:50%;background:var(--panel)}
+.header-link:hover,.header-link:focus-visible{color:var(--green);border-color:var(--green)}
 .eyebrow,.small,dt,.strip span,.back{font:12px/1.5 var(--mono);color:var(--dim)}
 .eyebrow{display:flex;align-items:center;gap:10px;color:var(--green);letter-spacing:.1em;text-transform:uppercase}
 .meta b{padding:0 6px;color:#aaa}
@@ -138,8 +138,9 @@ hr.wrap{border:0;border-top:1px solid var(--line);margin:72px auto 88px}
 .showcase .bar{height:clamp(72px,10svh,100px)}
 .showcase .brand{font-size:clamp(24px,2vw,34px);gap:.45em}
 .showcase .brand img{width:1.32em;height:1.32em}
-.showcase .github{margin-right:max(-10px,-1vw);width:48px;height:48px;background:#10101480;border-color:#fff3}
-.showcase .github:hover{border-color:var(--green)}
+.showcase .github{margin-right:max(-10px,-1vw)}
+.showcase .header-link{width:48px;height:48px;background:#10101480;border-color:#fff3}
+.showcase .header-link:hover{border-color:var(--green)}
 .showcase #main{width:100%}
 .showcase .archive{margin-top:54px}
 .feature{isolation:isolate;position:relative;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:#08090b;min-height:100vh;min-height:100svh;color:white;--shift:16%}
@@ -175,7 +176,7 @@ hr.wrap{border:0;border-top:1px solid var(--line);margin:72px auto 88px}
   .feature{--shift:0%}
   .showcase .bar,.hero-bottom{width:90%}
   .showcase .bar{height:72px}
-  .showcase .github{width:40px;height:40px}
+  .showcase .header-link{width:40px;height:40px}
   .showcase .brand{font-size:22px}
   .feature .scene .cover{left:0;top:3%;height:63%;object-position:center;mask-image:linear-gradient(transparent,#000 12%,#000 73%,transparent);mask-composite:add}
   .scene[data-demo="tidal"] .cover{object-position:70% 50%}
