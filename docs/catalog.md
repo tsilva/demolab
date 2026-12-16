@@ -17,7 +17,7 @@ Open the printed loopback address. Stop the server with Ctrl+C. Rebuild and relo
 2. Add three representative JPEG frames to `site/stills/`, named `<slug>-0.jpg` through `<slug>-2.jpg`. The first is the cover.
 3. Add a matching `data/<slug>.json` using [Syzygy](../data/syzygy.json) as an example. Use a unique lowercase slug. Include the build command, output name and original SHA-256. A regenerated Mach-O UUID or ad hoc signature can change the checksum.
 4. Set `youtubeId` to the 11-character video ID after checking the title, platform, model and embedding permission. Leave it null while a video is unavailable. The player loads only after a click. Test over HTTP or HTTPS so the embedded player receives an origin.
-5. Run the tests and open the entry from the gallery. Verify the source archive, per-call table, comparison view, and the actual player when linked.
+5. Run the tests and open the entry from the gallery. Verify the source archive, trajectory chart, comparison view, and the actual player when linked.
 
 ## Gallery and comparisons
 
@@ -25,7 +25,7 @@ The gallery groups runs by creative theme. Use `group` for Open theme or Porto a
 
 Record `harness` and `harnessVersion` on each run using the app and version active during that build. These fields describe Codex Desktop or OpenCode independently of the model release or the API provider. An app update can change the harness version between runs of the same model.
 
-The [open theme](https://demolab.tsilva.eu/#compare/open) and [Porto](https://demolab.tsilva.eu/#compare/porto) tables show the target platform for each run. Search for a platform or sort by that column. Links for LACUNA and SINGULARITY prefill the search field with the shared title. The former Amiga comparison link searches for Amiga 1200. Open a demo to read its prompt or brief, inspect individual model calls and download its source. Use Download JSON below the archive for the complete dataset. Select a column to sort or reverse the order within each section. The default shows the newest model first.
+The [open theme](https://demolab.tsilva.eu/#compare/open) and [Porto](https://demolab.tsilva.eu/#compare/porto) tables show the target platform for each run. Search for a platform or sort by that column. Links for LACUNA and SINGULARITY prefill the search field with the shared title. The former Amiga comparison link searches for Amiga 1200. Open a demo to read its prompt or brief, explore its build trajectory and download its source. Use Download JSON below the archive for individual model calls, tool events and build instructions. Select a column to sort or reverse the order within each section. The default shows the newest model first.
 
 For a new model, add the exact model ID to `MODEL_RELEASES` in `build.py`. Check the [Models.dev catalog](https://models.dev/api.json) for the OpenAI or OpenRouter entry's `release_date`. Use the specific variant, including the DeepSeek revision. The generated catalog exports this as `released`. Build dates and price snapshots have separate fields. The build derives `sourcePath` from the theme and slug for both the GitHub link and ZIP contents. The run URL, `data/<slug>.json` and `sources/<slug>.zip` depend only on the slug. Keep the two source tables in the root README in gallery order, newest model release first.
 

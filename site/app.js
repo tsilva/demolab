@@ -98,7 +98,7 @@ function boot(data) {
       '<section class="archive wrap" id="archive" tabindex="-1"><div class="between"><div><h2>Demo archive</h2><span id="count" role="status"></span>' +
       '<p class="limit">One executable per demo, up to 64 KB (65,536 bytes) including embedded assets.</p></div>' +
       '<input type="search" aria-label="Search demos, models, platforms and harnesses" placeholder="Search demo, model or platform…"></div>' +
-      '<div id="results"></div><p class="note">Model release dates from <a href="https://models.dev/">Models.dev ↗</a>. Build time includes testing. ' +
+      '<div id="results"></div><p class="note">Model release dates from <a href="https://models.dev/">Models.dev ↗</a>. ' +
       '* Recorded OpenRouter cost. Other costs are API estimates. <a href="catalog.json" download>Download JSON ↓</a></p></section>';
     stopHero = mountHero(main.querySelector('.feature'), slides, state);
     main.querySelector('input').value = state.query;
@@ -155,8 +155,6 @@ function boot(data) {
     const paired = d.portOf ? get(d.portOf) : runs.find(r => r.portOf === d.id);
     const comparison = comparisonFor([d]);
     const models = new Set(comparisonRows(runs,comparison[0]).filter(r => r.prompt === d.prompt).map(r => r.modelId));
-    const steps = d.calls.map(([t,f,c,o,r,cost],i) => '<tr><td>' + (i+1) + '</td><td>' + clock(t) + '</td><td>' + number(f) +
-      '</td><td>' + number(c) + '</td><td>' + number(o) + '</td><td>' + number(r) + '</td><td>$' + cost.toFixed(6) + '</td></tr>').join('');
     main.innerHTML = '<section class="page"><a class="back" href="#gallery">← Gallery</a><div class="between title"><div><h1>' + title(d) +
       '</h1><p>' + desc(d) + ' &nbsp; / &nbsp; ' + d.date + '</p><p class="harness">Harness · ' + escapeText(harness(d)) + '</p></div>' + sourceActions(d) + '</div><div class="run">' + media(d) +
       '<aside><div class="eyebrow">Build summary</div><dl>' + fact('Executable', number(d.bytes)+' B') + fact('Build time',clock(d.seconds)) +
@@ -170,16 +168,7 @@ function boot(data) {
       '</div><blockquote>' + escapeText(d.prompt) + '</blockquote></section>' +
       '<section class="block"><div class="between"><h2>Build trajectory</h2><select aria-label="Chart metric" id="metric"><option value="tokens">Cumulative tokens</option><option value="cost">Cumulative cost</option></select></div>' +
       '<div id="chart">' + chart(d,'tokens') + '</div><dl class="usage">' + fact('Total tokens',number(d.tokens)) + fact('Uncached input',number(d.fresh)) +
-      fact('Cached input',number(d.cached)) + fact('Output',number(d.output)) + fact('Of which reasoning',number(d.reasoning)) + '</dl>' +
-      (d.sessionExtra ? '<p class="note">Session totals include 473 input and 10 output tokens ($0.0000523) beyond the plotted calls.</p>' : '') +
-      '<details><summary>Inspect all ' + d.count + ' model calls</summary><div class="scroll"><table><thead><tr><th>Call</th><th>Elapsed</th><th>Uncached</th><th>Cached</th><th>Output</th><th>Reasoning</th><th>USD</th></tr></thead><tbody>' + steps +
-      '</tbody></table></div></details><details><summary>Tool timeline · ' + d.actions.length + ' events</summary><ol>' +
-      d.actions.map(([t,k]) => '<li><time>' + clock(t) + '</time> ' + escapeText(k) + '</li>').join('') + '</ol></details>' +
-      '<p class="note">' + (d.rates ? 'Estimated from ' + d.priceDate + ' standard rates per million tokens. Uncached $' + d.rates.uncached_input + ', cached $' + d.rates.cached_input + ', output $' + d.rates.output + '. <a href="' + escapeText(d.priceSource) + '">Pricing reference ↗</a>' : 'Recorded by OpenCode via OpenRouter.') +
-      '</p></section><section class="block"><h2>Source code</h2>' +
-      '<p>Extract the ZIP and run this command inside the folder. ' + (d.platform==='Mac'?'Use an Apple silicon Mac with Xcode Command Line Tools and Python 3.11.':'Use Python 3.11 and m68k-elf GNU Binutils. See BUILD.md for details.') +
-      '</p><pre>' + escapeText(d.command) + '</pre><p>Output &nbsp; <code>' + escapeText(d.binary) + '</code></p><p class="note">Original SHA-256 &nbsp; <code>' + d.sha256 +
-      '</code></p></section></section>';
+      fact('Cached input',number(d.cached)) + fact('Output',number(d.output)) + fact('Of which reasoning',number(d.reasoning)) + '</dl></section></section>';
   }
   const route = () => location.hash.slice(1).split('/');
   function render() {
