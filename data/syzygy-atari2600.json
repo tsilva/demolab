@@ -10,7 +10,7 @@
   "harness": "Codex Desktop",
   "harnessVersion": "26.1212.21740",
   "effort": "high",
-  "prompt": "Port the original Apple silicon version of Syzygy to the Atari 2600.",
+  "prompt": "Port the original Apple Silicon version of Syzygy to the Atari 2600.",
   "brief": true,
   "bytes": 32768,
   "sha256": "f0d7d47df05295fdea6b0b06c98359a40b49caf3ada5e480ee4bc7f9a9c964da",

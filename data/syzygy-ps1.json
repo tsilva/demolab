@@ -10,7 +10,7 @@
   "harness": "Codex Desktop",
   "harnessVersion": "26.1212.21740",
   "effort": "high",
-  "prompt": "Port the original Apple silicon version of Syzygy to the PlayStation.",
+  "prompt": "Port the original Apple Silicon version of Syzygy to the PlayStation.",
   "brief": true,
   "bytes": 47104,
   "sha256": "6a45638325231018fca3cbe481362c675bb0dea3bca33d5b8208ab5d12871e15",

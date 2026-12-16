@@ -10,7 +10,7 @@
   "harness": "Codex Desktop",
   "harnessVersion": "26.1212.21740",
   "effort": "high",
-  "prompt": "Port the original Apple silicon version of Syzygy to the ZX Spectrum 48K.",
+  "prompt": "Port the original Apple Silicon version of Syzygy to the ZX Spectrum 48K.",
   "brief": true,
   "bytes": 39936,
   "sha256": "82d02f6bb7a84f1bda4edfcfd934dab011f818ad4c40f8cc21ea4043839307fc",

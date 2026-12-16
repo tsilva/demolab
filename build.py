@@ -82,7 +82,7 @@ def assign_routes(records):
     for d in records:
         original = by_id[d.get('portOf', d['id'])]
         assert 'portOf' not in original and original['group'] == d['group']
-        platform = 'Apple silicon' if d['platform'] == 'Mac' else d['platform']
+        platform = 'Apple Silicon' if d['platform'] == 'Mac' else d['platform']
         d['path'] = '/' + segment(original['title']) + '/' + segment(platform)
     counts = Counter(d['path'] for d in records)
     for d in records:
@@ -100,7 +100,7 @@ def write_pages(html, records):
     for d in records:
         url = HOST + d['path']
         urls.append(url)
-        title = ' · '.join([d['title'], 'Apple silicon' if d['platform']=='Mac' else d['platform'], d['model'], 'DemoLab'])
+        title = ' · '.join([d['title'], 'Apple Silicon' if d['platform']=='Mac' else d['platform'], d['model'], 'DemoLab'])
         page = template.replace('<body>', f'<body data-run="{d["id"]}">')
         page = page.replace('<title>DemoLab · 64K experiments</title>', f'<title>{escape(title)}</title>')
         page = page.replace(f'href="{HOST}/"', f'href="{url}"')

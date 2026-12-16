@@ -139,7 +139,7 @@ test('target platform is independent of theme and the port links to the original
 });
 
 test('archive platform icons preserve the visible labels and fall back to escaped text', () => {
-  for (const [id,label] of [['syzygy','Apple silicon'],['syzygy-a1200','Amiga 1200'],['syzygy-zx48k','ZX Spectrum 48K'],['syzygy-ps1','PlayStation'],['syzygy-atari2600','Atari 2600']]) {
+  for (const [id,label] of [['syzygy','Apple Silicon'],['syzygy-a1200','Amiga 1200'],['syzygy-zx48k','ZX Spectrum 48K'],['syzygy-ps1','PlayStation'],['syzygy-atari2600','Atari 2600']]) {
     const html = platformLabel(run(id));
     assert.match(html, /<svg aria-hidden="true"/);
     assert.equal(html.replace(/<[^>]+>/g,''),label);
@@ -228,6 +228,7 @@ test('every demo URL has a static entry page, canonical URL and sitemap entry', 
     const url = 'https://demolab.tsilva.eu' + d.path;
     assert.ok(html.includes('<body data-run="' + d.id + '">'));
     assert.ok(html.includes('rel="canonical" href="' + url + '"'));
+    if (d.platform === 'Mac') assert.match(html, /<title>[^<]+ · Apple Silicon · /);
     assert.ok(sitemap.includes('<loc>' + url + '</loc>'));
     assert.match(html, /src="\/catalog\.js\?v=[0-9a-f]+"/);
     assert.equal(runLink(d), d.path);
@@ -262,7 +263,7 @@ test('an older original keeps its badge below a newer port', () => {
   const source = {id:'source',platform:'Amiga 1200',path:'/source'};
   const port = {id:'port',platform:'Mac',path:'/port',portOf:source.id};
   const html = ports([source,port],port);
-  assert.match(html,/Apple silicon.*<\/li><li>.*Amiga 1200.*Original/);
+  assert.match(html,/Apple Silicon.*<\/li><li>.*Amiga 1200.*Original/);
 });
 
 test('Gunas and other shared titles distinguish models on the same platform', () => {

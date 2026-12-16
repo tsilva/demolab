@@ -53,7 +53,7 @@ To feature a run, add its slug to `featuredIds` in `site/hero.js` in presentatio
 
 ## Interpret the trajectory
 
-Times are seconds from the start of the creation turn or OpenCode build session. `duration` measures the recording. `seconds` measures the build session, including testing. Syzygy port briefs summarize the requests. Each port uses the original Apple silicon demo as its reference. The Atari and PlayStation builds shared one session. We split it after the Atari recording command, before the first PlayStation source files. Initial setup counts toward Atari, and final packaging and checks for both count toward PlayStation. Each call appears once. The Amiga port had a flexible size target. The Mac prompts are reproduced as given.
+Times are seconds from the start of the creation turn or OpenCode build session. `duration` measures the recording. `seconds` measures the build session, including testing. Syzygy port briefs summarize the requests. Each port uses the original Apple Silicon demo as its reference. The Atari and PlayStation builds shared one session. We split it after the Atari recording command, before the first PlayStation source files. Initial setup counts toward Atari, and final packaging and checks for both count toward PlayStation. Each call appears once. The Amiga port had a flexible size target. The Mac prompts are reproduced as given.
 
 Each `calls` row has six fields in order.
 

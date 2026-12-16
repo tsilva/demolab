@@ -8,7 +8,7 @@
 
 # DemoLab
 
-What can a model fit into one 64K executable? DemoLab collects demoscene programs for Apple silicon, PlayStation, Amiga 1200, ZX Spectrum 48K and Atari 2600. Compare the same creative brief across models, inspect the cost of each run, or rebuild a favorite from source.
+What can a model fit into one 64K executable? DemoLab collects demoscene programs for Apple Silicon, PlayStation, Amiga 1200, ZX Spectrum 48K and Atari 2600. Compare the same creative brief across models, inspect the cost of each run, or rebuild a favorite from source.
 
 [![An eclipse over an ocean in Syzygy](site/stills/syzygy-0.jpg)](https://youtu.be/hmYiEN690I0)
 
@@ -28,38 +28,38 @@ Open `dist/index.html` in a browser. Select a demo to see its prompt, executable
 
 ## Browse the source
 
-The tables follow the [DemoLab archive](https://demolab.tsilva.eu/#archive), with the newest model releases first. Select a demo name for its source or open its JSON file for the prompt, build command and run history. All recordings except the Apple silicon versions use emulation.
+The tables follow the [DemoLab archive](https://demolab.tsilva.eu/#archive), with the newest model releases first. Select a demo name for its source or open its JSON file for the prompt, build command and run history. All recordings except the Apple Silicon versions use emulation.
 
 ### [Open theme](demos/open-theme)
 
 | Model | Released | Demo source | Target platform | Bytes | Run data | Recording |
 | --- | --- | --- | --- | ---: | --- | --- |
-| DeepSeek 4.1 Flash 1214 | 2026-12-14 | [SINGULARITY](demos/open-theme/singularity-deepseek) | Apple silicon | 53,176 | [JSON](data/singularity-deepseek.json) | [Watch](https://youtu.be/E7Nk7pRS4aY) |
-| GPT-6.3 Astra | 2026-12-11 | [Syzygy](demos/open-theme/syzygy) | Apple silicon | 52,688 | [JSON](data/syzygy.json) | [Watch](https://youtu.be/hmYiEN690I0) |
+| DeepSeek 4.1 Flash 1214 | 2026-12-14 | [SINGULARITY](demos/open-theme/singularity-deepseek) | Apple Silicon | 53,176 | [JSON](data/singularity-deepseek.json) | [Watch](https://youtu.be/E7Nk7pRS4aY) |
+| GPT-6.3 Astra | 2026-12-11 | [Syzygy](demos/open-theme/syzygy) | Apple Silicon | 52,688 | [JSON](data/syzygy.json) | [Watch](https://youtu.be/hmYiEN690I0) |
 | GPT-6.3 Astra | 2026-12-11 | [Syzygy (port)](demos/open-theme/syzygy-a1200) | Amiga 1200 | 62,992 | [JSON](data/syzygy-a1200.json) | [Watch](https://youtu.be/wZWWyctWltU) |
 | GPT-6.3 Astra | 2026-12-11 | [Syzygy (port)](demos/open-theme/syzygy-atari2600) | Atari 2600 | 32,768 | [JSON](data/syzygy-atari2600.json) | [Watch](https://youtu.be/2UDOwyxRK1U) |
 | GPT-6.3 Astra | 2026-12-11 | [Syzygy (port)](demos/open-theme/syzygy-ps1) | PlayStation | 47,104 | [JSON](data/syzygy-ps1.json) | [Watch](https://youtu.be/UMCyTzhZPLg) |
 | GPT-6.3 Astra | 2026-12-11 | [Syzygy (port)](demos/open-theme/syzygy-zx48k) | ZX Spectrum 48K | 39,936 | [JSON](data/syzygy-zx48k.json) | [Watch](https://youtu.be/blGQ2l0d3G4) |
 | GPT-6.3 Astra | 2026-12-11 | [TIDAL](demos/open-theme/tidal) | Amiga 1200 | 61,248 | [JSON](data/tidal.json) | [Watch](https://youtu.be/8OXlJq34LWY) |
-| GPT-6.2 Astra | 2026-11-17 | [Umbra](demos/open-theme/umbra) | Apple silicon | 53,568 | [JSON](data/umbra.json) | [Watch](https://youtu.be/rk-jRJi5O_w) |
-| GPT-6.2 Sol | 2026-11-17 | [Deep Signal](demos/open-theme/deep-signal) | Apple silicon | 55,232 | [JSON](data/deep-signal.json) | [Watch](https://youtu.be/e9BOS4wEcD0) |
-| GPT-6.1 Terra | 2026-10-26 | [SINGULARITY](demos/open-theme/singularity-terra) | Apple silicon | 52,648 | [JSON](data/singularity-terra.json) | [Watch](https://youtu.be/nG7ZDi6EUcI) |
-| GPT-6.1 Sol | 2026-09-29 | [LACUNA](demos/open-theme/lacuna-sol) | Apple silicon | 54,048 | [JSON](data/lacuna-sol.json) | [Watch](https://youtu.be/lvvVsbAp2_w) |
-| GPT-6 Sol | 2026-09-22 | [AURORA](demos/open-theme/aurora) | Apple silicon | 34,056 | [JSON](data/aurora.json) | [Watch](https://youtu.be/7LGkJLnWrhM) |
-| GPT-6 Astra | 2026-09-04 | [LACUNA](demos/open-theme/lacuna-astra) | Apple silicon | 54,096 | [JSON](data/lacuna-astra.json) | [Watch](https://youtu.be/v3jMoeSdqpc) |
+| GPT-6.2 Astra | 2026-11-17 | [Umbra](demos/open-theme/umbra) | Apple Silicon | 53,568 | [JSON](data/umbra.json) | [Watch](https://youtu.be/rk-jRJi5O_w) |
+| GPT-6.2 Sol | 2026-11-17 | [Deep Signal](demos/open-theme/deep-signal) | Apple Silicon | 55,232 | [JSON](data/deep-signal.json) | [Watch](https://youtu.be/e9BOS4wEcD0) |
+| GPT-6.1 Terra | 2026-10-26 | [SINGULARITY](demos/open-theme/singularity-terra) | Apple Silicon | 52,648 | [JSON](data/singularity-terra.json) | [Watch](https://youtu.be/nG7ZDi6EUcI) |
+| GPT-6.1 Sol | 2026-09-29 | [LACUNA](demos/open-theme/lacuna-sol) | Apple Silicon | 54,048 | [JSON](data/lacuna-sol.json) | [Watch](https://youtu.be/lvvVsbAp2_w) |
+| GPT-6 Sol | 2026-09-22 | [AURORA](demos/open-theme/aurora) | Apple Silicon | 34,056 | [JSON](data/aurora.json) | [Watch](https://youtu.be/7LGkJLnWrhM) |
+| GPT-6 Astra | 2026-09-04 | [LACUNA](demos/open-theme/lacuna-astra) | Apple Silicon | 54,096 | [JSON](data/lacuna-astra.json) | [Watch](https://youtu.be/v3jMoeSdqpc) |
 
 ### [Gunas](demos/gunas-da-ribeira)
 
 | Model | Released | Demo source | Target platform | Bytes | Run data | Recording |
 | --- | --- | --- | --- | ---: | --- | --- |
-| GPT-6.3 Astra | 2026-12-11 | [Gunas](demos/gunas-da-ribeira/gunas-astra) | Apple silicon | 52,736 | [JSON](data/gunas-astra.json) | [Watch](https://youtu.be/JpTKur14C1s) |
-| GPT-6.2 Sol | 2026-11-17 | [Gunas](demos/gunas-da-ribeira/gunas-sol-62) | Apple silicon | 55,296 | [JSON](data/gunas-sol-62.json) | [Watch](https://youtu.be/YWGt6SlyvcY) |
-| GPT-6.1 Sol | 2026-09-29 | [Gunas](demos/gunas-da-ribeira/ribeira64) | Apple silicon | 55,488 | [JSON](data/ribeira64.json) | [Watch](https://youtu.be/CmQR2mQpnS8) |
-| GPT-6 Sol | 2026-09-22 | [Gunas](demos/gunas-da-ribeira/gunas-sol-60) | Apple silicon | 53,408 | [JSON](data/gunas-sol-60.json) | [Watch](https://youtu.be/eU9NwPMbwSs) |
+| GPT-6.3 Astra | 2026-12-11 | [Gunas](demos/gunas-da-ribeira/gunas-astra) | Apple Silicon | 52,736 | [JSON](data/gunas-astra.json) | [Watch](https://youtu.be/JpTKur14C1s) |
+| GPT-6.2 Sol | 2026-11-17 | [Gunas](demos/gunas-da-ribeira/gunas-sol-62) | Apple Silicon | 55,296 | [JSON](data/gunas-sol-62.json) | [Watch](https://youtu.be/YWGt6SlyvcY) |
+| GPT-6.1 Sol | 2026-09-29 | [Gunas](demos/gunas-da-ribeira/ribeira64) | Apple Silicon | 55,488 | [JSON](data/ribeira64.json) | [Watch](https://youtu.be/CmQR2mQpnS8) |
+| GPT-6 Sol | 2026-09-22 | [Gunas](demos/gunas-da-ribeira/gunas-sol-60) | Apple Silicon | 53,408 | [JSON](data/gunas-sol-60.json) | [Watch](https://youtu.be/eU9NwPMbwSs) |
 
 ## Build a demo
 
-On an Apple silicon Mac with Xcode Command Line Tools and Python 3.11, copy the [Syzygy folder](demos/open-theme/syzygy) to a working directory. Run `sh build` inside that copy, then launch `./Syzygy`. Press Escape to exit. The Mac original occupies 52,688 bytes. Its Amiga adaptation uses 62,992 bytes and a different rendering engine.
+On an Apple Silicon Mac with Xcode Command Line Tools and Python 3.11, copy the [Syzygy folder](demos/open-theme/syzygy) to a working directory. Run `sh build` inside that copy, then launch `./Syzygy`. Press Escape to exit. The Mac original occupies 52,688 bytes. Its Amiga adaptation uses 62,992 bytes and a different rendering engine.
 
 For the ZX Spectrum 48K, [download the tape](https://demolab.tsilva.eu/downloads/syzygy-zx48k.tap) and load it with `LOAD ""`. Press Space to exit. To rebuild it, follow the [Spectrum build guide](demos/open-theme/syzygy-zx48k/BUILD.txt).
 

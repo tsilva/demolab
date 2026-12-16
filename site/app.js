@@ -70,7 +70,7 @@ function comparisonRows(runs, selection, key = 'released', ascending = false) {
     });
 }
 
-const platformName = d => d.platform === 'Mac' ? 'Apple silicon' : d.platform;
+const platformName = d => d.platform === 'Mac' ? 'Apple Silicon' : d.platform;
 const platformLaunch = new Map([
   ['Mac', '2020-11'],
   ['PlayStation', '1994-12'],
