@@ -5,16 +5,14 @@ on:
       full-handoff:
         type: boolean
         default: true
-    secrets:
-      VERCEL_TOKEN:
-        required: true
 permissions: {}
 jobs:
   stage:
     permissions:
       contents: read
       actions: read
-    uses: tsilva/.github/.github/workflows/vercel-prebuilt.yml@d95577b3888478aa5d2fd8e8ddc187066f6273ce
+      id-token: write
+    uses: tsilva/.github/.github/workflows/broker-prebuilt.yml@feb9facffbb9eed86b38c1e653ab34165bb43b6c
     with:
       project_id: prj_3T713jAgRc802y77tKcbM7o8SQZ8
       project_name: demolab
@@ -23,8 +21,6 @@ jobs:
       root_directory: .
       static-gallery: true
       promote: false
-    secrets:
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
 
   prepare:
     permissions:
@@ -43,7 +39,7 @@ jobs:
     with:
       incremental: ${{ !inputs.full-handoff && github.event_name == 'workflow_run' && github.run_attempt == 1 }}
 
-  promote:
+  receipts:
     needs: [stage, prepare, assets]
     runs-on: ubuntu-24.04
     timeout-minutes: 8
@@ -66,15 +62,47 @@ jobs:
         uses: tsilva/.github/.github/actions/release-audit@1a542d746fd5040cb46967e908fb375451a2da38
         with:
           mode: cache-gate
-      - name: Require matching publication and staged release before promotion
+      - name: Require an exact full publication and independent manifest
         env:
-          GH_TOKEN: ${{ github.token }}
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          DEPLOYMENT_ID: ${{ needs.stage.outputs.staged_deployment }}
-          STAGED_MANIFEST: ${{ needs.stage.outputs.manifest }}
-          HANDOFF_MANIFEST: ${{ needs.prepare.outputs.manifest }}
-          PUBLIC_RECEIPT: ${{ steps.public.outputs.receipt }}
-        run: python3 -B .github/scripts/production_delivery.py promote
+          STAGED: ${{ needs.stage.outputs.manifest }}
+          HANDOFF: ${{ needs.prepare.outputs.manifest }}
+          RECEIPT: ${{ steps.public.outputs.receipt }}
+        shell: python3 {0}
+        run: |
+          import json, os, re
+          d = os.environ["STAGED"]
+          r = json.loads(os.environ["RECEIPT"])
+          total = r["assets"]
+          if not (re.fullmatch("[a-f0-9]{64}", d) and d == os.environ["HANDOFF"] == r["manifestSha256"]
+                  and r["mode"] == "full" and type(total) is int and 5 <= total <= 1024
+                  and r["publicChecks"] == total and r["challenged"] == 0
+                  and all(type(r[k]) is int and 0 <= r[k] <= total for k in ("uploaded", "reused"))
+                  and r["uploaded"] + r["reused"] == total):
+              raise SystemExit("Unverified gallery receipt")
+
+  promotion:
+    needs: [stage, receipts]
+    if: "!cancelled() && needs.stage.result == 'success' && needs.receipts.result == 'success'"
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    uses: tsilva/.github/.github/workflows/vercel-fleet.yml@feb9facffbb9eed86b38c1e653ab34165bb43b6c
+    with:
+      operation: promote
+      deployment: ${{ needs.stage.outputs.staged_deployment }}
+      previous: ${{ needs.stage.outputs.previous }}
+      digest: ${{ needs.stage.outputs.digest }}
+      manifest: ${{ needs.stage.outputs.manifest }}
+
+  promote:
+    needs: [promotion, receipts]
+    if: "!cancelled() && needs.promotion.result == 'success' && needs.receipts.result == 'success'"
+    runs-on: ubuntu-24.04
+    permissions: {}
+    timeout-minutes: 4
+    steps:
+      - run: echo "Verified release promoted to the registered Production domains."
 
   refresh-pages:
     needs: promote

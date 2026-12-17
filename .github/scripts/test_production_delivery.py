@@ -182,7 +182,7 @@ class PrebuiltTests(unittest.TestCase):
         workflow = (d.ROOT / ".github/workflows/production-delivery.yml").read_text()
         self.assertIn("audit: ${{ github.event_name == 'schedule' || inputs.cache_audit == true }}", workflow)
         adapter = (d.ROOT / ".github/workflows/prebuilt-delivery.yml").read_text()
-        self.assertLess(adapter.index("mode: cache-gate"), adapter.index("production_delivery.py promote"))
+        self.assertLess(adapter.index("mode: cache-gate"), adapter.index("operation: promote"))
 
 
     def test_promotion_waits_for_each_target_check_and_final_tip(self):
@@ -261,7 +261,10 @@ class PrebuiltTests(unittest.TestCase):
         self.assertIn("full-handoff: ${{ github.event_name == 'workflow_dispatch' || github.run_attempt != 1 }}", caller)
         self.assertIn("!inputs.full-handoff && github.event_name == 'workflow_run' && github.run_attempt == 1", adapter)
         self.assertIn("needs: [stage, prepare, assets]", adapter)
-        self.assertIn("HANDOFF_MANIFEST: ${{ needs.prepare.outputs.manifest }}", adapter)
+        self.assertIn("needs: [stage, receipts]", adapter)
+        self.assertIn("needs.receipts.result == 'success'", adapter)
+        self.assertNotIn("VERCEL_TOKEN", adapter + caller)
+        self.assertIn("HANDOFF: ${{ needs.prepare.outputs.manifest }}", adapter)
         self.assertIn("STORED: ${{ needs.assets.outputs.receipt }}", adapter)
         self.assertNotIn("actions/checkout", publisher)
         self.assertLess(publisher.index("actions/gallery-handoff@"), publisher.index("actions/publish-r2-assets@"))

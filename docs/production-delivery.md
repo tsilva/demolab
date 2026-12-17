@@ -73,8 +73,9 @@ without query parameters so the test exercises the actual cache keys.
 
 ## Access and recovery
 
-The project-scoped Vercel deployment token stays in the main-only
-`Production` environment as a deployment bootstrap credential. The static
+The pinned broker reads `VERCEL_TOKEN` through GitHub OIDC from the isolated
+`demolab-vercel-broker` Infisical project (`prod`, root). Only the broker
+can stage or promote a deployment. The static
 gallery has no application secrets. The OIDC publisher is restricted to the
 registered website workflow. Cache inspection and purge use separate
 pinned no-checkout workflows. Keep their exact Infisical access pins
