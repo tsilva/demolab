@@ -5,6 +5,23 @@ from verify_public import CDN, SITE, Evidence, check, measure, verify
 
 
 class PublicEvidence(unittest.TestCase):
+    def test_routine_requires_every_write_and_reads_only_changed_files(self):
+        import json
+        from unittest.mock import patch
+        raw = json.dumps({"objects": [{"key": str(i)} for i in range(5)]}).encode()
+        digest = sha256(raw).hexdigest()
+        receipt = dict(manifestSha256=digest, assets=5, mode="storage", publicChecks=0,
+                       challenged=0, uploaded=1, reused=4, writes="00100", mask="00101")
+        def read(*_):
+            return 200, {"access-control-allow-origin": SITE, "content-type": "application/json"}, raw
+        with patch("verify_public.check") as checked:
+            result = verify(receipt, digest, read)
+            self.assertEqual((result["fetched"], result["carried"]), (2, 3))
+            self.assertEqual({call.args[0]["key"] for call in checked.call_args_list}, {"2", "4"})
+            for mask in ("00000", "1", "00101x"):
+                with self.assertRaises(ValueError):
+                    verify(receipt | {"mask": mask}, digest, read)
+
     def test_require_exact_bytes_and_disposition(self):
         data = b"fixture"
         digest = sha256(data).hexdigest()

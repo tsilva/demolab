@@ -108,14 +108,21 @@ def verify(receipt, digest, read=fetch):
     files = json.loads(raw)["objects"]
     require(5 <= len(files) <= 1024 and len(files) == len({f["key"] for f in files})
             == receipt["assets"] == receipt["uploaded"] + receipt["reused"], "Incomplete inventory")
+    mask = receipt.get("mask", "1" * len(files))
+    writes = receipt.get("writes", "0" * len(files))
+    require(re.fullmatch(r"[01]+", mask) and re.fullmatch(r"[01]+", writes)
+            and len(mask) == len(files) == len(writes)
+            and ("mask" not in receipt or writes.count("1") == receipt["uploaded"])
+            and all(a == "1" or b == "0" for a, b in zip(mask, writes)), "Invalid verification scope")
+    selected = [item for item, bit in zip(files, mask) if bit == "1"]
     started = time.monotonic()
     with ThreadPoolExecutor(max_workers=8) as pool:
-        list(pool.map(lambda item: check(item, read), files))
-    return dict(receipt, mode="full", publicChecks=len(files), publicMs=int(1000*(time.monotonic()-started)))
+        list(pool.map(lambda item: check(item, read), selected))
+    return dict(receipt, mode="full", publicChecks=len(files), fetched=len(selected), carried=len(files)-len(selected), publicMs=int(1000*(time.monotonic()-started)))
 
 
 if __name__ == "__main__":
     result = verify(json.loads(os.environ["STORED"]), os.environ["DIGEST"])
-    print("Public verification", result["publicChecks"], "files in", result["publicMs"], "ms")
+    print("Public verification", result["fetched"], "fetched,", result["carried"], "carried in", result["publicMs"], "ms")
     with open(os.environ["GITHUB_OUTPUT"], "a") as out:
         print("receipt="+json.dumps(result, separators=(",", ":")), file=out)

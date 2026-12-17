@@ -29,12 +29,13 @@ jobs:
       - id: handoff
         uses: tsilva/.github/.github/actions/gallery-handoff@d95577b3888478aa5d2fd8e8ddc187066f6273ce
       - id: store
-        uses: tsilva/.github/.github/actions/publish-r2-assets@94372a45d5bd31001d942b05a3b75ced9cc07a52
+        uses: tsilva/.github/.github/actions/publish-r2-assets@80d3ba6db89ed975a3c9abe44798f1b35bcf8113
         with:
           artifact-id: ${{ steps.handoff.outputs.artifact }}
           manifest: ${{ steps.handoff.outputs.manifest }}
           incremental: ${{ inputs.incremental }}
           verification: storage
+          public-scope: ${{ inputs.incremental && 'routine' || 'full' }}
       - name: Save only the verified public manifest as an untrusted reuse hint
         env:
           FILE: ${{ steps.store.outputs.manifest-path }}
