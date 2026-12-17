@@ -18,7 +18,7 @@ Open the printed loopback address. Stop the server with Ctrl+C. Rebuild and relo
 3. Add a matching `data/<slug>.json` using [Syzygy](../data/syzygy.json) as an example. Use a unique lowercase slug. Include the build command, output name and original SHA-256. A regenerated Mach-O UUID or ad hoc signature can change the checksum.
 4. Set `youtubeId` to the 11-character video ID after checking the title, platform, model and embedding permission. Leave it null while a video is unavailable. The player loads only after a click. Test over HTTP or HTTPS so the embedded player receives an origin.
 5. For a port, add a file visitors can open directly on the target system or in its emulator. Record its extension, button label and SHA-256 in `download`. Boot or run the packaged file before adding it to `site/downloads/`.
-6. Run the tests and open the entry from the gallery. Verify the playable download, source archive, trajectory chart, comparison view, and the actual player when linked.
+6. Run the tests and open the entry from the gallery. Verify the playable download, source archive, trajectory chart, comparison view, and the actual player when linked. Check playback and fullscreen on a narrow phone viewport. The embedded player needs at least 200 px of height for its controls.
 
 For the original Game Boy, publish the uncompressed `.gb` cartridge with the label **GB ROM**. Follow the [Syzygy build instructions](../demos/open-theme/syzygy-game-boy/README.md) to reproduce the cartridge and check playback in Gambatte.
 
