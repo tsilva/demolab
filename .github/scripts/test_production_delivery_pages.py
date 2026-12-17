@@ -9,7 +9,7 @@ class PageChecks(unittest.TestCase):
     home = ('<html data-dpl-id="gha-123-1"><meta name="release-manifest" content="manifest">'
             '<meta name="demo-paths" content="/demo/mac">')
     page = home + f'<link rel="canonical" href="{SITE}{path}">'
-    hit = {"x-demolab-cache": "HIT", "cache-control": "public, max-age=0, must-revalidate"}
+    hit = {"cf-cache-status": "HIT", "cache-control": "public, max-age=0, must-revalidate"}
 
     def reader(self, page=None, headers=None, bypass="DYNAMIC"):
         def read(path, extra=None):
@@ -17,6 +17,8 @@ class PageChecks(unittest.TestCase):
                 return {}, self.home
             if path == "/catalog.json":
                 return {}, '[{"path":"/demo/mac"}]'
+            if path == self.path + "?cache_probe=1":
+                return {"cf-cache-status": bypass}, ""
             self.assertEqual(path, self.path)
             if extra:
                 return {"cf-cache-status": bypass}, ""
@@ -34,7 +36,9 @@ class PageChecks(unittest.TestCase):
     @patch("verify_pages.time.sleep")
     def test_fail_missing_cache_and_unsafe_variants(self, _sleep):
         with self.assertRaisesRegex(ValueError, "No warm"):
-            verify(self.reader(headers=self.hit | {"x-demolab-cache": "MISS"}))
+            verify(self.reader(headers=self.hit | {"cf-cache-status": "MISS"}))
+        with self.assertRaisesRegex(ValueError, "Unexpected page Worker"):
+            verify(self.reader(headers=self.hit | {"x-demolab-cache": "HIT"}))
         with self.assertRaisesRegex(ValueError, "Unsafe"):
             verify(self.reader(headers=self.hit | {"set-cookie": "unexpected"}))
         with self.assertRaisesRegex(ValueError, "Expected bypass"):

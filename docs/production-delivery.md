@@ -41,42 +41,29 @@ release without a build, promotion or purge.
    retries. An interrupted promotion request is never replayed. Every
    configured alias must point to the exact staged deployment before purge.
    Vercel Git deployments remain disabled.
-5. The anonymous homepage has a one-day Cloudflare lifetime when the request
-   omits `Origin`. Browsers must revalidate. Cloudflare includes `Origin` in
-   the cache key, so a URL-only purge can miss those variants. Requests with
-   any `Origin` receive `CDN-Cache-Control: no-store` on the homepage. This
-   leaves immutable R2 assets cacheable for one year, including CORS requests.
-   The preflight checks the live policy and warms the previous
-   release. After alias confirmation the isolated purge targets only
-   `https://demolab.tsilva.eu/`. Live checks require matching-location
-   replacement before expiry, bypasses for excluded requests, the new
-   release marker and successful responses for the matching bundles.
-   Mixed-case HTTP/1.1 requests also have to bypass the cache. A persistent
-   connection provides a second way to observe the same location across
-   promotion. The browser must still see the current release as a cache hit.
-6. The [page cache Worker](../tools/page-cache.mjs) on `demolab.tsilva.eu/*`
-   reads the release ID and the exact list of published paths from the
-   cached homepage. It keys each demo page by path and release ID for up
-   to 24 hours. Purging the homepage after promotion or rollback switches
-   all routes to the active release. Old entries expire on their own.
-   A page from a different release cannot populate the cache during the
-   switch. The browser revalidates on every navigation.
-7. Only anonymous HTTPS GET and HEAD requests for listed paths qualify.
-   Requests with query strings, cookies, authorization, Origin, ranges or
-   prefetch headers bypass the page cache. The Worker passes through other
-   paths and falls back to the origin if the lookup fails. Deployment and
-   daily checks verify every page's release, manifest, canonical link and
-   `X-DemoLab-Cache: HIT`, plus representative bypasses. Run
-   `python3 -B .github/scripts/verify_pages.py` for the same public check.
-
-The Worker uses the Workers Cache API and needs no credentials or storage
-bindings. Keep its route in fail-open mode and disable workers.dev and
-preview URLs. Normal gallery deployments update the path list automatically.
-For Worker code changes, provision the exact `demolab-page-cache` artifact
-from successful main CI with a compatibility date of 2025-05-19 or newer.
-Verify its source against the commit before enabling the route. To disable
-this layer, remove only the Worker route. The origin still serves the pages
-and the existing homepage cache contract remains in effect.
+5. Cloudflare's native Anonymous public pages rule caches the homepage
+   and generated demo pages for up to 24 hours. Browsers must revalidate.
+   The gallery packager sets the Cloudflare lifetime only on the exact
+   canonical demo paths in the catalog. Keep the rule's origin opt-in
+   requirement so other paths, redirects and errors stay uncached.
+   Only anonymous HTTPS GET and HEAD requests qualify. Queries, cookies,
+   authorization, ranges and framework variants bypass the cache. Demo
+   paths also exclude Origin, prefetch and forwarding override headers.
+   The homepage sends `CDN-Cache-Control: no-store` for any Origin value.
+6. The preflight checks the live policy and warms the previous release.
+   After alias confirmation the isolated workflow purges the hostname
+   `demolab.tsilva.eu` on every promotion, including recovery releases.
+   This clears all page paths and Origin variants together. The separate
+   `assets-demolab.tsilva.eu` hostname retains its one-year immutable
+   cache entries. Keep the cache contract and DemoLab purge workflow
+   pinned to the same reviewed revision.
+7. Live checks require homepage replacement at the same location before
+   expiry, the new release marker, matching bundles and a browser cache hit.
+   Deployment and daily checks compare the homepage inventory with the
+   public catalog, warm every demo page and require a native
+   `CF-Cache-Status: HIT`, the active release, manifest, canonical link
+   and browser revalidation. They also probe representative bypasses.
+   Run `python3 -B .github/scripts/verify_pages.py` for the public demo check.
 
 After changing homepage cache headers, compare the live release marker on
 two ordinary GETs and two GETs with `Origin: https://demolab.tsilva.eu`.

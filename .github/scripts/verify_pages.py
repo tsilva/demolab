@@ -35,15 +35,17 @@ def verify(read, run=None):
                     "Wrong release, manifest or canonical URL for " + path)
             require(headers.get("cache-control") == "public, max-age=0, must-revalidate"
                     and "set-cookie" not in headers, "Unsafe browser policy for " + path)
-            if headers.get("x-demolab-cache") == "HIT":
+            require("x-demolab-cache" not in headers, "Unexpected page Worker at " + path)
+            if headers.get("cf-cache-status") == "HIT":
                 print(release, path, "HIT", headers.get("cf-ray"))
                 break
         else:
             raise ValueError("No warm demo page at " + path)
-    for extra in ({"Origin": SITE}, {"Cookie": "cache_probe=1"}, {"Range": "bytes=0-63"}):
-        headers, _ = read(paths[0], extra)
+    for extra in ({"Origin": SITE}, {"oRiGiN": "null"}, {"Cookie": "cache_probe=1"},
+                  {"Range": "bytes=0-63"}, {"Purpose": "prefetch"}, {}):
+        headers, _ = read(paths[0] if extra else paths[0] + "?cache_probe=1", extra)
         require("x-demolab-cache" not in headers and headers.get("cf-cache-status") in ("DYNAMIC", "BYPASS"),
-                "Expected bypass for " + next(iter(extra)))
+                "Expected bypass for " + next(iter(extra), "query string"))
     print(f"Verified {len(paths)} cached demo pages for {release}")
 
 
