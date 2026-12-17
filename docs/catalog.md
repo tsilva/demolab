@@ -56,10 +56,10 @@ The homepage and demo pages share the title lettering in `site/hero.js`. For new
 
 Publish each new run in both places. Keep the master outside the source ZIP.
 
-1. Prepare a fast-start H.264 MP4 with AAC audio at `site/hero/<slug>.full.mp4`. Keep the original framing, duration and frame rate. The R2 publisher accepts up to 16 MiB per object. For pixel art, prefer an integer multiple of the native grid. Check the image and audio through the end before publishing. If a good encode cannot fit, resolve delivery capacity before release.
+1. Prepare a fast-start H.264 MP4 at `site/hero/<slug>.full.mp4`. Preserve the original framing, frame timestamps and duration. Copy the AAC track when available. For a silent demo such as AURORA, omit the audio track and set `audio` to `Silent`. The R2 publisher accepts up to 16 MiB per object. Use two-pass encoding to budget for audio and container overhead. For pixel art, prefer an integer multiple of the native grid. Check the image and audio through the end before publishing. If a good encode cannot fit, resolve delivery capacity before release.
 2. Set `recordingSha256` to the lowercase SHA-256 of the web MP4. The build derives `recording` and the production catalog resolves it to the immutable R2 URL. Keep the capture resolution in `resolution`. The Game Boy web copy uses 320 × 288 for a 160 × 144 display, with the original stereo audio.
 3. Check for an existing upload. After approval of the post and audience, publish the master on YouTube, allow embedding and add it to the [DemoLab playlist](https://www.youtube.com/playlist?list=PLU5SzzdL_hFI). Verify the public title, platform, model, playback and playlist entry. Set `youtubeId` to its unique 11-character ID and link the video in the README. The site build never posts to YouTube.
-4. Test Play, `#watch`, seeking, fullscreen and returning to stills. The native player loads on demand. A browser may require a tap for sound on a direct link. Older runs without a web copy and failed media loads use the YouTube embed, which needs HTTP or HTTPS. The separate YouTube link stays visible.
+4. Test Play, `#watch`, seeking, fullscreen and returning to stills. Every run loads its full recording on demand from R2 in production or from the gallery files locally. A browser may require a tap for sound on a direct link. If the MP4 fails to play, the player falls back to the YouTube embed, which needs HTTP or HTTPS. The separate YouTube link stays visible.
 
 ## Featured recordings
 

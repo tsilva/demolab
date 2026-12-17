@@ -71,10 +71,11 @@ def package(output, assets, release):
         slug = item["id"]
         required = [f"sources/{slug}.zip", *(f"stills/{slug}-{i}.jpg" for i in range(3))]
         required.extend(item.get("preview", {}).values())
-        if "recordingSha256" in item:
-            name = f"hero/{slug}.full.mp4"
-            require(item.get("recording") == name and urls.get(name, "").endswith("?v=" + item["recordingSha256"]),
-                    "Missing or changed recording " + name)
+        name = f"hero/{slug}.full.mp4"
+        require(item.get("recording") == name and
+                re.fullmatch(r"[a-f0-9]{64}", item.get("recordingSha256", "")) and
+                urls.get(name) == address(name, item["recordingSha256"])[1],
+                "Missing or changed recording " + name)
         if "download" in item:
             download = item["download"]
             name = f"downloads/{slug}." + download["extension"]

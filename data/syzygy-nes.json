@@ -21,6 +21,7 @@
   "fps": 60.1,
   "audio": "NES APU",
   "youtubeId": "FQeGgBmXSiI",
+  "recordingSha256": "1645e5a4b7338426764794805d864064ba264429fd8acf75dd5c61815f5fb5f3",
   "seconds": 270.796,
   "rates": {
     "uncached_input": 8,

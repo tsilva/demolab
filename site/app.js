@@ -244,19 +244,15 @@ function boot(data) {
     const content = recording.firstElementChild;
     const button = recording.querySelector('button');
     const screen = recording.querySelector('.screen');
-    if (d.recording) {
-      const video = document.createElement('video');
-      video.controls = video.playsInline = video.autoplay = true;
-      video.setAttribute('aria-label', d.title + ' · ' + platformName(d));
-      video.poster = still(d);
-      video.addEventListener('error', () => {
-        if (video.isConnected) video.replaceWith(youtubePlayer(d));
-      }, {once:true});
-      video.src = galleryAsset(d.recording);
-      screen.append(video);
-    } else {
-      screen.append(youtubePlayer(d));
-    }
+    const video = document.createElement('video');
+    video.controls = video.playsInline = video.autoplay = true;
+    video.setAttribute('aria-label', d.title + ' · ' + platformName(d));
+    video.poster = still(d);
+    video.addEventListener('error', () => {
+      if (video.isConnected) video.replaceWith(youtubePlayer(d));
+    }, {once:true});
+    video.src = galleryAsset(d.recording);
+    screen.append(video);
 
     button.addEventListener('click', async () => {
       if (document.fullscreenElement === content) {
@@ -297,7 +293,7 @@ function boot(data) {
       sourceActions(d) + '</div><div class="run">' + media(d) +
       '<aside><h2 class="eyebrow">Build summary</h2><dl>' + fact('Executable', number(d.bytes)+' B') + fact('Build time',clock(d.seconds)) +
       fact(costType(d),usd(d.cost)) + fact('Tokens',compact(d.tokens)) + fact('Calls',d.count) + fact('Effort',escapeText(d.effort)) +
-      '</dl><p>' + d.resolution + ' · ' + d.fps + ' fps · ' + d.audio + ' · ' + clock(d.duration) + '</p>' +
+      '</dl><p>Capture · ' + d.resolution + ' · ' + d.fps + ' fps · ' + d.audio + ' · ' + clock(d.duration) + '</p>' +
       (models.size > 1 ? '<a class="more" href="' + root + '#compare/' + comparison[0] + '/' + d.id +
         '">Compare ' + models.size + ' models · ' + comparison[1] + ' ↗</a>' : '') +
       (d.id === 'syzygy' && d.download?.extension === 'app.zip' ?

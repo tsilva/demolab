@@ -21,6 +21,7 @@
   "fps": 60,
   "audio": "Stereo SPU",
   "youtubeId": "UMCyTzhZPLg",
+  "recordingSha256": "8230d66f8d9e5fc3ffa01c7d66a595f225e142661dd97f9cc62f98695026113a",
   "seconds": 496.959,
   "rates": {
     "uncached_input": 8,

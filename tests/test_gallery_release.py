@@ -58,6 +58,9 @@ class GalleryRelease(unittest.TestCase):
         index_file = directory / by_path["catalog.js"].split(CDN+"/")[1].split("?")[0]
         index = json.loads(index_file.read_text().splitlines()[0].removeprefix("const releaseAssets = ")[:-1])
         self.assertEqual(index, {k:v for k,v in by_path.items() if "/" in k})
+        for run in json.loads((static / "catalog.json").read_bytes()):
+            name, checksum = run["recording"], run["recordingSha256"]
+            self.assertEqual(index[name], f"{CDN}/site-assets/{checksum}/{name}?v={checksum}")
         for original in Path("dist").rglob("*.html"):
             html = (static / original.relative_to("dist")).read_text()
             self.assertIn(f'data-dpl-id="gha-{label}-1"', html)

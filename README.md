@@ -24,7 +24,7 @@ The shows contain flashing lights and rapid movement.
 python3 build.py
 ```
 
-Open `dist/index.html` in a browser. Select a demo to see its prompt, executable size, cost and token breakdown. The build chart shows how token use and cost changed over time. Download its source ZIP to build in a separate directory. New recordings like [Syzygy for Game Boy](https://demolab.tsilva.eu/syzygy/game-boy#watch) play directly in the gallery, even offline. For older YouTube embeds, use the [local HTTP preview](docs/catalog.md#preview) or open the linked video on YouTube.
+Open `dist/index.html` in a browser. Every recording plays directly in the gallery, even offline. A YouTube link sits below each player. Select a demo to see its prompt, executable size, cost and token breakdown. The build chart shows how token use and cost changed over time. Download its source ZIP to build in a separate directory.
 
 ## Browse the source
 

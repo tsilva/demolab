@@ -61,7 +61,7 @@ select{max-width:100%}
 .screen{position:relative;aspect-ratio:16/9;display:grid;place-items:center;overflow:hidden;background:#030304}
 .screen:has(>iframe,>video){width:100%;min-height:200px}
 .screen>img,.screen>iframe,.screen>video{width:100%;height:100%;position:absolute;inset:0;object-fit:contain;border:0}
-[data-platform="Game Boy"] .screen>video{image-rendering:pixelated}
+:is([data-platform="Game Boy"],[data-platform="NES"],[data-platform="ZX Spectrum 48K"],[data-platform="Amiga 1200"]) .screen>video{image-rendering:pixelated}
 .screen .button{position:absolute;width:clamp(58px,5.5vw,84px);aspect-ratio:1.16;padding:0}
 .screen .button svg{width:48%}
 .recording{position:relative;width:100%;max-width:none;padding:0;margin:0;border:0;background:#030304;color:var(--ink)}
@@ -133,6 +133,9 @@ hr.wrap{border:0;border-top:1px solid var(--line);margin:72px auto 88px}
 }
 @media(max-width:720px){
   [data-platform="Game Boy"] .screen{aspect-ratio:10/9}
+  [data-platform="NES"] .screen{aspect-ratio:16/15}
+  [data-platform="Vectrex"] .screen{aspect-ratio:33/41}
+  :is([data-platform="Atari 2600"],[data-platform="IBM PC CGA"],[data-platform="PlayStation"]) .screen{aspect-ratio:4/3}
   .bar{height:64px}
   .brand{font-size:20px}
   .brand img{width:26px;height:26px}
