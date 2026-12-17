@@ -1,12 +1,17 @@
-"""Prepare the built gallery for immutable publication. No network or credentials."""
+"""Prepare the built gallery for immutable publication. Read public masters without credentials."""
 import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
 import re
 import shutil
+if __package__:
+    from . import recordings
+else:
+    import recordings
 
-CDN = "https://assets-demolab.tsilva.eu"
+CDN = recordings.CDN
+address = recordings.address
 IMMUTABLE = "public, max-age=31536000, immutable"
 TYPES = {
     ".jpeg": "image/jpeg", ".jpg": "image/jpeg", ".mp4": "video/mp4",
@@ -26,12 +31,7 @@ def encode(value):
     return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
 
 
-def address(name, digest):
-    key = f"site-assets/{digest}/{name}"
-    return key, f"{CDN}/{key}?v={digest}"
-
-
-def package(output, assets, release):
+def plan(output, assets, release):
     """Work only on a disposable Vercel build output, never the source gallery."""
     require(re.fullmatch(r"gha-[1-9]\d*-[1-9]\d*", release), "Invalid release")
     root = output / "static"
@@ -47,7 +47,7 @@ def package(output, assets, release):
     def add(name, data):
         require(re.fullmatch(r"[a-z0-9][a-z0-9._/-]*", name) and
                 all(part not in ("", ".", "..") for part in name.split("/")), "Unsafe asset")
-        require(0 < len(data) <= 16 * 1024 * 1024, "Invalid size for " + name)
+        require(0 < len(data) <= recordings.MAX_PART, "Invalid size for " + name)
         digest = sha256(data).hexdigest()
         key, url = address(name, digest)
         file = assets / key
@@ -67,8 +67,21 @@ def package(output, assets, release):
             add(folder + "/" + path.name, path.read_bytes())
 
     records = json.loads((root / "catalog.json").read_bytes())
+    originals = recordings.originals()
+    require(set(originals) == {item["id"] for item in records}, "Missing original recordings")
     for item in records:
         slug = item["id"]
+        source = originals[slug]
+        original = recordings.metadata(item, source)
+        require(item.get("original") == original and
+                (root / original["playlist"]).read_bytes() == recordings.playlist(slug, source),
+                "Changed original playlist " + slug)
+        # The immutable playlist already carries the segment addresses. Keep
+        # these out of the homepage JS index and the legacy redirect table.
+        for i, (size, _, checksum) in enumerate(source["parts"]):
+            key, url = address(recordings.part_name(slug, i), checksum)
+            objects.append(dict(key=key, url=url, sha256=checksum, size=size,
+                                contentType="video/mp4", cacheControl=IMMUTABLE))
         required = [f"sources/{slug}.zip", *(f"stills/{slug}-{i}.jpg" for i in range(3))]
         required.extend(item.get("preview", {}).values())
         name = f"hero/{slug}.full.mp4"
@@ -93,6 +106,7 @@ def package(output, assets, release):
         original[name] = sha256(data).hexdigest()[:16]
         add(name, (index if name == "catalog.js" else b"") + data)
     manifest = (encode({"objects": objects}) + "\n").encode()
+    require(len(objects) <= 1024 and len(manifest) <= 1024 * 1024, "Publication manifest too large")
     digest = sha256(manifest).hexdigest()
     _, manifest_url = address("publication.json", digest)
     (assets / "publication.json").write_bytes(manifest)
@@ -122,6 +136,15 @@ def package(output, assets, release):
     for name in ENTRY:
         (root / name).unlink()
     (root / ".demolab-build").unlink(missing_ok=True)
+    return digest, originals
+
+
+def package(output, assets, release):
+    digest, originals = plan(output, assets, release)
+    # The pinned Vercel job only needs the manifest digest. The separate
+    # gallery handoff builds and verifies the actual bytes for R2.
+    if output != Path(".vercel/output"):
+        recordings.materialize(assets, originals)
     return digest
 
 

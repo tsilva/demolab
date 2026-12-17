@@ -24,7 +24,7 @@ The shows contain flashing lights and rapid movement.
 python3 build.py
 ```
 
-Open `dist/index.html` in a browser. Every recording plays directly in the gallery, even offline. A YouTube link sits below each player. Select a demo to see its prompt, executable size, cost and token breakdown. The build chart shows how token use and cost changed over time. Download its source ZIP to build in a separate directory.
+Open `dist/index.html` in a browser. The [live gallery](https://demolab.tsilva.eu/) streams each recording at its original resolution from R2. The offline gallery uses smaller copies. A YouTube link sits below each player. Select a demo to see its prompt, executable size, cost and token breakdown. The build chart shows how token use and cost changed over time. Download its source ZIP to build in a separate directory.
 
 ## Browse the source
 

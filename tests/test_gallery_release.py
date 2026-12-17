@@ -1,5 +1,6 @@
 """Use the real gallery from the CI build, with a disposable deployment tree."""
 from hashlib import sha256
+from io import BytesIO
 import json
 from pathlib import Path
 import re
@@ -7,7 +8,8 @@ import shutil
 import tempfile
 import unittest
 
-from tools.package_gallery import package, CDN, IMMUTABLE
+from tools import recordings
+from tools.package_gallery import plan, CDN, IMMUTABLE
 
 
 class GalleryRelease(unittest.TestCase):
@@ -26,16 +28,27 @@ class GalleryRelease(unittest.TestCase):
                   for f in static.rglob("*") if f.is_file() and not f.is_symlink()}
         (output / "config.json").write_text('{"version":3,"routes":[{"handle":"filesystem"}]}')
         directory = output.parent / "public"
-        digest = package(output, directory, f"gha-{label}-1")
+        digest, originals = plan(output, directory, f"gha-{label}-1")
         raw = (directory / "publication.json").read_bytes()
         self.assertEqual(sha256(raw).hexdigest(), digest)
         records = json.loads(raw)["objects"]
         routes = json.loads((output / "config.json").read_bytes())["routes"]
         self.assertEqual(routes.pop(), {"handle": "filesystem"})
-        self.assertEqual(len(routes), len(records))
+        segments = {r["key"]: r for r in records if ".original." in r["key"]}
+        self.assertEqual(len(routes) + len(segments), len(records))
+        for slug, source in originals.items():
+            for i, (size, _, checksum) in enumerate(source["parts"]):
+                name = recordings.part_name(slug, i)
+                key, url = recordings.address(name, checksum)
+                self.assertEqual(segments.pop(key), dict(key=key, url=url, sha256=checksum, size=size,
+                                                       contentType="video/mp4", cacheControl=IMMUTABLE))
+                self.assertFalse((static / name).exists())
+        self.assertFalse(segments)
         by_path = {}
         for record in records:
             key = record["key"]
+            if ".original." in key:
+                continue
             data = (directory / key).read_bytes()
             checksum = sha256(data).hexdigest()
             name = key.split("/", 2)[2]
@@ -94,3 +107,26 @@ class GalleryRelease(unittest.TestCase):
             self.build("6", lambda root: (root / "stills/syzygy-0.jpg").unlink())
         with self.assertRaisesRegex(ValueError, "Unexpected public symlink"):
             self.build("7", lambda root: (root / "stills/wrong.jpg").symlink_to("../catalog.js"))
+
+    def test_changed_playlist_fails_before_deployment(self):
+        with self.assertRaisesRegex(ValueError, "Changed original playlist"):
+            self.build("10", lambda root: next((root / "streams").glob("*.m3u8")).write_bytes(b"bad"))
+
+    def test_lossless_parts_and_original_integrity(self):
+        chunks = [b"init", b"picture", b"sound"]
+        data = b"".join(chunks)
+        source = dict(sha256=sha256(data).hexdigest(),
+                      parts=[[len(chunk), i, sha256(chunk).hexdigest()] for i, chunk in enumerate(chunks)])
+        recordings.split(BytesIO(data), self.root, "fixture", source)
+        for i, chunk in enumerate(chunks):
+            name = recordings.part_name("fixture", i)
+            key, _ = recordings.address(name, sha256(chunk).hexdigest())
+            self.assertEqual((self.root / key).read_bytes(), chunk)
+        for damaged in (data[:-1], data + b"x", b"x" + data[1:]):
+            with self.assertRaisesRegex(ValueError, "checksum mismatch"):
+                recordings.split(BytesIO(damaged), self.root, "fixture", source)
+        with self.assertRaisesRegex(ValueError, "checksum mismatch"):
+            recordings.split(BytesIO(data), self.root, "fixture", dict(source, sha256="0" * 64))
+        source["parts"][1][0] = recordings.MAX_PART + 1
+        with self.assertRaisesRegex(ValueError, "Invalid recording part"):
+            recordings.playlist("fixture", source)

@@ -37,6 +37,93 @@ function galleryAsset(path, index = typeof releaseAssets === 'undefined' ? null 
   if (!Object.hasOwn(index, path)) throw new Error('Missing gallery asset: ' + path);
   return index[path];
 }
+// Only the single-variant VOD playlists written by tools/recordings.py.
+function recordingParts(text) {
+  const init = text.match(/^#EXT-X-MAP:URI="([^"]+)"$/m)?.[1];
+  let duration = 0;
+  const parts = Array.from(text.matchAll(/^#EXTINF:([\d.]+),\n([^\n]+)$/gm), ([, seconds, url]) => {
+    const start = duration;
+    duration += Number(seconds);
+    return {start, url};
+  });
+  if (!init || !parts.length || !(duration > 0) || !text.includes('#EXT-X-ENDLIST')) {
+    throw new Error('Invalid recording playlist');
+  }
+  return {init, parts, duration};
+}
+
+// Browsers without native HLS can append the same keyframe-aligned fMP4
+// fragments to a single MediaSource. Keep a small window around the playhead.
+function streamRecording(video, original, fallback) {
+  const playlist = '/' + original.playlist;
+  const mime = 'video/mp4; codecs="' + original.codecs + '"';
+  const controller = new AbortController();
+  const {signal} = controller;
+  let objectUrl;
+  function stop() {
+    controller.abort();
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+  }
+  function failed() {
+    if (signal.aborted) return;
+    stop();
+    fallback();
+  }
+  video.addEventListener('error', failed, {signal});
+  if (video.canPlayType('application/vnd.apple.mpegurl')) {
+    video.src = playlist;
+  } else if (window.MediaSource?.isTypeSupported(mime)) {
+    const source = new MediaSource();
+    async function read(url) {
+      const response = await fetch(url, {signal, credentials:'omit'});
+      if (!response.ok) throw new Error('Recording unavailable');
+      return response;
+    }
+    async function start() {
+      const {init, parts, duration} = recordingParts(await (await read(playlist)).text());
+      const buffer = source.addSourceBuffer(mime);
+      source.duration = duration;
+      let first = 0, next = 0, fetching = false;
+      async function append(url) {
+        fetching = true;
+        const data = await (await read(url)).arrayBuffer();
+        fetching = false;
+        if (!signal.aborted) buffer.appendBuffer(data);
+      }
+      async function fill() {
+        if (signal.aborted || fetching || buffer.updating || source.readyState === 'closed') return;
+        const time = video.currentTime;
+        const target = parts.findLastIndex(part => part.start <= time);
+        if (target < first || target > next) {
+          // A distant seek needs the preceding fragment for audio overlap.
+          first = next = Math.max(0, target - 1);
+          if (buffer.buffered.length) return buffer.remove(0, duration + 1);
+        }
+        if (target > first + 2) {
+          first = target - 1;
+          return buffer.remove(0, parts[first].start - 0.1);
+        }
+        if (next < parts.length && parts[next].start < time + 10) {
+          await append(parts[next++].url);
+        } else if (next === parts.length && source.readyState === 'open') {
+          source.endOfStream();
+        }
+      }
+      const pump = () => fill().catch(failed);
+      buffer.addEventListener('error', failed, {signal});
+      buffer.addEventListener('updateend', pump, {signal});
+      video.addEventListener('timeupdate', pump, {signal});
+      video.addEventListener('seeking', pump, {signal});
+      await append(init);
+    }
+    source.addEventListener('sourceopen', () => start().catch(failed), {once:true, signal});
+    video.src = objectUrl = URL.createObjectURL(source);
+  } else {
+    failed();
+  }
+  return stop;
+}
+
 function runLink(d, watch = false) {
   if (offline) return '#run/' + d.id + (watch ? '/watch' : '');
   return d.path + (watch ? '#watch' : '');
@@ -234,6 +321,7 @@ function boot(data) {
     player.src=ytURL(d.youtubeId);
     return player;
   }
+  let stopRecording;
   function playRecording(d) {
     const recording = document.createElement('dialog');
     recording.className = 'recording';
@@ -248,11 +336,18 @@ function boot(data) {
     video.controls = video.playsInline = video.autoplay = true;
     video.setAttribute('aria-label', d.title + ' · ' + platformName(d));
     video.poster = still(d);
-    video.addEventListener('error', () => {
-      if (video.isConnected) video.replaceWith(youtubePlayer(d));
-    }, {once:true});
-    video.src = galleryAsset(d.recording);
+    function playCompact() {
+      video.addEventListener('error', () => {
+        if (video.isConnected) video.replaceWith(youtubePlayer(d));
+      }, {once:true});
+      video.src = galleryAsset(d.recording);
+    }
     screen.append(video);
+    if (!offline && (typeof releaseAssets !== 'undefined' || d.original.local)) {
+      stopRecording = streamRecording(video, d.original, playCompact);
+    } else {
+      playCompact();
+    }
 
     button.addEventListener('click', async () => {
       if (document.fullscreenElement === content) {
@@ -329,6 +424,8 @@ function boot(data) {
       location.replace(d.path + location.search + (action === 'watch' ? '#watch' : ''));
       return;
     }
+    stopRecording?.();
+    stopRecording = null;
     stopHero?.();
     stopHero = null;
     document.body.classList.toggle('showcase', !d);
@@ -366,6 +463,8 @@ function boot(data) {
     }
     const d=get(route()[1]);
     if (frame !== undefined) {
+      stopRecording?.();
+      stopRecording = null;
       const img = document.createElement('img');
       img.alt=d.title+' still '+(Number(frame)+1);
       img.src=still(d,frame);
@@ -380,5 +479,5 @@ function boot(data) {
   window.addEventListener('hashchange',render);
   render();
 }
-if (typeof module!=='undefined') module.exports={galleryAsset,runLink,ports,stats,chart,ytURL,clock,sourceActions,platformLabel,comparisonRows,comparisonFor,searchRows,archiveSections};
+if (typeof module!=='undefined') module.exports={recordingParts,galleryAsset,runLink,ports,stats,chart,ytURL,clock,sourceActions,platformLabel,comparisonRows,comparisonFor,searchRows,archiveSections};
 else boot(catalog);

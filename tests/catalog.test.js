@@ -340,3 +340,23 @@ test('the Apple Silicon original offers a distinct playable app ZIP', () => {
   assert.ok(html.includes('href="/sources/syzygy.zip" download'));
   assert.equal(createHash('sha256').update(fs.readFileSync('dist' + path)).digest('hex'), d.download.sha256);
 });
+
+test('original streams cover the whole capture and point to immutable R2 parts', () => {
+  const {recordingParts} = require('../site/app.js');
+  const originals = require('../recordings.json');
+  assert.throws(() => recordingParts('missing'), /Invalid recording/);
+  for (const d of catalog) {
+    const source = originals[d.id];
+    assert.equal(source.resolution, d.resolution);
+    assert.equal(source.sha256, d.original.sha256);
+    assert.equal(d.original.codecs.includes('mp4a.40.2'), d.audio !== 'Silent');
+    const text = fs.readFileSync('dist/' + d.original.playlist, 'utf8');
+    const digest = createHash('sha256').update(text).digest('hex');
+    assert.equal(d.original.playlist, 'streams/' + d.id + '.' + digest + '.m3u8');
+    const {init, parts, duration} = recordingParts(text);
+    assert.ok(Math.abs(duration - d.duration) < 0.15);
+    assert.equal(parts[0].start, 0);
+    assert.deepEqual([init, ...parts.map(p => p.url)], source.parts.map(([, , hash], i) =>
+      'https://assets-demolab.tsilva.eu/site-assets/' + hash + '/hero/' + d.id + '.original.' + i + '.mp4?v=' + hash));
+  }
+});
