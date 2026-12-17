@@ -42,3 +42,18 @@ test('Play uses the direct original on the live site and the portable recording 
   run.original.local = true;
   assert.equal(gallery('http:').recordingURL(run), '/' + run.original.path);
 });
+
+test('Play requests playback immediately and leaves a blocked direct link playable', async () => {
+  const run = {original:{path:'hero/demo.mp4'}};
+  const url = 'https://cdn.example/demo.mp4';
+  const {startRecording} = gallery('https:', {[run.original.path]:url});
+  const calls = [];
+  const video = {play() {
+    calls.push(this.src);
+    return Promise.reject(new DOMException('Gesture required', 'NotAllowedError'));
+  }};
+  const started = startRecording(video, run);
+  assert.deepEqual(calls, [url]);
+  await started;
+  assert.equal(video.src, url);
+});

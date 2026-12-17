@@ -41,6 +41,13 @@ function recordingURL(d) {
   const useOriginal = d.original.local || (!offline && typeof releaseAssets !== 'undefined');
   return galleryAsset(useOriginal ? d.original.path : d.recording);
 }
+function startRecording(video, d) {
+  video.src = recordingURL(d);
+  // Autoplay can wait for canplaythrough even after the viewer clicks Play.
+  return video.play().catch(() => {
+    // A blocked #watch link keeps native controls. Media errors use the YouTube fallback.
+  });
+}
 
 function runLink(d, watch = false) {
   if (offline) return '#run/' + d.id + (watch ? '/watch' : '');
@@ -250,13 +257,12 @@ function boot(data) {
     const button = recording.querySelector('button');
     const screen = recording.querySelector('.screen');
     const video = document.createElement('video');
-    video.controls = video.playsInline = video.autoplay = true;
+    video.controls = video.playsInline = true;
     video.setAttribute('aria-label', d.title + ' · ' + platformName(d));
     video.poster = still(d);
     video.addEventListener('error', () => {
       if (video.isConnected) video.replaceWith(youtubePlayer(d));
     }, {once:true});
-    video.src = recordingURL(d);
     screen.append(video);
 
     button.addEventListener('click', async () => {
@@ -286,6 +292,7 @@ function boot(data) {
     selectStill(null);
     main.querySelector('.screen').replaceWith(recording);
     recording.show();
+    startRecording(video, d);
   }
   function detail(d) {
     const comparison = comparisonFor([d]);
@@ -385,5 +392,5 @@ function boot(data) {
   window.addEventListener('hashchange',render);
   render();
 }
-if (typeof module!=='undefined') module.exports={recordingURL,galleryAsset,runLink,ports,stats,chart,ytURL,clock,sourceActions,platformLabel,comparisonRows,comparisonFor,searchRows,archiveSections};
+if (typeof module!=='undefined') module.exports={recordingURL,startRecording,galleryAsset,runLink,ports,stats,chart,ytURL,clock,sourceActions,platformLabel,comparisonRows,comparisonFor,searchRows,archiveSections};
 else boot(catalog);
