@@ -7,18 +7,40 @@ import os
 import re
 import threading
 import time
+from typing import NamedTuple
 
 HOST = "assets-demolab.tsilva.eu"
 SITE = "https://demolab.tsilva.eu"
 CDN = "https://" + HOST
 AGENT = "DemoLab-Release-Verification/1.0 (+https://github.com/tsilva/demolab)"
 MAX_FILE = 16 * 1024 * 1024
+MAX_RECORDING = 512_000_000
 _client = threading.local()
 
 
 def require(ok, message):
     if not ok:
         raise ValueError(message)
+
+
+class Evidence(NamedTuple):
+    size: int
+    digest: str
+    prefix: bytes
+
+
+def measure(stream, limit):
+    """Bound memory even with several simultaneous 4K downloads."""
+    digest = sha256()
+    size = 0
+    prefix = b""
+    while chunk := stream.read(min(limit + 1 - size, 256 * 1024)):
+        size += len(chunk)
+        require(size <= limit, "Oversized recording")
+        digest.update(chunk)
+        if len(prefix) < 64:
+            prefix += chunk[:64-len(prefix)]
+    return Evidence(size, digest.hexdigest(), prefix)
 
 
 def fetch(path, limit, ranged=False):
@@ -28,11 +50,11 @@ def fetch(path, limit, ranged=False):
     for attempt in range(3):
         connection = getattr(_client, "conn", None)
         if connection is None:
-            connection = _client.conn = http.client.HTTPSConnection(HOST, timeout=12)
+            connection = _client.conn = http.client.HTTPSConnection(HOST, timeout=45)
         try:
             connection.request("GET", "/" + path, headers=headers)
             reply = connection.getresponse()
-            body = reply.read(limit + 1)
+            body = measure(reply, limit) if limit > MAX_FILE else reply.read(limit + 1)
             if reply.status not in (408, 429, 500, 502, 503, 504) or attempt == 2:
                 return reply.status, reply.headers, body
         except (http.client.HTTPException, OSError):
@@ -49,7 +71,10 @@ def check(file, read=fetch):
             and re.fullmatch(r"[a-z0-9][a-z0-9._/-]*", path)
             and all(part not in ("", ".", "..") for part in path.split("/")), "Unexpected asset path")
     address = path + "?v=" + digest
-    require(file["url"] == CDN + "/" + address and 0 < size <= MAX_FILE, "Invalid release asset")
+    original = file["contentType"] == "video/mp4" and re.fullmatch(
+        r"hero/[a-z0-9-]+\.recordings-\d{4}-\d{2}-\d{2}\.mp4", path.split("/", 2)[2])
+    require(file["url"] == CDN + "/" + address and type(size) is int and
+            0 < size <= (MAX_RECORDING if original else MAX_FILE), "Invalid release asset")
     code, h, body = read(address, size)
     require(code == 200 and not h.get("cf-mitigated") and not h.get("set-cookie"),
             f"Public verification HTTP {code} for {path}")
@@ -57,7 +82,8 @@ def check(file, read=fetch):
             h.get("content-type", "").split(";")[0] == file["contentType"], "Invalid CORS or type for "+path)
     control = [v.strip().lower() for v in h.get("cache-control", "").split(",")]
     require(sorted(control) == ["immutable", "max-age=31536000", "public"], "Invalid cache policy for "+path)
-    require(len(body) == size and sha256(body).hexdigest() == digest, "Changed bytes for "+path)
+    info = body if isinstance(body, Evidence) else Evidence(len(body), sha256(body).hexdigest(), body[:64])
+    require(info.size == size and info.digest == digest, "Changed bytes for "+path)
     if path.split("/")[2] in ("downloads", "sources"):
         require(h.get("content-disposition") == 'attachment; filename="'+path.split("/")[-1]+'"',
                 "Invalid download disposition for "+path)
@@ -65,7 +91,7 @@ def check(file, read=fetch):
         code, h, chunk = read(address, 64, True)
         require(code == 206 and h.get("content-range") == f"bytes 0-63/{size}"
                 and h.get("access-control-allow-origin") == SITE and not h.get("cf-mitigated")
-                and chunk == body[:64], "Invalid media range for "+path)
+                and chunk == info.prefix, "Invalid media range for "+path)
 
 
 def verify(receipt, digest, read=fetch):

@@ -29,7 +29,7 @@ jobs:
       - id: handoff
         uses: tsilva/.github/.github/actions/gallery-handoff@d95577b3888478aa5d2fd8e8ddc187066f6273ce
       - id: store
-        uses: tsilva/.github/.github/actions/publish-r2-assets@d95577b3888478aa5d2fd8e8ddc187066f6273ce
+        uses: tsilva/.github/.github/actions/publish-r2-assets@94372a45d5bd31001d942b05a3b75ced9cc07a52
         with:
           artifact-id: ${{ steps.handoff.outputs.artifact }}
           manifest: ${{ steps.handoff.outputs.manifest }}

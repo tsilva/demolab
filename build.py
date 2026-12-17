@@ -5,7 +5,6 @@ from html import escape
 from datetime import date
 from hashlib import sha256
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from io import BytesIO
 import json
 import math
 from pathlib import Path
@@ -58,7 +57,7 @@ def validate(d):
     d['recording'] = f"hero/{d['id']}.full.mp4"
     recording = ROOT/'site'/d['recording']
     assert recording.is_file() and not recording.is_symlink(), f"Missing recording for {d['id']}"
-    assert 0 < recording.stat().st_size <= recordings.MAX_PART, f"Invalid recording size for {d['id']}"
+    assert 0 < recording.stat().st_size <= recordings.MAX_ASSET, f"Invalid recording size for {d['id']}"
     assert sha256(recording.read_bytes()).hexdigest() == d.get('recordingSha256'), f"Recording checksum mismatch for {d['id']}"
     assert d['harness'].strip() and re.fullmatch(r'[0-9]+(?:\.[0-9]+)+', d['harnessVersion'])
     assert d['calls'] and d['duration'] > 0
@@ -164,6 +163,7 @@ class PreviewHandler(SimpleHTTPRequestHandler):
         return str(clean if not target.exists() and clean.is_file() else target)
 
     def send_head(self):
+        self.range_size = None
         # Browsers request individual MP4 ranges for playback and seeking.
         path = Path(self.translate_path(self.path))
         match = re.fullmatch(r'bytes=(\d+)-(\d*)', self.headers.get('Range', ''))
@@ -183,9 +183,24 @@ class PreviewHandler(SimpleHTTPRequestHandler):
         self.send_header('Content-Range', f'bytes {start}-{end-1}/{size}')
         self.send_header('Content-Length', str(end-start))
         self.end_headers()
-        with path.open('rb') as video:
-            video.seek(start)
-            return BytesIO(video.read(end-start))
+        video = path.open('rb')
+        video.seek(start)
+        self.range_size = end - start
+        return video
+
+    def copyfile(self, source, outputfile):
+        remaining = getattr(self, 'range_size', None)
+        if remaining is None:
+            return super().copyfile(source, outputfile)
+        while remaining:
+            block = source.read(min(remaining, 256 * 1024))
+            if not block:
+                break
+            try:
+                outputfile.write(block)
+            except (BrokenPipeError, ConnectionResetError):
+                return  # The player cancelled this range on seek or navigation.
+            remaining -= len(block)
 
 
 def build(masters=None):
@@ -222,15 +237,12 @@ def build(masters=None):
     shutil.copytree(ROOT/'site', OUT)
     (OUT/'.demolab-build').touch()
     (OUT/'sources').mkdir()
-    (OUT/'streams').mkdir()
-    if masters:
-        recordings.materialize(OUT, originals, masters)
+    if masters and not masters.is_dir():
+        raise ValueError('Expected an MP4 directory')
     for d in records:
         slug = d['id']
-        playlist = recordings.playlist(slug, originals[slug], local=bool(masters))
         if masters:
-            d['original'].update(local=True, playlist=f'streams/{slug}.{sha256(playlist).hexdigest()}.m3u8')
-        (OUT/d['original']['playlist']).write_bytes(playlist)
+            recordings.preview(masters, OUT, d)
         if (OUT/'hero'/f'{slug}.mp4').is_file():
             d['preview'] = {}
             for ext in ('mp4', 'jpg'):

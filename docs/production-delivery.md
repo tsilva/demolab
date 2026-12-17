@@ -11,24 +11,24 @@ release without a build, promotion or purge.
 1. The shared static handoff and Vercel staging jobs validate the current
    repository, branch, CI run and attempt. They independently package the
    gallery in GitHub Actions. Only the staged build is eligible for promotion.
-2. The static build keeps HTML, the public catalog JSON, versioned HLS playlists, robots and sitemap
+2. The static build keeps HTML, the public catalog JSON, robots and sitemap
    at Vercel. Every page includes its exact release ID and immutable manifest
    URL. Scripts, styles, icons, stills, previews, full recordings, downloads and
    source ZIPs live under content-addressed paths at
    `https://assets-demolab.tsilva.eu`. A final `?v=<SHA-256>` identifies
    the bytes. Legacy asset paths redirect without caching the redirect.
-   The [upload Worker](https://github.com/tsilva/.github/blob/d95577b3888478aa5d2fd8e8ddc187066f6273ce/.github/actions/publish-r2-assets/demolab-worker.mjs#L4)
-   limits each object to 16 MiB. The gallery handoff reads the public
-   [recording archive](catalog.md#full-recordings), verifies each file and
-   each part against `recordings.json`, and splits the original streams at
-   keyframes without re-encoding. The Vercel job independently computes the
-   same manifest from the checked-in hashes without downloading the archive.
-   The player uses native HLS or MediaSource to load the R2 parts on demand.
-   A portable build uses the single-file `<slug>.full.mp4` fallback.
+   The [upload Worker](https://github.com/tsilva/.github/blob/94372a45d5bd31001d942b05a3b75ced9cc07a52/.github/actions/publish-r2-assets/demolab-worker.mjs)
+   accepts ordinary uploads up to 16 MiB. For original MP4s, the manifest
+   specifies a key ending in `hero/<slug>.recordings-YYYY-MM-DD.mp4`, the
+   size and SHA-256. The authenticated Worker imports missing files directly
+   from the corresponding [public recording release](catalog.md#full-recordings)
+   into R2 with a conditional write and checksum validation. This keeps
+   video bytes out of the Actions handoff and Vercel. The browser requests
+   one original MP4 per run and uses HTTP byte ranges to seek.
 3. The isolated publisher starts setup alongside packaging. It requires a
    successful preparation job and one verified archive for the current
    repository, commit, run and attempt before any writes. It verifies the storage metadata and checksum of
-   every omitted object before creating missing keys. Its previous index is
+   every reused object before creating missing keys. Its previous index is
    an optimization hint. It cannot replace or delete published objects.
    The public reader checks the manifest, bytes, cache policy, CORS, download
    names and video ranges without a deployment credential. A challenge,

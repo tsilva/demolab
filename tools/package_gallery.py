@@ -1,4 +1,4 @@
-"""Prepare the built gallery for immutable publication. Read public masters without credentials."""
+"""Prepare the built gallery for immutable publication. Record master checksums without downloading videos."""
 import argparse
 from hashlib import sha256
 import json
@@ -31,7 +31,7 @@ def encode(value):
     return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
 
 
-def plan(output, assets, release):
+def package(output, assets, release):
     """Work only on a disposable Vercel build output, never the source gallery."""
     require(re.fullmatch(r"gha-[1-9]\d*-[1-9]\d*", release), "Invalid release")
     root = output / "static"
@@ -47,7 +47,7 @@ def plan(output, assets, release):
     def add(name, data):
         require(re.fullmatch(r"[a-z0-9][a-z0-9._/-]*", name) and
                 all(part not in ("", ".", "..") for part in name.split("/")), "Unsafe asset")
-        require(0 < len(data) <= recordings.MAX_PART, "Invalid size for " + name)
+        require(0 < len(data) <= recordings.MAX_ASSET, "Invalid size for " + name)
         digest = sha256(data).hexdigest()
         key, url = address(name, digest)
         file = assets / key
@@ -73,15 +73,13 @@ def plan(output, assets, release):
         slug = item["id"]
         source = originals[slug]
         original = recordings.metadata(item, source)
-        require(item.get("original") == original and
-                (root / original["playlist"]).read_bytes() == recordings.playlist(slug, source),
-                "Changed original playlist " + slug)
-        # The immutable playlist already carries the segment addresses. Keep
-        # these out of the homepage JS index and the legacy redirect table.
-        for i, (size, _, checksum) in enumerate(source["parts"]):
-            key, url = address(recordings.part_name(slug, i), checksum)
-            objects.append(dict(key=key, url=url, sha256=checksum, size=size,
-                                contentType="video/mp4", cacheControl=IMMUTABLE))
+        name = original["path"]
+        require(item.get("original") == original and name not in urls, "Changed original recording " + slug)
+        # The authenticated Worker imports missing masters from the public archive.
+        key, url = address(name, original["sha256"])
+        objects.append(dict(key=key, url=url, sha256=original["sha256"], size=original["size"],
+                            contentType="video/mp4", cacheControl=IMMUTABLE))
+        urls[name] = url
         required = [f"sources/{slug}.zip", *(f"stills/{slug}-{i}.jpg" for i in range(3))]
         required.extend(item.get("preview", {}).values())
         name = f"hero/{slug}.full.mp4"
@@ -136,15 +134,6 @@ def plan(output, assets, release):
     for name in ENTRY:
         (root / name).unlink()
     (root / ".demolab-build").unlink(missing_ok=True)
-    return digest, originals
-
-
-def package(output, assets, release):
-    digest, originals = plan(output, assets, release)
-    # The pinned Vercel job only needs the manifest digest. The separate
-    # gallery handoff builds and verifies the actual bytes for R2.
-    if output != Path(".vercel/output"):
-        recordings.materialize(assets, originals)
     return digest
 
 

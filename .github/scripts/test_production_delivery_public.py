@@ -1,6 +1,7 @@
 from hashlib import sha256
+from io import BytesIO
 import unittest
-from verify_public import CDN, SITE, check, verify
+from verify_public import CDN, SITE, Evidence, check, measure, verify
 
 
 class PublicEvidence(unittest.TestCase):
@@ -25,3 +26,26 @@ class PublicEvidence(unittest.TestCase):
         digest = "a"*64
         with self.assertRaises(ValueError):
             verify(dict(mode="storage", manifestSha256="b"*64), digest, lambda *_: self.fail())
+
+    def test_large_recordings_are_streamed_and_range_checked(self):
+        data = b"abcd" * 100000
+        digest = sha256(data).hexdigest()
+        self.assertEqual(measure(BytesIO(data), len(data)), Evidence(len(data), digest, data[:64]))
+        with self.assertRaisesRegex(ValueError, "Oversized"):
+            measure(BytesIO(data), len(data)-1)
+        size = 465728265
+        key = f"site-assets/{digest}/hero/demo.recordings-2026-12-17.mp4"
+        item = dict(key=key, sha256=digest, size=size, url=f"{CDN}/{key}?v={digest}", contentType="video/mp4")
+        headers = {"content-type": "video/mp4", "access-control-allow-origin": SITE,
+                   "cache-control": "public, max-age=31536000, immutable"}
+        def response(path, limit, ranged=False):
+            if ranged:
+                return 206, headers | {"content-range": f"bytes 0-63/{size}"}, data[:64]
+            return 200, headers, Evidence(size, digest, data[:64])
+        check(item, response)
+        for patch in (dict(size=512000001), dict(contentType="application/zip"),
+                      dict(key=key.replace("recordings", "preview"),url=item["url"].replace("recordings", "preview"))):
+            with self.assertRaisesRegex(ValueError, "Invalid release asset"):
+                check(item | patch, lambda *_: self.fail())
+        with self.assertRaisesRegex(ValueError, "Changed bytes"):
+            check(item, lambda *_: (200, headers, Evidence(size, "0"*64, data[:64])))
