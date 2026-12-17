@@ -12,7 +12,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/broker-prebuilt.yml@feb9facffbb9eed86b38c1e653ab34165bb43b6c
+    uses: tsilva/.github/.github/workflows/broker-prebuilt.yml@f7124a442b719e2f2f9dff8251c11aae1862ff94
     with:
       project_id: prj_3T713jAgRc802y77tKcbM7o8SQZ8
       project_name: demolab
@@ -87,7 +87,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/vercel-fleet.yml@feb9facffbb9eed86b38c1e653ab34165bb43b6c
+    uses: tsilva/.github/.github/workflows/vercel-fleet.yml@f7124a442b719e2f2f9dff8251c11aae1862ff94
     with:
       operation: promote
       deployment: ${{ needs.stage.outputs.staged_deployment }}
