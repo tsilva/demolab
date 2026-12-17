@@ -54,7 +54,7 @@ test('the Mac original and Amiga port have different provenance', () => {
   assert.notEqual(port.sha256,mac.sha256);
 });
 test('only video IDs can be embedded', () => {
-  assert.equal(ytURL('hmYiEN690I0'),'https://www.youtube-nocookie.com/embed/hmYiEN690I0?autoplay=1');
+  assert.equal(ytURL('hmYiEN690I0'),'https://www.youtube-nocookie.com/embed/hmYiEN690I0?autoplay=1&playsinline=1&fs=0');
   for (const invalid of [null,'','https://youtube.com','a?b=1','../bad-path']) assert.equal(ytURL(invalid),null);
 });
 test('the public data contains no private session identifiers or machine paths', () => {

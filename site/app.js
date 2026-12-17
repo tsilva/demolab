@@ -6,7 +6,7 @@ const clock = n => Math.floor(Math.round(n) / 60) + ':' + String(Math.round(n) %
 const compact = n => new Intl.NumberFormat('en-US', {notation: 'compact', maximumFractionDigits: 2}).format(n);
 const escapeText = text => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
-const ytURL = id => /^[A-Za-z0-9_-]{11}$/.test(id) ? 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1' : null;
+const ytURL = id => /^[A-Za-z0-9_-]{11}$/.test(id) ? 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&playsinline=1&fs=0' : null;
 function stats(d) {
   const sums = d.calls.reduce((a, row) => a.map((n, i) => n + row[i + 1]), d.sessionExtra || [0,0,0,0,0]);
   const [fresh, cached, output, reasoning, cost] = sums;
@@ -231,12 +231,47 @@ function boot(data) {
     if (!url) return;
     const player=document.createElement('iframe');
     player.title=d.title+' on YouTube';
-    player.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
-    player.allowFullscreen=true;
+    player.allow='autoplay; encrypted-media; picture-in-picture';
     player.referrerPolicy='strict-origin-when-cross-origin';
     player.src=url;
+
+    const recording = document.createElement('dialog');
+    recording.className = 'recording';
+    recording.setAttribute('aria-label', d.title + ' recording');
+    recording.innerHTML = '<div class="recording-content"><div class="screen"></div>' +
+      '<button class="fullscreen-toggle" type="button"><span class="enter-fullscreen">Fullscreen</span>' +
+      '<span class="exit-fullscreen">Exit fullscreen</span></button></div>';
+    const content = recording.firstElementChild;
+    const button = recording.querySelector('button');
+    recording.querySelector('.screen').append(player);
+
+    button.addEventListener('click', async () => {
+      if (document.fullscreenElement === content) {
+        await document.exitFullscreen().catch(() => {});
+      } else if (recording.matches(':modal')) {
+        recording.close();
+      } else {
+        button.disabled = true;
+        try {
+          await content.requestFullscreen();
+        } catch {
+          if (!recording.isConnected) return;
+          recording.close();
+          recording.showModal();
+        } finally {
+          button.disabled = false;
+          button.focus({preventScroll:true});
+        }
+      }
+    });
+    recording.addEventListener('close', () => {
+      if (recording.open || !recording.isConnected) return;
+      recording.show();
+      button.focus({preventScroll:true});
+    });
     selectStill(null);
-    main.querySelector('.screen').replaceChildren(player);
+    main.querySelector('.screen').replaceWith(recording);
+    recording.show();
   }
   function detail(d) {
     const comparison = comparisonFor([d]);
@@ -328,6 +363,7 @@ function boot(data) {
       const screen=main.querySelector('.screen');
       selectStill(frame);
       screen.replaceChildren(img);
+      screen.closest('.recording')?.replaceWith(screen);
       if (d.youtubeId) screen.insertAdjacentHTML('beforeend',playButton);
     }
     if ('play' in b.dataset) playRecording(d);
