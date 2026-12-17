@@ -110,12 +110,19 @@ def package(output, assets, release):
     (assets / "publication.json").write_bytes(manifest)
 
     pages = sorted(root.rglob("*.html"))
-    require((root / "index.html") in pages and len(pages) == len(records)+1, "Missing gallery pages")
+    paths = sorted(item["path"] for item in records)
+    require(len(set(paths)) == len(records) and
+            all(re.fullmatch(r"/[a-z0-9-]+(?:/[a-z0-9-]+){1,2}", path) for path in paths) and
+            set(pages) == {root / "index.html", *(root / (path[1:] + ".html") for path in paths)},
+            "Missing or unexpected gallery pages")
     for page in pages:
         html = page.read_text()
         require(html.count('<html lang="en">') == html.count("<head>") == 1, "Unexpected page structure")
         html = html.replace('<html lang="en">', f'<html data-dpl-id="{release}" lang="en">')
         html = html.replace("<head>", f'<head>\n  <meta name="release-manifest" content="{manifest_url}">')
+        if page == root / "index.html":
+            # The existing homepage purge switches the Worker to this exact inventory.
+            html = html.replace("<head>", f'<head>\n  <meta name="demo-paths" content="{" ".join(paths)}">')
         for name in ENTRY:
             before = name if name == "mark.svg" else name + "?v=" + original[name]
             html, count = re.subn(r'(?<=\")/?' + re.escape(before) + r'(?=\")', urls[name], html)

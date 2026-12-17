@@ -68,6 +68,9 @@ class GalleryRelease(unittest.TestCase):
             self.assertFalse((static / name).exists())
             by_path[name] = record["url"]
         self.assertFalse(masters)
+        paths = sorted(row["path"] for row in json.loads((static / "catalog.json").read_bytes()))
+        self.assertIn(f'<meta name="demo-paths" content="{" ".join(paths)}">',
+                      (static / "index.html").read_text())
         index_file = directory / by_path["catalog.js"].split(CDN+"/")[1].split("?")[0]
         index = json.loads(index_file.read_text().splitlines()[0].removeprefix("const releaseAssets = ")[:-1])
         self.assertEqual(index, {k:v for k,v in by_path.items() if "/" in k})
@@ -124,6 +127,8 @@ class GalleryRelease(unittest.TestCase):
             self.build("9", lambda root: (root / name).unlink())
 
     def test_missing_or_unexpected_files_cannot_be_published(self):
+        with self.assertRaisesRegex(ValueError, "gallery pages"):
+            self.build("10", lambda root: (root / "syzygy/game-boy.html").rename(root / "stray.html"))
         with self.assertRaisesRegex(ValueError, "Missing "):
             self.build("6", lambda root: (root / "stills/syzygy-0.jpg").unlink())
         with self.assertRaisesRegex(ValueError, "Unexpected public symlink"):
