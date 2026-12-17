@@ -41,8 +41,12 @@ release without a build, promotion or purge.
    retries. An interrupted promotion request is never replayed. Every
    configured alias must point to the exact staged deployment before purge.
    Vercel Git deployments remain disabled.
-5. The anonymous homepage has a one-day Cloudflare lifetime. Browsers must
-   revalidate. The preflight checks the live policy and warms the previous
+5. The anonymous homepage has a one-day Cloudflare lifetime when the request
+   omits `Origin`. Browsers must revalidate. Cloudflare includes `Origin` in
+   the cache key, so a URL-only purge can miss those variants. Requests with
+   any `Origin` receive `CDN-Cache-Control: no-store` on the homepage. This
+   leaves immutable R2 assets cacheable for one year, including CORS requests.
+   The preflight checks the live policy and warms the previous
    release. After alias confirmation the isolated purge targets only
    `https://demolab.tsilva.eu/`. Live checks require matching-location
    replacement before expiry, bypasses for excluded requests, the new
@@ -52,6 +56,12 @@ release without a build, promotion or purge.
    promotion. The browser must still see the current release as a cache hit.
    Detail pages bypass HTML caching. Lighthouse and daily cache checks run
    independently of production delivery.
+
+After changing homepage cache headers, compare the live release marker on
+two ordinary GETs and two GETs with `Origin: https://demolab.tsilva.eu`.
+Repeat with `Origin: null`. Expect a warm HIT only on the ordinary request.
+All responses must identify the promoted release. Check the original URL
+without query parameters so the test exercises the actual cache keys.
 
 ## Access and recovery
 

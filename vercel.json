@@ -6,8 +6,13 @@
   "outputDirectory": "dist",
   "headers": [
     {"source": "/", "headers": [
-      {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"},
+      {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+    ]},
+    {"source": "/", "missing": [{"type": "header", "key": "origin"}], "headers": [
       {"key": "Cloudflare-CDN-Cache-Control", "value": "public, max-age=86400"}
+    ]},
+    {"source": "/", "has": [{"type": "header", "key": "origin"}], "headers": [
+      {"key": "CDN-Cache-Control", "value": "no-store"}
     ]},
     {"source": "/(.*)", "headers": [
       {"key": "Referrer-Policy", "value": "strict-origin-when-cross-origin"},

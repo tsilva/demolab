@@ -231,7 +231,7 @@ function boot(data) {
     return '<div class="media" data-platform="' + escapeText(d.platform) + '"><div class="screen"><img src="' + still(d) + '" alt="' + title(d) + ' still 1">' +
       playButton + '</div>' +
       '<div class="strip">' + [0,1,2].map(n => '<button data-frame="' + n + '" aria-pressed="' + (n===0) + '" aria-label="View still ' + (n+1) + '"><img src="' + still(d,n) + '" alt=""></button>').join('') +
-      '<span><a href="https://youtu.be/' + d.youtubeId + '">YouTube ↗</a></span></div></div>';
+      '</div></div>';
   }
   function selectStill(frame) {
     main.querySelectorAll('[data-frame]').forEach(button => {
@@ -247,15 +247,6 @@ function boot(data) {
     return player;
   }
   function playRecording(d) {
-    const recording = document.createElement('dialog');
-    recording.className = 'recording';
-    recording.setAttribute('aria-label', d.title + ' recording');
-    recording.innerHTML = '<div class="recording-content"><div class="screen"></div>' +
-      '<button class="fullscreen-toggle" type="button"><span class="enter-fullscreen">Fullscreen</span>' +
-      '<span class="exit-fullscreen">Exit fullscreen</span></button></div>';
-    const content = recording.firstElementChild;
-    const button = recording.querySelector('button');
-    const screen = recording.querySelector('.screen');
     const video = document.createElement('video');
     video.controls = video.playsInline = true;
     video.setAttribute('aria-label', d.title + ' · ' + platformName(d));
@@ -263,35 +254,8 @@ function boot(data) {
     video.addEventListener('error', () => {
       if (video.isConnected) video.replaceWith(youtubePlayer(d));
     }, {once:true});
-    screen.append(video);
-
-    button.addEventListener('click', async () => {
-      if (document.fullscreenElement === content) {
-        await document.exitFullscreen().catch(() => {});
-      } else if (recording.matches(':modal')) {
-        recording.close();
-      } else {
-        button.disabled = true;
-        try {
-          await content.requestFullscreen();
-        } catch {
-          if (!recording.isConnected) return;
-          recording.close();
-          recording.showModal();
-        } finally {
-          button.disabled = false;
-          button.focus({preventScroll:true});
-        }
-      }
-    });
-    recording.addEventListener('close', () => {
-      if (recording.open || !recording.isConnected) return;
-      recording.show();
-      button.focus({preventScroll:true});
-    });
     selectStill(null);
-    main.querySelector('.screen').replaceWith(recording);
-    recording.show();
+    main.querySelector('.screen').replaceChildren(video);
     startRecording(video, d);
   }
   function detail(d) {
@@ -384,7 +348,6 @@ function boot(data) {
       const screen=main.querySelector('.screen');
       selectStill(frame);
       screen.replaceChildren(img);
-      screen.closest('.recording')?.replaceWith(screen);
       screen.insertAdjacentHTML('beforeend',playButton);
     }
     if ('play' in b.dataset) playRecording(d);

@@ -84,6 +84,25 @@ class GalleryRelease(unittest.TestCase):
                 self.assertIn('"' + by_path[name] + '"', html)
         return digest, by_path
 
+    def test_homepage_only_caches_the_variant_covered_by_the_url_purge(self):
+        rules = json.loads(Path("vercel.json").read_text())["headers"]
+        origin = [{"type": "header", "key": "origin"}]
+        for present in (False, True):
+            headers = {}
+            for rule in rules:
+                if rule["source"] != "/":
+                    continue
+                if "has" in rule or "missing" in rule:
+                    self.assertEqual(rule.get("has", rule.get("missing")), origin)
+                    if ("has" in rule) != present:
+                        continue
+                for header in rule["headers"]:
+                    self.assertNotIn(header["key"], headers)
+                    headers[header["key"]] = header["value"]
+            self.assertEqual(headers.pop("Cache-Control"), "public, max-age=0, must-revalidate")
+            self.assertEqual(headers, {"CDN-Cache-Control": "no-store"} if present else
+                             {"Cloudflare-CDN-Cache-Control": "public, max-age=86400"})
+
     def test_release_identity_changes_without_reuploading_unchanged_files(self):
         self.assertEqual(self.build("1"), self.build("2"))
 
