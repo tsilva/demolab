@@ -55,10 +55,13 @@ release without a build, promotion or purge.
    `demolab.tsilva.eu` on every promotion, including recovery releases.
    This clears all page paths and Origin variants together. The separate
    `assets-demolab.tsilva.eu` hostname retains its one-year immutable
-   cache entries. Keep the cache contract and DemoLab purge workflow
-   pinned to the same reviewed revision.
-7. Live checks require homepage replacement at the same location before
-   expiry, the new release marker, matching bundles and a browser cache hit.
+   cache entries. Keep the purge workflow pinned to the exact revision
+   authorized by the OIDC trust when updating the cache verifier.
+7. Live checks prefer a homepage hit at the original edge before expiry.
+   If routing changes completely, both browser contexts must see the
+   promoted release in two consecutive rounds before expiry. This verifies
+   freshness at the new edge without claiming eviction at the old one.
+   A stale response blocks that fallback. Matching bundles remain mandatory.
    Deployment and daily checks compare the homepage inventory with the
    public catalog, warm every demo page and require a native
    `CF-Cache-Status: HIT`, the active release, manifest, canonical link
