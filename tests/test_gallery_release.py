@@ -34,6 +34,18 @@ class GalleryRelease(unittest.TestCase):
         records = json.loads(raw)["objects"]
         routes = json.loads((output / "config.json").read_bytes())["routes"]
         self.assertEqual(routes.pop(), {"handle": "filesystem"})
+        details = routes.pop()
+        self.assertIs(details["continue"], True)
+        self.assertEqual(details["headers"], {
+            "Cloudflare-CDN-Cache-Control": "public, max-age=86400",
+            "Cache-Control": "public, max-age=0, must-revalidate",
+        })
+        paths = sorted(row["path"] for row in json.loads((static / "catalog.json").read_bytes()))
+        for path in paths:
+            self.assertRegex(path, details["src"])
+        for path in ("/", "/catalog.json", "/api/test", "/unknown/demo", "/downloads/test.zip",
+                     paths[0] + ".html", paths[0] + "/", "/prefix" + paths[0]):
+            self.assertNotRegex(path, details["src"])
         originals = recordings.originals()
         self.assertEqual(len(routes), len(records))
         by_path = {}
@@ -68,7 +80,6 @@ class GalleryRelease(unittest.TestCase):
             self.assertFalse((static / name).exists())
             by_path[name] = record["url"]
         self.assertFalse(masters)
-        paths = sorted(row["path"] for row in json.loads((static / "catalog.json").read_bytes()))
         self.assertIn(f'<meta name="demo-paths" content="{" ".join(paths)}">',
                       (static / "index.html").read_text())
         index_file = directory / by_path["catalog.js"].split(CDN+"/")[1].split("?")[0]

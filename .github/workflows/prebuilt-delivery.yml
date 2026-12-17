@@ -63,7 +63,7 @@ jobs:
           DIGEST: ${{ needs.stage.outputs.manifest }}
         run: python3 -B .github/scripts/verify_public.py
       - name: Require the successful cache preflight for this attempt
-        uses: tsilva/.github/.github/actions/release-audit@d95577b3888478aa5d2fd8e8ddc187066f6273ce
+        uses: tsilva/.github/.github/actions/release-audit@1a542d746fd5040cb46967e908fb375451a2da38
         with:
           mode: cache-gate
       - name: Require matching publication and staged release before promotion
@@ -81,7 +81,7 @@ jobs:
     permissions:
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/refresh-demolab.yml@55b8360ee2f886d249af8486516c80b099e51d26
+    uses: tsilva/.github/.github/workflows/refresh-demolab.yml@1a542d746fd5040cb46967e908fb375451a2da38
 
   verify-pages:
     runs-on: ubuntu-24.04
@@ -90,7 +90,7 @@ jobs:
       contents: read
       actions: read
     steps:
-      - uses: tsilva/.github/.github/actions/release-audit/verify@d95577b3888478aa5d2fd8e8ddc187066f6273ce
+      - uses: tsilva/.github/.github/actions/release-audit/verify@1a542d746fd5040cb46967e908fb375451a2da38
         with:
           shared-browser: true
           framework: static

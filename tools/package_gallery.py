@@ -121,7 +121,7 @@ def package(output, assets, release):
         html = html.replace('<html lang="en">', f'<html data-dpl-id="{release}" lang="en">')
         html = html.replace("<head>", f'<head>\n  <meta name="release-manifest" content="{manifest_url}">')
         if page == root / "index.html":
-            # The existing homepage purge switches the Worker to this exact inventory.
+            # The release check compares this inventory with the public catalog.
             html = html.replace("<head>", f'<head>\n  <meta name="demo-paths" content="{" ".join(paths)}">')
         for name in ENTRY:
             before = name if name == "mark.svg" else name + "?v=" + original[name]
@@ -134,7 +134,14 @@ def package(output, assets, release):
     aliases = [{"src": "^/" + re.escape(name) + "$", "status": 307,
                 "headers": {"Location": url, "Cache-Control": "no-store"}}
                for name, url in sorted(urls.items())]
-    config["routes"] = aliases + config["routes"]
+    # Opt in only generated canonical pages. Browsers must revalidate after a purge.
+    details = {
+        "src": "^(" + "|".join(paths) + ")$",
+        "headers": {"Cloudflare-CDN-Cache-Control": "public, max-age=86400",
+                    "Cache-Control": "public, max-age=0, must-revalidate"},
+        "continue": True,
+    }
+    config["routes"] = aliases + [details] + config["routes"]
     config_path.write_text(encode(config))
     for folder in DIRECTORIES:
         shutil.rmtree(root / folder)
