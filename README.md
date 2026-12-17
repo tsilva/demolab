@@ -6,25 +6,20 @@
   <!-- repo-tagline:end -->
 </p>
 
-# DemoLab
+What can a model fit into a 64K executable? [Explore DemoLab](https://demolab.tsilva.eu/) to compare demos built from the same brief, from Apple Silicon to the Atari 2600. Select a demo to see its prompt, build chart, cost and executable size.
 
-What can a model fit into one 64K executable? DemoLab collects demoscene programs for Apple Silicon, PlayStation, Amiga 1200, Game Boy, NES, Vectrex, ZX Spectrum 48K, IBM PC CGA and Atari 2600. Compare the same creative brief across models, inspect the cost of each run, or rebuild a favorite from source.
+**The recordings contain flashing lights and rapid movement.**
 
-[![An eclipse over an ocean in Syzygy](site/stills/syzygy-0.jpg)](https://youtu.be/hmYiEN690I0)
+[![Watch Syzygy on YouTube](site/stills/syzygy-0.jpg)](https://youtu.be/hmYiEN690I0)
 
-[Watch the full YouTube playlist](https://www.youtube.com/playlist?list=PLU5SzzdL_hFI) · [Watch Syzygy on YouTube](https://youtu.be/hmYiEN690I0) · [Mac source](demos/open-theme/syzygy) · [Amiga adaptation](demos/open-theme/syzygy-a1200) · [Spectrum adaptation](demos/open-theme/syzygy-zx48k)
+[Full playlist](https://www.youtube.com/playlist?list=PLU5SzzdL_hFI) · [Run or rebuild a demo](docs/running.md) · [Catalog guide](docs/catalog.md)
 
-The shows contain flashing lights and rapid movement.
+## Read the results
 
-## Explore the gallery
+The size limit applies to the executable. Token totals include cached input, and reasoning tokens are part of output. GPT costs are historical API estimates. DeepSeek uses the session amount recorded by OpenCode. A single run captures one outcome for a prompt and model.
 
-[Open DemoLab](https://demolab.tsilva.eu/) to watch the demos and compare runs. To preview it locally, run this from the checkout root with Python 3.11 or later.
-
-```sh
-python3 build.py
-```
-
-Open `dist/index.html` in a browser. The [live gallery](https://demolab.tsilva.eu/) streams each recording at its original resolution from R2. The offline gallery uses smaller copies. A YouTube link sits below each player. Select a demo to see its prompt, executable size, cost and token breakdown. The build chart shows how token use and cost changed over time. Download its source ZIP to build in a separate directory.
+<details>
+<summary>Browse the source and run data for every demo</summary>
 
 ## Browse the source
 
@@ -61,26 +56,4 @@ The tables follow the [DemoLab archive](https://demolab.tsilva.eu/#archive), wit
 | GPT-6.1 Sol | 2026-09-29 | [Gunas](demos/gunas-da-ribeira/ribeira64) | Apple Silicon | 55,488 | [JSON](data/ribeira64.json) | [Watch](https://youtu.be/CmQR2mQpnS8) |
 | GPT-6 Sol | 2026-09-22 | [Gunas](demos/gunas-da-ribeira/gunas-sol-60) | Apple Silicon | 53,408 | [JSON](data/gunas-sol-60.json) | [Watch](https://youtu.be/eU9NwPMbwSs) |
 
-## Run or build a demo
-
-On an Apple Silicon Mac with macOS 13 or later, unzip the [Syzygy macOS app](site/downloads/syzygy.app.zip) and open `Syzygy.app`. Press Escape to exit. macOS may require [approval on first launch](https://support.apple.com/en-us/102445#openanyway).
-
-To rebuild the 52,688-byte original, copy the [Syzygy source](demos/open-theme/syzygy) to a working directory and run `sh build` with Xcode Command Line Tools and Python 3.11 installed. Launch it with `./Syzygy` or run `sh package-app.sh` to make your own app ZIP.
-
-Open the [Z80 snapshot](https://demolab.tsilva.eu/downloads/syzygy-zx48k.z80) in a 48K Spectrum emulator, or mount the [TAP tape](https://demolab.tsilva.eu/downloads/syzygy-zx48k.tap) and enter `LOAD ""`. Press Space to exit. To rebuild it, follow the [Spectrum build guide](demos/open-theme/syzygy-zx48k/BUILD.txt).
-
-Open the [Atari 2600 ROM](https://demolab.tsilva.eu/downloads/syzygy-atari2600.bin) in Stella as an NTSC F4 cartridge. Open the [PlayStation CHD](https://demolab.tsilva.eu/downloads/syzygy-ps1.chd) in PCSX-ReARMed.
-
-Open the [Game Boy ROM](site/downloads/syzygy-game-boy.gb) in Gambatte. Start pauses or resumes the show. Select restarts it. The demo contains flashing images.
-
-Run the [IBM PC COM file](https://demolab.tsilva.eu/downloads/syzygy-ibm-pc-cga.com) in DOS with CGA graphics. Load the [NES cartridge](https://demolab.tsilva.eu/downloads/syzygy-nes.nes) in an NTSC emulator with CNROM support or the [Vectrex cartridge](https://demolab.tsilva.eu/downloads/syzygy-vectrex.vec) in VecX.
-
-Boot the [Syzygy ADF](https://demolab.tsilva.eu/downloads/syzygy-a1200.adf) or [TIDAL ADF](https://demolab.tsilva.eu/downloads/tidal.adf) from DF0: in a PAL Amiga 1200 emulator. The demos start automatically. To rebuild them, follow the guides for [Syzygy](demos/open-theme/syzygy-a1200/BUILD.md) and [TIDAL](demos/open-theme/tidal/BUILD.md).
-
-For the other builds, use the command in each run's JSON file.
-
-## Read the results
-
-The size limit applies to the executable. Token totals include cached input, and reasoning tokens are part of output. GPT costs are historical API estimates. DeepSeek uses the session amount recorded by OpenCode. A single run captures one outcome for a prompt and model.
-
-See the [catalog guide](docs/catalog.md) for field definitions, verification and video links.
+</details>
