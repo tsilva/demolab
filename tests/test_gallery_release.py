@@ -39,6 +39,8 @@ class GalleryRelease(unittest.TestCase):
             data = (directory / key).read_bytes()
             checksum = sha256(data).hexdigest()
             name = key.split("/", 2)[2]
+            if name.endswith(".full.mp4"):
+                self.assertEqual(record["contentType"], "video/mp4")
             self.assertNotIn(name, by_path)
             self.assertEqual(key, f"site-assets/{checksum}/{name}")
             self.assertEqual(record["sha256"], checksum)
@@ -76,6 +78,13 @@ class GalleryRelease(unittest.TestCase):
     def test_changed_packaged_download_fails_before_deployment(self):
         with self.assertRaisesRegex(ValueError, "Changed download"):
             self.build("5", lambda root: (root / "downloads/syzygy-game-boy.gb").write_bytes(b"bad"))
+
+    def test_recording_is_required_and_checked_before_deployment(self):
+        name = "hero/syzygy-game-boy.full.mp4"
+        with self.assertRaisesRegex(ValueError, "Missing or changed recording"):
+            self.build("8", lambda root: (root / name).write_bytes(b"bad"))
+        with self.assertRaisesRegex(ValueError, "Missing or changed recording"):
+            self.build("9", lambda root: (root / name).unlink())
 
     def test_missing_or_unexpected_files_cannot_be_published(self):
         with self.assertRaisesRegex(ValueError, "Missing "):

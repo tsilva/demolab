@@ -1,5 +1,9 @@
 # DemoLab
 
+## Recordings
+
+- For every new run, prepare a full web recording for R2 and publish the master to the DemoLab YouTube playlist after approval of the post and audience. Follow the [catalog guide](docs/catalog.md#full-recordings). Verify both destinations and keep the YouTube link available alongside native playback.
+
 ## Playable downloads
 
 - Give every port a primary download that opens or boots directly on the target system or in a common emulator. Keep the Source ZIP available separately.

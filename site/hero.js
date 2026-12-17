@@ -76,8 +76,8 @@ function heroContent(d) {
   return '<h1>' + sceneTitle(d.title) + '</h1>' +
     '<p class="meta"><span>' + escapeText(d.model) + '</span> <b>/</b> <span>' + escapeText(platformName(d)) +
     '</span> <b>/</b> <span>' + number(d.bytes) + ' bytes</span></p>' +
-    '<div class="hero-actions">' + (d.youtubeId ?
-      '<a class="button" href="' + runLink(d, true) + '">' + playIcon + 'Watch demo <span>' + clock(d.duration) + '</span></a>' : '') +
+    '<div class="hero-actions">' +
+      '<a class="button" href="' + runLink(d, true) + '">' + playIcon + 'Watch demo <span>' + clock(d.duration) + '</span></a>' +
     '<a class="view-run" href="' + runLink(d) + '">Build details ↗</a></div>';
 }
 

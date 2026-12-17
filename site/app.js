@@ -209,32 +209,32 @@ function boot(data) {
         name + (state.key===k ? (state.ascending?' ↑':' ↓') : '') + '</button></th>').join('') +
       '</tr></thead><tbody>' + rows.map(d => '<tr' + (d.id===focus?' class="selected"':'') + '><td>' + escapeText(d.model) +
         '<small>' + escapeText(harness(d)) + '</small></td><td>' + d.released + '</td><td><a href="' + runLink(d) + '"><img src="' + still(d) + '" alt="">' +
-        '<span>' + title(d) + '<small>' + (d.portOf ? 'Port · ' : '') + (d.youtubeId ? '▶ ' : '') + clock(d.duration) +
+        '<span>' + title(d) + '<small>' + (d.portOf ? 'Port · ' : '') + '▶ ' + clock(d.duration) +
         '</small></span></a></td><td class="target">' + platformLabel(d) + '</td><td>' + number(d.bytes) +
         '</td><td>' + clock(d.seconds) + '</td><td>' + number(d.tokens) + '</td><td>' +
         usd(d.cost) + '</td></tr>').join('') + '</tbody></table></div></section>';
   }
   const playButton = '<button class="button" data-play aria-label="Play">' + playIcon + '</button>';
   function media(d) {
-    return '<div class="media"><div class="screen"><img src="' + still(d) + '" alt="' + title(d) + ' still 1">' +
-      (d.youtubeId ? playButton : '') + '</div>' +
+    return '<div class="media" data-platform="' + escapeText(d.platform) + '"><div class="screen"><img src="' + still(d) + '" alt="' + title(d) + ' still 1">' +
+      playButton + '</div>' +
       '<div class="strip">' + [0,1,2].map(n => '<button data-frame="' + n + '" aria-pressed="' + (n===0) + '" aria-label="View still ' + (n+1) + '"><img src="' + still(d,n) + '" alt=""></button>').join('') +
-      '<span>' + (d.youtubeId ? '<a href="https://youtu.be/' + d.youtubeId + '">YouTube ↗</a>' : 'Stills · YouTube pending') + '</span></div></div>';
+      '<span><a href="https://youtu.be/' + d.youtubeId + '">YouTube ↗</a></span></div></div>';
   }
   function selectStill(frame) {
     main.querySelectorAll('[data-frame]').forEach(button => {
       button.setAttribute('aria-pressed',String(button.dataset.frame === frame));
     });
   }
-  function playRecording(d) {
-    const url = ytURL(d.youtubeId);
-    if (!url) return;
+  function youtubePlayer(d) {
     const player=document.createElement('iframe');
     player.title=d.title+' on YouTube';
     player.allow='autoplay; encrypted-media; picture-in-picture';
     player.referrerPolicy='strict-origin-when-cross-origin';
-    player.src=url;
-
+    player.src=ytURL(d.youtubeId);
+    return player;
+  }
+  function playRecording(d) {
     const recording = document.createElement('dialog');
     recording.className = 'recording';
     recording.setAttribute('aria-label', d.title + ' recording');
@@ -243,7 +243,20 @@ function boot(data) {
       '<span class="exit-fullscreen">Exit fullscreen</span></button></div>';
     const content = recording.firstElementChild;
     const button = recording.querySelector('button');
-    recording.querySelector('.screen').append(player);
+    const screen = recording.querySelector('.screen');
+    if (d.recording) {
+      const video = document.createElement('video');
+      video.controls = video.playsInline = video.autoplay = true;
+      video.setAttribute('aria-label', d.title + ' · ' + platformName(d));
+      video.poster = still(d);
+      video.addEventListener('error', () => {
+        if (video.isConnected) video.replaceWith(youtubePlayer(d));
+      }, {once:true});
+      video.src = galleryAsset(d.recording);
+      screen.append(video);
+    } else {
+      screen.append(youtubePlayer(d));
+    }
 
     button.addEventListener('click', async () => {
       if (document.fullscreenElement === content) {
@@ -364,7 +377,7 @@ function boot(data) {
       selectStill(frame);
       screen.replaceChildren(img);
       screen.closest('.recording')?.replaceWith(screen);
-      if (d.youtubeId) screen.insertAdjacentHTML('beforeend',playButton);
+      screen.insertAdjacentHTML('beforeend',playButton);
     }
     if ('play' in b.dataset) playRecording(d);
   });

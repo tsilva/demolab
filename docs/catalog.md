@@ -16,7 +16,7 @@ Open the printed loopback address. Stop the server with Ctrl+C. Rebuild and relo
 1. Choose the gallery theme. For `group` set to `Open theme`, put the build inputs under `demos/open-theme/<slug>/`. For `Porto`, use `demos/gunas-da-ribeira/<slug>/`. All target platforms use the same layout. Build from a separate copy. Everything in the source folder goes into the ZIP. Leave out executables, private metadata, development logs, credentials and recordings.
 2. Add three representative JPEG frames to `site/stills/`, named `<slug>-0.jpg` through `<slug>-2.jpg`. The first is the cover and supplies the background color on the demo page. The selected thumbnail is highlighted until playback starts.
 3. Add a matching `data/<slug>.json` using [Syzygy](../data/syzygy.json) as an example. Use a unique lowercase slug. Include the build command, output name and original SHA-256. A regenerated Mach-O UUID or ad hoc signature can change the checksum.
-4. Set `youtubeId` to the 11-character video ID after checking the title, platform, model and embedding permission. Leave it null while a video is unavailable. The player loads only after a click. Test over HTTP or HTTPS so the embedded player receives an origin.
+4. Prepare [both full recordings](#full-recordings) before releasing the run. Use [Syzygy for Game Boy](../data/syzygy-game-boy.json) as the example for `recordingSha256` and `youtubeId`.
 5. For a port, add a file visitors can open directly on the target system or in its emulator. Record its extension, button label and SHA-256 in `download`. Boot or run the packaged file before adding it to `site/downloads/`.
 6. Run the tests and open the entry from the gallery. Verify the playable download, source archive, trajectory chart, comparison view, and the actual player when linked. Check playback at phone width, then use the Fullscreen button below the video. Browsers without native fullscreen expand the player to fill the page viewport.
 
@@ -52,9 +52,18 @@ For a new model, add the exact model ID to `MODEL_RELEASES` in `build.py`. Check
 
 The homepage and demo pages share the title lettering in `site/hero.js`. For new characters, add a path to `sceneLetters` on a 100-unit grid and set its width in `letterWidths` if it differs from 82. The renderer falls back to plain text for unsupported characters. The catalog test checks that all published titles have artwork.
 
+## Full recordings
+
+Publish each new run in both places. Keep the master outside the source ZIP.
+
+1. Prepare a fast-start H.264 MP4 with AAC audio at `site/hero/<slug>.full.mp4`. Keep the original framing, duration and frame rate. The R2 publisher accepts up to 16 MiB per object. For pixel art, prefer an integer multiple of the native grid. Check the image and audio through the end before publishing. If a good encode cannot fit, resolve delivery capacity before release.
+2. Set `recordingSha256` to the lowercase SHA-256 of the web MP4. The build derives `recording` and the production catalog resolves it to the immutable R2 URL. Keep the capture resolution in `resolution`. The Game Boy web copy uses 320 × 288 for a 160 × 144 display, with the original stereo audio.
+3. Check for an existing upload. After approval of the post and audience, publish the master on YouTube, allow embedding and add it to the [DemoLab playlist](https://www.youtube.com/playlist?list=PLU5SzzdL_hFI). Verify the public title, platform, model, playback and playlist entry. Set `youtubeId` to its unique 11-character ID and link the video in the README. The site build never posts to YouTube.
+4. Test Play, `#watch`, seeking, fullscreen and returning to stills. The native player loads on demand. A browser may require a tap for sound on a direct link. Older runs without a web copy and failed media loads use the YouTube embed, which needs HTTP or HTTPS. The separate YouTube link stays visible.
+
 ## Featured recordings
 
-The homepage rotates through muted excerpts every seven seconds. Select a thumbnail to jump to a demo, or use the arrows to step through the reel. Both controls keep the current play or pause setting. Only the active slide loads video. The slideshow pauses offscreen or in a hidden tab. Reduced motion and data saver start on a still until the visitor chooses Play. Watch demo opens the full YouTube recording when available. Build details opens the run page.
+The homepage rotates through muted excerpts every seven seconds. Select a thumbnail to jump to a demo, or use the arrows to step through the reel. Both controls keep the current play or pause setting. Only the active slide loads video. The slideshow pauses offscreen or in a hidden tab. Reduced motion and data saver start on a still until the visitor chooses Play. Watch demo opens the full recording. Build details opens the run page.
 
 To feature a run, add its slug to `featuredIds` in `site/hero.js` in presentation order. Supply a six to seven second silent H.264 MP4 with fast start and a JPEG of the first frame under `site/hero/<slug>.{mp4,jpg}`. The build adds content hashes to both filenames and exports their URLs in `preview`. Run `npm test` to check the published assets.
 

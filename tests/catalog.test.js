@@ -11,7 +11,7 @@ test('all source downloads exist and every run has a finite chart', () => {
     assert.ok(fs.statSync('dist/sources/' + d.id + '.zip').size > 100);
     assert.ok(d.tokens > 0 && d.cost > 0 && d.tokens === d.cached + d.fresh + d.output);
     for (const key of ['cost','tokens']) assert.doesNotMatch(chart(d,key),/NaN|Infinity/);
-    if (d.youtubeId) assert.ok(ytURL(d.youtubeId));
+    assert.ok(ytURL(d.youtubeId));
   }
 });
 test('source links use the exact demo folder even when titles repeat', () => {
@@ -192,6 +192,27 @@ test('every featured demo has a versioned poster and fast-start silent clip', ()
         assert.ok(tracks.includes('vide') && !tracks.includes('soun'));
       }
     }
+  }
+});
+
+test('new runs include a full fast-start recording with audio alongside YouTube', () => {
+  const legacy = new Set([
+    'aurora', 'deep-signal', 'gunas-astra', 'gunas-sol-60', 'gunas-sol-62', 'lacuna-astra',
+    'lacuna-sol', 'ribeira64', 'singularity-deepseek', 'singularity-terra', 'syzygy',
+    'syzygy-a1200', 'syzygy-atari2600', 'syzygy-ibm-pc-cga', 'syzygy-nes', 'syzygy-ps1',
+    'syzygy-vectrex', 'syzygy-zx48k', 'tidal', 'umbra'
+  ]);
+  for (const d of catalog) {
+    if (!d.recording && legacy.has(d.id)) continue;
+    assert.equal(d.recording, 'hero/' + d.id + '.full.mp4');
+    const file = fs.readFileSync('dist/' + d.recording);
+    assert.equal(createHash('sha256').update(file).digest('hex'), d.recordingSha256);
+    assert.equal(file.toString('ascii',4,8), 'ftyp');
+    const metadata = file.indexOf('moov'), frames = file.indexOf('mdat');
+    assert.ok(metadata > 0 && metadata < frames);
+    const tracks = file.subarray(metadata,frames);
+    assert.ok(tracks.includes('avc1') && tracks.includes('mp4a'));
+    assert.ok(ytURL(d.youtubeId));
   }
 });
 

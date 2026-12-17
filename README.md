@@ -24,7 +24,7 @@ The shows contain flashing lights and rapid movement.
 python3 build.py
 ```
 
-Open `dist/index.html` in a browser. Select a demo to see its prompt, executable size, cost and token breakdown. The build chart shows how token use and cost changed over time. Download its source ZIP to build in a separate directory. For YouTube playback, use the [local HTTP preview](docs/catalog.md#preview) or open the linked video on YouTube.
+Open `dist/index.html` in a browser. Select a demo to see its prompt, executable size, cost and token breakdown. The build chart shows how token use and cost changed over time. Download its source ZIP to build in a separate directory. New recordings like [Syzygy for Game Boy](https://demolab.tsilva.eu/syzygy/game-boy#watch) play directly in the gallery, even offline. For older YouTube embeds, use the [local HTTP preview](docs/catalog.md#preview) or open the linked video on YouTube.
 
 ## Browse the source
 
@@ -38,7 +38,7 @@ The tables follow the [DemoLab archive](https://demolab.tsilva.eu/#archive), wit
 | GPT-6.3 Astra | 2026-12-11 | [Syzygy](demos/open-theme/syzygy) | Apple Silicon | 52,688 | [JSON](data/syzygy.json) | [Watch](https://youtu.be/hmYiEN690I0) |
 | GPT-6.3 Astra | 2026-12-11 | [Syzygy (port)](demos/open-theme/syzygy-a1200) | Amiga 1200 | 62,992 | [JSON](data/syzygy-a1200.json) | [Watch](https://youtu.be/wZWWyctWltU) |
 | GPT-6.3 Astra | 2026-12-11 | [Syzygy (port)](demos/open-theme/syzygy-atari2600) | Atari 2600 | 32,768 | [JSON](data/syzygy-atari2600.json) | [Watch](https://youtu.be/2UDOwyxRK1U) |
-| GPT-6.3 Astra | 2026-12-11 | [Syzygy (port)](demos/open-theme/syzygy-game-boy) | Game Boy | 65,536 | [JSON](data/syzygy-game-boy.json) | [Still](site/stills/syzygy-game-boy-0.jpg) |
+| GPT-6.3 Astra | 2026-12-11 | [Syzygy (port)](demos/open-theme/syzygy-game-boy) | Game Boy | 65,536 | [JSON](data/syzygy-game-boy.json) | [Watch](https://youtu.be/e1JJ9S7doDg) |
 | GPT-6.3 Astra | 2026-12-11 | [Syzygy (port)](demos/open-theme/syzygy-ibm-pc-cga) | IBM PC CGA | 60,160 | [JSON](data/syzygy-ibm-pc-cga.json) | [Watch](https://youtu.be/XeJ7fR8FxTM) |
 | GPT-6.3 Astra | 2026-12-11 | [Syzygy (port)](demos/open-theme/syzygy-nes) | NES | 49,168 | [JSON](data/syzygy-nes.json) | [Watch](https://youtu.be/FQeGgBmXSiI) |
 | GPT-6.3 Astra | 2026-12-11 | [Syzygy (port)](demos/open-theme/syzygy-ps1) | PlayStation | 47,104 | [JSON](data/syzygy-ps1.json) | [Watch](https://youtu.be/UMCyTzhZPLg) |

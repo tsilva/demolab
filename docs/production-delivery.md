@@ -13,10 +13,12 @@ release without a build, promotion or purge.
    gallery in GitHub Actions. Only the staged build is eligible for promotion.
 2. The static build keeps HTML, the public catalog JSON, robots and sitemap
    at Vercel. Every page includes its exact release ID and immutable manifest
-   URL. Scripts, styles, icons, stills, preview media, packaged downloads and
+   URL. Scripts, styles, icons, stills, previews, full recordings, downloads and
    source ZIPs live under content-addressed paths at
    `https://assets-demolab.tsilva.eu`. A final `?v=<SHA-256>` identifies
    the bytes. Legacy asset paths redirect without caching the redirect.
+   The publisher accepts MP4s under `hero/` up to 16 MiB each. A full
+   recording uses `<slug>.full.mp4` and must match the [catalog checksum](catalog.md#full-recordings).
    Running `python3 build.py` locally still produces a portable gallery.
 3. The isolated publisher starts setup alongside packaging. It requires a
    successful preparation job and one verified archive for the current

@@ -20,7 +20,8 @@
   "resolution": "960×864",
   "fps": 59.73,
   "audio": "Game Boy APU",
-  "youtubeId": null,
+  "youtubeId": "e1JJ9S7doDg",
+  "recordingSha256": "b04fb4719abc2676759bd554b0ac5de532a3a9cf7ef39e30626fddb64c40445c",
   "seconds": 644.922,
   "rates": {
     "uncached_input": 8,
