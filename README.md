@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="site/mark.svg" width="72" alt="DemoLab" />
+  <img src="logo.png" width="280" alt="DemoLab logo" />
   <br />
   <!-- repo-tagline:start -->
   <strong>🎛️ Explore AI-generated 64K demos and their source 💾</strong>

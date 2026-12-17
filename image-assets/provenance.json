@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "profiles": [],
+  "sources": [
+    {
+      "path": "image-assets/sources/logo-source.png",
+      "sha256": "30066f1dc06e63ef14593e8c53a8e96ab01ee4d346284c05c840a155a399e3ef"
+    }
+  ],
+  "exports": [
+    {
+      "role": "readme-logo",
+      "path": "logo.png",
+      "sha256": "394ab1022933ad02260b71fbfb61e3975bab92f2f9cf4fabbc14ba154381f417",
+      "source": "image-assets/sources/logo-source.png"
+    }
+  ]
+}
