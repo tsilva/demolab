@@ -65,3 +65,22 @@ jobs:
       full-handoff: ${{ github.event_name == 'workflow_dispatch' || github.run_attempt != 1 }}
     secrets:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+
+  demo-pages:
+    needs: [cache, publish]
+    if: >-
+      always() && !cancelled() && needs.cache.result == 'success' &&
+      (needs.publish.result == 'success' || github.event_name == 'schedule' || inputs.cache_audit == true)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - name: Verify the current release and warm every published demo path
+        env:
+          EXPECTED_RUN: ${{ needs.publish.result == 'success' && github.run_id || '' }}
+        run: python3 -B .github/scripts/verify_pages.py "$EXPECTED_RUN"

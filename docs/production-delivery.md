@@ -54,8 +54,29 @@ release without a build, promotion or purge.
    Mixed-case HTTP/1.1 requests also have to bypass the cache. A persistent
    connection provides a second way to observe the same location across
    promotion. The browser must still see the current release as a cache hit.
-   Detail pages bypass HTML caching. Lighthouse and daily cache checks run
-   independently of production delivery.
+6. The [page cache Worker](../tools/page-cache.mjs) on `demolab.tsilva.eu/*`
+   reads the release ID and the exact list of published paths from the
+   cached homepage. It keys each demo page by path and release ID for up
+   to 24 hours. Purging the homepage after promotion or rollback switches
+   all routes to the active release. Old entries expire on their own.
+   A page from a different release cannot populate the cache during the
+   switch. The browser revalidates on every navigation.
+7. Only anonymous HTTPS GET and HEAD requests for listed paths qualify.
+   Requests with query strings, cookies, authorization, Origin, ranges or
+   prefetch headers bypass the page cache. The Worker passes through other
+   paths and falls back to the origin if the lookup fails. Deployment and
+   daily checks verify every page's release, manifest, canonical link and
+   `X-DemoLab-Cache: HIT`, plus representative bypasses. Run
+   `python3 -B .github/scripts/verify_pages.py` for the same public check.
+
+The Worker uses the Workers Cache API and needs no credentials or storage
+bindings. Keep its route in fail-open mode and disable workers.dev and
+preview URLs. Normal gallery deployments update the path list automatically.
+For Worker code changes, provision the exact `demolab-page-cache` artifact
+from successful main CI with a compatibility date of 2025-05-19 or newer.
+Verify its source against the commit before enabling the route. To disable
+this layer, remove only the Worker route. The origin still serves the pages
+and the existing homepage cache contract remains in effect.
 
 After changing homepage cache headers, compare the live release marker on
 two ordinary GETs and two GETs with `Origin: https://demolab.tsilva.eu`.
