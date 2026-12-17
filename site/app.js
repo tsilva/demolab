@@ -52,8 +52,8 @@ function recordingParts(text) {
   return {init, parts, duration};
 }
 
-// Browsers without native HLS can append the same keyframe-aligned fMP4
-// fragments to a single MediaSource. Keep a small window around the playhead.
+// Prefer explicit CORS fetches. Some browsers advertise native HLS support
+// but reject playlists whose fragments are hosted on a different origin.
 function streamRecording(video, original, fallback) {
   const playlist = '/' + original.playlist;
   const mime = 'video/mp4; codecs="' + original.codecs + '"';
@@ -70,9 +70,7 @@ function streamRecording(video, original, fallback) {
     fallback();
   }
   video.addEventListener('error', failed, {signal});
-  if (video.canPlayType('application/vnd.apple.mpegurl')) {
-    video.src = playlist;
-  } else if (window.MediaSource?.isTypeSupported(mime)) {
+  if (window.MediaSource?.isTypeSupported(mime)) {
     const source = new MediaSource();
     async function read(url) {
       const response = await fetch(url, {signal, credentials:'omit'});
@@ -118,6 +116,9 @@ function streamRecording(video, original, fallback) {
     }
     source.addEventListener('sourceopen', () => start().catch(failed), {once:true, signal});
     video.src = objectUrl = URL.createObjectURL(source);
+  } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+    video.crossOrigin = 'anonymous';
+    video.src = playlist;
   } else {
     failed();
   }
@@ -337,6 +338,7 @@ function boot(data) {
     video.setAttribute('aria-label', d.title + ' · ' + platformName(d));
     video.poster = still(d);
     function playCompact() {
+      video.removeAttribute('crossorigin');
       video.addEventListener('error', () => {
         if (video.isConnected) video.replaceWith(youtubePlayer(d));
       }, {once:true});
