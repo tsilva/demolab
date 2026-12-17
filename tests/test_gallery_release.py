@@ -1,5 +1,6 @@
 """Use the real gallery from the CI build, with a disposable deployment tree."""
 from hashlib import sha256
+from io import BytesIO
 import json
 from pathlib import Path
 import re
@@ -36,7 +37,7 @@ class GalleryRelease(unittest.TestCase):
         originals = recordings.originals()
         self.assertEqual(len(routes), len(records))
         by_path = {}
-        masters = {f'hero/{slug}.{s["release"]}.mp4':s for slug,s in originals.items()}
+        masters = {f'hero/{s.get("asset", slug)}.{s["release"]}.mp4':s for slug,s in originals.items()}
         for record in records:
             key = record["key"]
             name = key.split("/", 2)[2]
@@ -122,9 +123,31 @@ class GalleryRelease(unittest.TestCase):
         run = json.loads(Path("dist/catalog.json").read_bytes())[0]
         source = recordings.originals()[run["id"]]
         for patch in [dict(size=0), dict(size=512_000_001), dict(release="../unknown"),
-                      dict(sha256="invalid"), dict(resolution="1×1")]:
+                      dict(sha256="invalid"), dict(resolution="1×1"), dict(asset="../other"), dict(asset="wrong")]:
             with self.assertRaisesRegex(ValueError, "Invalid original"):
                 recordings.metadata(run, source | patch)
         (self.root / (run["id"] + ".mp4")).write_bytes(b"bad")
         with self.assertRaisesRegex(ValueError, "Changed original"):
             recordings.preview(self.root, self.root, run)
+
+    def test_preview_selects_release_asset_without_replacing_old_mp4(self):
+        slug = "demo"
+        data = b"\0\0\0\x08moov\0\0\0\x0bmdatnew"
+        source = dict(asset="demo-faststart", release="recordings-2026-12-17", resolution="3840×2160",
+                      size=len(data), sha256=sha256(data).hexdigest())
+        run = dict(id=slug, resolution=source["resolution"])
+        run["original"] = recordings.metadata(run, source)
+        (self.root / "demo.mp4").write_bytes(b"old")
+        (self.root / "demo-faststart.mp4").write_bytes(data)
+        (self.root / "hero").mkdir()
+        recordings.preview(self.root, self.root, run)
+        self.assertTrue(run["original"]["local"])
+        self.assertEqual((self.root / "hero/demo-faststart.recordings-2026-12-17.mp4").read_bytes(), data)
+        self.assertEqual((self.root / "demo.mp4").read_bytes(), b"old")
+
+    def test_faststart_rejects_late_indexes_and_fragmented_or_truncated_media(self):
+        index, media, fragment = (b"\0\0\0\x08"+kind for kind in (b"moov", b"mdat", b"moof"))
+        for data in (media + index, index + fragment + media, index + media[:-1],
+                     index + b"\0\0\0\x00mdat", index):
+            with self.assertRaises(ValueError):
+                recordings.check_faststart(BytesIO(data), len(data))

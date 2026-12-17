@@ -347,7 +347,8 @@ test('one direct original MP4 per recording', () => {
   for (const d of catalog) {
     const source = sources[d.id];
     assert.equal(source.resolution, d.resolution);
-    assert.deepEqual(d.original, {path:'hero/' + d.id + '.' + source.release + '.mp4',
+    if (d.resolution === '3840×2160') assert.equal(source.asset, d.id + '-faststart');
+    assert.deepEqual(d.original, {path:'hero/' + (source.asset ?? d.id) + '.' + source.release + '.mp4',
       sha256:source.sha256, size:source.size});
     assert.ok(!fs.existsSync('dist/' + d.original.path));
   }

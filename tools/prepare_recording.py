@@ -18,7 +18,7 @@ def stream_hashes(path):
 def prepare(run, capture, release, directory):
     slug = run["id"]
     directory.mkdir(exist_ok=True, parents=True)
-    target = directory / (slug + ".mp4")
+    target = directory / (slug + "-faststart.mp4")
     with tempfile.TemporaryDirectory(dir=directory) as tmp:
         video = Path(tmp) / target.name
         subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", capture,
@@ -35,8 +35,9 @@ def prepare(run, capture, release, directory):
             raise ValueError("Recording duration differs from catalog")
         resolution = f'{tracks[0]["width"]}×{tracks[0]["height"]}'
         with video.open("rb") as stream:
-            source = dict(release=release, resolution=resolution, size=video.stat().st_size,
-                          sha256=file_digest(stream, "sha256").hexdigest())
+            recordings.check_faststart(stream, video.stat().st_size)
+            source = dict(release=release, asset=target.stem, resolution=resolution,
+                          sha256=file_digest(stream, "sha256").hexdigest(), size=video.stat().st_size)
         recordings.metadata(run, source)
         target.hardlink_to(video)  # Fail if the destination already exists.
         return {slug: source}

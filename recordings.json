@@ -7,9 +7,10 @@
   },
   "deep-signal": {
     "release": "recordings-2026-12-17",
+    "asset": "deep-signal-faststart",
     "resolution": "3840×2160",
-    "sha256": "17c520b2a72fe40192c4d13a25f30fe5e826770983c1c5bd8e79d6f5b8475a4f",
-    "size": 465728265
+    "sha256": "c2c1265983e1a4817298958ee0106ff29477b33a259819b6688e7b2f523c7495",
+    "size": 465777635
   },
   "gunas-astra": {
     "release": "recordings-2026-12-17",
@@ -109,9 +110,10 @@
   },
   "syzygy": {
     "release": "recordings-2026-12-17",
+    "asset": "syzygy-faststart",
     "resolution": "3840×2160",
-    "sha256": "d435771df6b2e59b6c0638ad157283b824858111e0f7c08c171473bc2e30d4ab",
-    "size": 456375654
+    "sha256": "41fee42265e89196af1b929d322866588dd7fc8cf6ff7b6b5ad8da48465ef763",
+    "size": 456425024
   },
   "tidal": {
     "release": "recordings-2026-12-17",
@@ -121,8 +123,9 @@
   },
   "umbra": {
     "release": "recordings-2026-12-17",
+    "asset": "umbra-faststart",
     "resolution": "3840×2160",
-    "sha256": "14cd34a9bd4339a40d608999e7ef515ce0d35b70cac0747ced222c45b7a8a6f0",
-    "size": 277525669
+    "sha256": "b35dff3a5f6123674d5528ce37e525ab3d311b676a70fe693b69114e93bce9a9",
+    "size": 277556019
   }
 }

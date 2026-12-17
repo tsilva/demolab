@@ -19,8 +19,10 @@ release without a build, promotion or purge.
    the bytes. Legacy asset paths redirect without caching the redirect.
    The [upload Worker](https://github.com/tsilva/.github/blob/94372a45d5bd31001d942b05a3b75ced9cc07a52/.github/actions/publish-r2-assets/demolab-worker.mjs)
    accepts ordinary uploads up to 16 MiB. For original MP4s, the manifest
-   specifies a key ending in `hero/<slug>.recordings-YYYY-MM-DD.mp4`, the
-   size and SHA-256. The authenticated Worker imports missing files directly
+   specifies a key ending in `hero/<asset>.recordings-YYYY-MM-DD.mp4`, the
+   size and SHA-256. The asset name defaults to the run slug. New captures use
+   `<slug>-faststart` to preserve older URLs and put the complete index first.
+   The authenticated Worker imports missing files directly
    from the corresponding [public recording release](catalog.md#full-recordings)
    into R2 with a conditional write and checksum validation. This keeps
    video bytes out of the Actions handoff and Vercel. The browser requests
