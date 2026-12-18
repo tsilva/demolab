@@ -12,7 +12,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/broker-prebuilt.yml@c4722f5e48de8b4434807410919096158648ab5c
+    uses: tsilva/.github/.github/workflows/broker-prebuilt.yml@389fdcbf248639fb71b755cd9badeb068f746e0f
     with:
       project_id: prj_3T713jAgRc802y77tKcbM7o8SQZ8
       project_name: demolab
@@ -59,7 +59,7 @@ jobs:
           DIGEST: ${{ needs.stage.outputs.manifest }}
         run: python3 -B .github/scripts/verify_public.py
       - name: Require the successful cache preflight for this attempt
-        uses: tsilva/.github/.github/actions/release-audit@c4722f5e48de8b4434807410919096158648ab5c
+        uses: tsilva/.github/.github/actions/release-audit@389fdcbf248639fb71b755cd9badeb068f746e0f
         with:
           mode: cache-gate
       - name: Require an exact full publication and independent manifest
@@ -87,7 +87,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/vercel-fleet.yml@c4722f5e48de8b4434807410919096158648ab5c
+    uses: tsilva/.github/.github/workflows/vercel-fleet.yml@389fdcbf248639fb71b755cd9badeb068f746e0f
     with:
       operation: promote
       deployment: ${{ needs.stage.outputs.staged_deployment }}
@@ -118,7 +118,7 @@ jobs:
       contents: read
       actions: read
     steps:
-      - uses: tsilva/.github/.github/actions/release-audit/verify@c4722f5e48de8b4434807410919096158648ab5c
+      - uses: tsilva/.github/.github/actions/release-audit/verify@389fdcbf248639fb71b755cd9badeb068f746e0f
         with:
           shared-browser: true
           framework: static
