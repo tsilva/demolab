@@ -100,14 +100,8 @@ Run `npm test`, then `python3 -B -m unittest discover -s tests` and
 Check [the workflow](../.github/workflows/production-delivery.yml) and
 the [catalog requirements](catalog.md) before changing any download.
 
-## Early Hints and cache warming
+## Early Hints
 
 Keep the public asset origin in the HTML response’s preconnect `Link` header.
-Cloudflare can send it in an HTTP 103 response while the page loads. A warm
+Cloudflare can send it in an HTTP 103 response while the page loads. A cached
 response may arrive first.
-
-The separate **Warm public HTML** workflow checks the exact promotion and purge
-before warming the homepage and all published demo pages in the release catalog.
-The existing catalog and manifest checks remain required. It verifies HTML cache
-hits and the expected release. A failure is reported separately from delivery.
-Other Cloudflare locations may still be cold.
