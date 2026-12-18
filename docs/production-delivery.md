@@ -48,7 +48,10 @@ release without a build, promotion or purge.
    requirement so other paths, redirects and errors stay uncached.
    Only anonymous HTTPS GET and HEAD requests qualify. Queries, cookies,
    authorization, ranges and framework variants bypass the cache. Demo
-   paths also exclude Origin, prefetch and forwarding override headers.
+   paths also exclude Origin and forwarding override headers. Anonymous
+   GET requests with `Sec-Purpose: prefetch` can reuse warm HTML. A legacy
+   `Purpose` header alone still bypasses the demo page cache. Cloudflare
+   can refuse a cold prefetch with HTTP 503 without contacting the origin.
    The homepage sends `CDN-Cache-Control: no-store` for any Origin value.
 6. The preflight checks the live policy and warms the previous release.
    After alias confirmation the isolated workflow purges the hostname
