@@ -37,6 +37,7 @@ class GalleryRelease(unittest.TestCase):
         details = routes.pop()
         self.assertIs(details["continue"], True)
         self.assertEqual(details["headers"], {
+            "Link": f"<{CDN}>; rel=preconnect",
             "Cloudflare-CDN-Cache-Control": "public, max-age=86400",
             "Cache-Control": "public, max-age=0, must-revalidate",
         })
@@ -113,6 +114,7 @@ class GalleryRelease(unittest.TestCase):
                 for header in rule["headers"]:
                     self.assertNotIn(header["key"], headers)
                     headers[header["key"]] = header["value"]
+            self.assertEqual(headers.pop("Link"), f"<{CDN}>; rel=preconnect")
             self.assertEqual(headers.pop("Cache-Control"), "public, max-age=0, must-revalidate")
             self.assertEqual(headers, {"CDN-Cache-Control": "no-store"} if present else
                              {"Cloudflare-CDN-Cache-Control": "public, max-age=86400"})

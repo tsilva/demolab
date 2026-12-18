@@ -137,7 +137,8 @@ def package(output, assets, release):
     # Opt in only generated canonical pages. Browsers must revalidate after a purge.
     details = {
         "src": "^(" + "|".join(paths) + ")$",
-        "headers": {"Cloudflare-CDN-Cache-Control": "public, max-age=86400",
+        "headers": {"Link": f"<{CDN}>; rel=preconnect",
+                    "Cloudflare-CDN-Cache-Control": "public, max-age=86400",
                     "Cache-Control": "public, max-age=0, must-revalidate"},
         "continue": True,
     }
