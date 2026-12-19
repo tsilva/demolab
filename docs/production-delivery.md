@@ -60,6 +60,10 @@ release without a build, promotion or purge.
    `assets-demolab.tsilva.eu` hostname retains its one-year immutable
    cache entries. Keep the purge workflow pinned to the exact revision
    authorized by the OIDC trust when updating the cache verifier.
+   The cache probe waits up to 20 minutes for the matching promotion and
+   purge. Its 27-minute job limit also covers setup and replacement checks.
+   The separate browser job starts after the purge succeeds and independently
+   verifies the release evidence before checking the page and its assets.
 7. Live checks prefer a homepage hit at the original edge before expiry.
    If routing changes completely, both browser contexts must see the
    promoted release in two consecutive rounds before expiry. This verifies

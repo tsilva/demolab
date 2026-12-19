@@ -112,6 +112,8 @@ jobs:
     uses: tsilva/.github/.github/workflows/refresh-demolab.yml@1a542d746fd5040cb46967e908fb375451a2da38
 
   verify-pages:
+    # Exclude staging and promotion queues from the browser's verification time.
+    needs: refresh-pages
     runs-on: ubuntu-24.04
     timeout-minutes: 9
     permissions:

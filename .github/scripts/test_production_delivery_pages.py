@@ -1,4 +1,5 @@
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from verify_pages import SITE, verify
@@ -24,6 +25,13 @@ class PageChecks(unittest.TestCase):
                 return {"cf-cache-status": bypass}, ""
             return headers or self.hit, page or self.page
         return read
+
+    def test_browser_wait_starts_after_purge_and_checks_release_identity(self):
+        workflow = (Path(__file__).resolve().parents[1] / "workflows/prebuilt-delivery.yml").read_text()
+        job = workflow.split("\n  verify-pages:\n", 1)[1]
+        self.assertRegex(job, r"(?m)^    needs: refresh-pages$")
+        self.assertRegex(job, r"(?m)^          wait-for-purge: true$")
+        self.assertNotIn("id-token: write", job)
 
     def test_require_the_promoted_release_and_matching_page(self):
         verify(self.reader(), "123")
