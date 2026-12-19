@@ -6,6 +6,12 @@
   <!-- repo-tagline:end -->
 </p>
 
+<p align="center">
+  <a href="https://github.com/tsilva/demolab/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/tsilva/demolab/ci.yml?branch=main&amp;label=CI" alt="CI workflow status on main" /></a>
+  <a href="https://github.com/tsilva/demolab/actions/workflows/production-delivery.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/tsilva/demolab/production-delivery.yml?branch=main&amp;label=Deploy" alt="Production delivery workflow status on main" /></a>
+  <a href="https://github.com/tsilva/demolab/blob/main/docs/catalog.md"><img src="https://img.shields.io/badge/Node.js-26-blue" alt="Node.js 26" /></a>
+</p>
+
 What can a model fit into a 64K executable? [Explore DemoLab](https://demolab.tsilva.eu/) to compare demos built from the same brief, from Apple Silicon to the Atari 2600. Select a demo to see its prompt, build chart, cost and executable size.
 
 **The recordings contain flashing lights and rapid movement.**
