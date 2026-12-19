@@ -38,7 +38,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/cache-contract.yml@133612191c1ccd68071caf498946980145e335ff
+    uses: tsilva/.github/.github/workflows/cache-contract.yml@7ecf2d497ee1b993c081c85fd1d7f5cafaa22e97
     with:
       audit: ${{ github.event_name == 'schedule' || inputs.cache_audit == true }}
 
@@ -56,7 +56,7 @@ jobs:
         github.event.workflow_run.path == '.github/workflows/ci.yml' &&
         github.event.workflow_run.repository.id == github.repository_id &&
         github.event.workflow_run.head_repository.id == github.repository_id))
-    # Reviewed broker for the local release adapter: vercel-fleet.yml@133612191c1ccd68071caf498946980145e335ff
+    # Reviewed broker for the local release adapter: vercel-fleet.yml@7ecf2d497ee1b993c081c85fd1d7f5cafaa22e97
     uses: ./.github/workflows/prebuilt-delivery.yml
     permissions:
       contents: read
