@@ -311,3 +311,7 @@ h1:has(.chrome)::after{left:80%;top:90%;animation-delay:-2.3s}
   :is(.strip,.reel) button{transition:none}
   :is(.strip,.reel) button:hover{translate:none}
 }
+
+#analytics{display:block;margin:1.5rem auto 2rem;color:var(--dim);font-size:.875rem;text-decoration:underline;text-underline-offset:.2em}
+#analytics[hidden]{display:none}
+#analytics:hover{color:var(--green)}

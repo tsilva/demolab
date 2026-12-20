@@ -2,6 +2,8 @@
 import argparse
 from hashlib import sha256
 import json
+import os
+import subprocess
 from pathlib import Path
 import re
 import shutil
@@ -31,7 +33,21 @@ def encode(value):
     return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
 
 
-def package(output, assets, release):
+def browser_monitoring():
+    """Both publishing jobs run this step against the same approved commit."""
+    root = Path(__file__).resolve().parents[1]
+    require(re.fullmatch(r"[a-f0-9]{40}", os.environ.get("GITHUB_SHA", "")), "Missing commit")
+    # The independent gallery job starts from a clean checkout without node_modules.
+    env = {key: os.environ[key] for key in ("HOME", "PATH", "GITHUB_SHA")}
+    subprocess.run(["npm", "ci", "--ignore-scripts", "--min-release-age=1", "--no-audit",
+                    "--no-fund", "--include=dev"], cwd=root, env=env, check=True,
+                   stdout=subprocess.DEVNULL)
+    script = subprocess.check_output(["node", "tools/monitoring.mjs"], cwd=root, env=env)
+    require(env["GITHUB_SHA"].encode() in script, "Missing monitoring release")
+    return script + b"\n"
+
+
+def package(output, assets, release, *, monitoring=b""):
     """Work only on a disposable Vercel build output, never the source gallery."""
     require(re.fullmatch(r"gha-[1-9]\d*-[1-9]\d*", release), "Invalid release")
     root = output / "static"
@@ -102,6 +118,8 @@ def package(output, assets, release):
     for name in ENTRY:
         data = (root / name).read_bytes()
         original[name] = sha256(data).hexdigest()[:16]
+        if name == "app.js":
+            data = monitoring + data
         add(name, (index if name == "catalog.js" else b"") + data)
     manifest = (encode({"objects": objects}) + "\n").encode()
     require(len(objects) <= 1024 and len(manifest) <= 1024 * 1024, "Publication manifest too large")
@@ -158,4 +176,5 @@ if __name__ == "__main__":
     parser.add_argument("assets", type=Path)
     parser.add_argument("release")
     args = parser.parse_args()
-    print(package(args.output, args.assets, args.release))
+    sdk = browser_monitoring() if os.environ.get("GITHUB_ACTIONS") == "true" else b""
+    print(package(args.output, args.assets, args.release, monitoring=sdk))

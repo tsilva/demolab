@@ -18,7 +18,7 @@
     {"source": "/(.*)", "headers": [
       {"key": "Referrer-Policy", "value": "strict-origin-when-cross-origin"},
       {"key": "X-Content-Type-Options", "value": "nosniff"},
-      {"key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' https://assets-demolab.tsilva.eu https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; style-src 'self' https://assets-demolab.tsilva.eu; img-src 'self' https://assets-demolab.tsilva.eu; media-src 'self' https://assets-demolab.tsilva.eu; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"}
+      {"key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' https://assets-demolab.tsilva.eu https://www.googletagmanager.com/gtag/js https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; style-src 'self' https://assets-demolab.tsilva.eu; img-src 'self' https://assets-demolab.tsilva.eu https://*.google-analytics.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.ingest.de.sentry.io; media-src 'self' https://assets-demolab.tsilva.eu; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"}
     ]}
   ]
 }

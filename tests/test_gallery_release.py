@@ -18,7 +18,7 @@ class GalleryRelease(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
 
-    def build(self, label, mutate=None):
+    def build(self, label, mutate=None, *, monitoring=b""):
         output = self.root / label / "output"
         static = output / "static"
         shutil.copytree("dist", static)
@@ -28,7 +28,7 @@ class GalleryRelease(unittest.TestCase):
                   for f in static.rglob("*") if f.is_file() and not f.is_symlink()}
         (output / "config.json").write_text('{"version":3,"routes":[{"handle":"filesystem"}]}')
         directory = output.parent / "public"
-        digest = package(output, directory, f"gha-{label}-1")
+        digest = package(output, directory, f"gha-{label}-1", monitoring=monitoring)
         raw = (directory / "publication.json").read_bytes()
         self.assertEqual(sha256(raw).hexdigest(), digest)
         records = json.loads(raw)["objects"]
@@ -65,7 +65,10 @@ class GalleryRelease(unittest.TestCase):
                 data = (directory / key).read_bytes()
                 checksum = sha256(data).hexdigest()
                 self.assertEqual(record["size"], len(data))
-                if name != "catalog.js":
+                if name == "app.js":
+                    self.assertTrue(data.startswith(monitoring))
+                    self.assertEqual(sha256(data[len(monitoring):]).hexdigest(), before[name])
+                elif name != "catalog.js":
                     self.assertEqual(checksum, before[name])
             if name.endswith(".full.mp4"):
                 self.assertEqual(record["contentType"], "video/mp4")
@@ -98,6 +101,12 @@ class GalleryRelease(unittest.TestCase):
             for name in ("style.css", "catalog.js", "app.js", "hero.js", "mark.svg"):
                 self.assertIn('"' + by_path[name] + '"', html)
         return digest, by_path
+
+    def test_monitoring_is_part_of_the_application_digest(self):
+        _, plain = self.build("501")
+        _, enabled = self.build("502", monitoring=b"/* browser SDK */\n")
+        self.assertNotEqual(plain.pop("app.js"), enabled.pop("app.js"))
+        self.assertEqual(plain, enabled)
 
     def test_homepage_only_caches_the_variant_covered_by_the_url_purge(self):
         rules = json.loads(Path("vercel.json").read_text())["headers"]

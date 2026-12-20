@@ -265,6 +265,11 @@ def build(masters=None):
     # A previous visit may have cached scripts beyond the lifetime of the HTML.
     index = OUT/'index.html'
     html = index.read_text()
+    # The gallery publisher accepts only the registered JavaScript entry names.
+    telemetry = OUT / 'telemetry.js'
+    app = OUT / 'app.js'
+    app.write_bytes(b"'use strict';\n" + telemetry.read_bytes() + b'\n' + app.read_bytes())
+    telemetry.unlink()
     for asset in ('style.css', 'catalog.js', 'hero.js', 'app.js'):
         version = sha256((OUT/asset).read_bytes()).hexdigest()[:16]
         html = html.replace(f'"{asset}"', f'"{asset}?v={version}"')

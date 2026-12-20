@@ -109,3 +109,26 @@ the [catalog requirements](catalog.md) before changing any download.
 Keep the public asset origin in the HTML response’s preconnect `Link` header.
 Cloudflare can send it in an HTTP 103 response while the page loads. A cached
 response may arrive first.
+
+## Browser telemetry
+
+The gallery and each demo page load the same content-addressed `app.js` on the
+public CDN. The build includes telemetry in that registered entry. The gallery's GA4 web tag is public Config
+in `site/telemetry.js`. It loads only on the canonical HTTPS origin after the
+visitor opts in. The footer control revokes the choice. A page view uses the
+canonical URL without query parameters, fragments or referrer. Keep enhanced
+measurement off for this stream. Both integrations respect Do Not Track and
+Global Privacy Control.
+
+The Sentry browser DSN is public Config in `tools/monitoring.mjs` for the
+DemoLab project. Both GitHub Actions packaging jobs use the same locked
+dependencies, bundle the browser SDK with the exact commit as its release
+and prepend it to the app before hashing the public files. The browser
+reports production errors without request details, user data or breadcrumbs.
+No Sentry upload token is needed. Keep both public settings separate from
+private configuration. Verify that both manifests match and check ingestion
+on the production host after promotion.
+
+Run `npm ci --ignore-scripts`, `npm test` and
+`python3 -B -m unittest discover -s tests -p test_gallery_release.py` to
+exercise consent, the SDK with synthetic settings and immutable publication.
