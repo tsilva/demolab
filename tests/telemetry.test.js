@@ -52,18 +52,29 @@ test('opt-in queues one canonical view, and withdrawal disables this and future 
   assert.equal(tag.pathname, '/gtag/js');
   const disabled = 'ga-disable-' + tag.searchParams.get('id');
   assert.equal(window[disabled], false);
-  assert.equal(window.dataLayer[2][2].send_page_view, false);
-  assert.equal(window.dataLayer[3][1], 'page_view');
-  assert.equal(window.dataLayer[3][2].page_location, canonical);
-  assert.equal(window.dataLayer[3][2].page_referrer, '');
-  assert.equal(open({storage}).scripts.length, 1);
+  function verifySingleView(layer) {
+    const configs = layer.filter(args => args[0] === 'config');
+    assert.equal(configs.length, 1);
+    const [, stream, options] = configs[0];
+    assert.equal(stream, tag.searchParams.get('id'));
+    assert.equal(options.send_page_view, true);
+    assert.equal(options.page_location, canonical);
+    assert.equal(options.page_referrer, '');
+    assert.equal(options.allow_google_signals, false);
+    assert.equal(options.allow_ad_personalization_signals, false);
+    assert.equal(layer.some(args => args[0] === 'event' && args[1] === 'page_view'), false);
+  }
+  verifySingleView(window.dataLayer);
+  const next = open({storage});
+  assert.equal(next.scripts.length, 1);
+  verifySingleView(next.window.dataLayer);
   control.click();
   assert.equal(window[disabled], true);
   assert.equal(window.dataLayer.at(-1)[2].analytics_storage, 'denied');
   assert.equal(open({storage}).scripts.length, 0);
   control.click();
   assert.equal(scripts.length, 1);
-  assert.equal(window.dataLayer.filter(args => args[1] === 'page_view').length, 1);
+  verifySingleView(window.dataLayer);
 });
 
 test('storage failure keeps analytics off until a per-page opt-in', () => {

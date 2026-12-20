@@ -36,11 +36,11 @@
       ad_user_data: 'denied', ad_personalization: 'denied'
     });
     window.gtag('js', new Date());
+    // Each gallery URL is a full document. Let the tag send its one initial view.
     window.gtag('config', measurementId, {
-      ...page, send_page_view: false, allow_google_signals: false,
+      ...page, send_page_view: true, allow_google_signals: false,
       allow_ad_personalization_signals: false
     });
-    window.gtag('event', 'page_view', {...page, send_to: measurementId});
     const script = document.createElement('script');
     script.async = true;
     script.referrerPolicy = 'no-referrer';

@@ -115,8 +115,11 @@ response may arrive first.
 The gallery and each demo page load the same content-addressed `app.js` on the
 public CDN. The build includes telemetry in that registered entry. The gallery's GA4 web tag is public Config
 in `site/telemetry.js`. It loads only on the canonical HTTPS origin after the
-visitor opts in. The footer control revokes the choice. A page view uses the
-canonical URL without query parameters, fragments or referrer. Keep enhanced
+visitor opts in. The footer control revokes the choice. Each full page load
+uses the Google tag's initial configuration to send one view for the canonical
+URL without query parameters, fragments or referrer. Do not send a second
+manual page view. When testing with consent, check the collection requests
+after at least ten seconds on both the gallery and a demo page. Keep enhanced
 measurement off for this stream. Both integrations respect Do Not Track and
 Global Privacy Control.
 
