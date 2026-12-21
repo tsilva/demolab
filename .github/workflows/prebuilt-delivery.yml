@@ -26,7 +26,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: tsilva/.github/.github/workflows/static-gallery.yml@94372a45d5bd31001d942b05a3b75ced9cc07a52
+    uses: tsilva/.github/.github/workflows/static-gallery.yml@beae38ffe76fc4029b65005bdca7196f78a70de1
     with:
       full-handoff: ${{ inputs.full-handoff }}
 
