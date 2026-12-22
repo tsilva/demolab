@@ -27,7 +27,7 @@ jobs:
       receipt: ${{ steps.store.outputs.receipt }}
     steps:
       - id: handoff
-        uses: tsilva/.github/.github/actions/gallery-handoff@d95577b3888478aa5d2fd8e8ddc187066f6273ce
+        uses: tsilva/.github/.github/actions/gallery-handoff@e7832a2bc5ea79017e7bd51fa776a5fdfdc9ac7b
       - id: store
         uses: tsilva/.github/.github/actions/publish-r2-assets@e7832a2bc5ea79017e7bd51fa776a5fdfdc9ac7b
         with:
