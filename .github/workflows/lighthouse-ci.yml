@@ -8,7 +8,7 @@ permissions:
   actions: read
 jobs:
   audit:
-    uses: tsilva/.github/.github/workflows/daily-lighthouse.yml@d95577b3888478aa5d2fd8e8ddc187066f6273ce
+    uses: tsilva/.github/.github/workflows/daily-lighthouse.yml@c73183789a39ae9cb2543ae5c3059c8cbe64121a
     with:
       url: https://demolab.tsilva.eu/
       shared-browser: true
