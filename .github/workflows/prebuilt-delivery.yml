@@ -12,7 +12,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/broker-prebuilt.yml@49a12c42579682db8ed2978388d6a6cb8c3405f5
+    uses: tsilva/.github/.github/workflows/broker-prebuilt.yml@e7832a2bc5ea79017e7bd51fa776a5fdfdc9ac7b
     with:
       project_id: prj_3T713jAgRc802y77tKcbM7o8SQZ8
       project_name: demolab
@@ -26,7 +26,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: tsilva/.github/.github/workflows/static-gallery.yml@94372a45d5bd31001d942b05a3b75ced9cc07a52
+    uses: tsilva/.github/.github/workflows/static-gallery.yml@e7832a2bc5ea79017e7bd51fa776a5fdfdc9ac7b
     with:
       full-handoff: ${{ inputs.full-handoff }}
 
@@ -88,7 +88,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/vercel-fleet.yml@49a12c42579682db8ed2978388d6a6cb8c3405f5
+    uses: tsilva/.github/.github/workflows/vercel-fleet.yml@e7832a2bc5ea79017e7bd51fa776a5fdfdc9ac7b
     with:
       operation: stage
       package: ${{ needs.stage.outputs.package }}
@@ -102,7 +102,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/vercel-fleet.yml@49a12c42579682db8ed2978388d6a6cb8c3405f5
+    uses: tsilva/.github/.github/workflows/vercel-fleet.yml@e7832a2bc5ea79017e7bd51fa776a5fdfdc9ac7b
     with:
       operation: promote
       deployment: ${{ needs.verified-stage.outputs.deployment }}
