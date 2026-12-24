@@ -1,8 +1,8 @@
-| Generate the six fields before transposing eight pixels at once.
+| Transpose eight pixels at once. Turbo defers the last three fields.
 | The sound lookup and Copper areas are scratch until playback starts.
 init:
  bsr generate
- | Generate the lane masks in temporary space after the range decoder finishes.
+ | Expand each possible pixel into eight lanes for the bitplane conversion.
  lea transpose,a0
  moveq #0,d0
 1:
@@ -36,6 +36,13 @@ nextfield:
  lea -1(a1),a3
 6:
  move.b -(a3),(a1)+
+.ifdef TURBO
+ move.l a1,d0
+ and.w #63,d0
+ bne.s 4f
+ bsr pollgfx
+4:
+.endif
  cmpa.l a4,a1
  blo 6b
  bra 7f
@@ -53,6 +60,13 @@ braidcopy:
  add.b #192,d0
 9:
  move.b d0,(a1)+
+.ifdef TURBO
+ move.l a1,d0
+ and.w #31,d0
+ bne.s 4f
+ bsr pollgfx
+4:
+.endif
  cmpa.l a4,a1
  blo 8b
 7:
@@ -80,6 +94,10 @@ braidcopy:
  lsr.w #8,d2
  move.b d2,(a5)+
  lea 4*PLANE(a3),a4
+.ifdef TURBO
+ cmp.w #1,d7
+ beq.s 5f
+.endif
  move.b d3,(a4)
  lsr.w #8,d3
  move.b d3,-PLANE(a4)
@@ -87,8 +105,26 @@ braidcopy:
  move.b d3,-2*PLANE(a4)
  lsr.w #8,d3
  move.b d3,-3*PLANE(a4)
+.ifdef TURBO
+5:
+ move.w d6,d1
+ and.w #15,d1
+ bne.s 6f
+ bsr pollgfx
+6:
+.endif
  dbra d6,8b
  adda.l #7*PLANE,a5
  adda.l #IMG,a0
+.ifdef TURBO
+ | Initial call handles fields 0..2. Later calls handle one field each.
+ cmp.w #2,d7
+ bls.s 1f
+ subq.w #1,d7
+ cmp.w #2,d7
+ bne nextfield
+1:
+.else
  dbra d7,nextfield
+.endif
  rts

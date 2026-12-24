@@ -13,6 +13,44 @@
 .equ window,model+3584
 levels: .incbin "compact/vol.bin"
 .balign 2
+.ifdef TURBO
+.equ lookup,pcm+398336
+| D2 selects the low or high context nibble. Index the chosen table
+| with the low state byte. Return symbol in D1 and update state D6.
+unans:
+ moveq #0,d1
+ move.b d4,d1
+ move.b 0(a4,d1.w),d1
+ lsr.w d2,d1
+ and.w #15,d1
+ lsl.w #8,d1
+ move.b d6,d1
+ move.l (a1,d1.w*4),d1
+ lsr.l #8,d6
+ moveq #0,d0
+ move.w d1,d0
+ mulu.l d0,d6
+ swap d1
+ moveq #0,d0
+ move.b d1,d0
+ add.l d0,d6
+ lsr.w #8,d1
+ bra.s norm
+take:
+ moveq #1,d0
+ lsl.l d2,d0
+ subq.l #1,d0
+ and.l d6,d0
+ lsr.l d2,d6
+norm:
+ cmp.l #65536,d6
+ bhs.s 2f
+ lsl.l #8,d6
+ move.b (a0)+,d6
+ bra.s norm
+2:
+ rts
+.endif
 decode_music:
  move.l sp,host
  lea pcm-320,sp
@@ -95,6 +133,9 @@ trig:
 1:
  clr.l (a1)+
  dbra d0,1b
+.ifdef TURBO
+.include "turbo/stream.s"
+.else
  lea tape,a0
  move.l (a0)+,d6
  moveq #-1,d7
@@ -206,6 +247,7 @@ skipbin:
  bsr checkpoint
 3:
  dbra d5,2b
+.endif
  cmpa.l #pcm+100352,a5
  bls.s 2f
  cmpa.l #pcm+313344,a5
@@ -243,6 +285,9 @@ pause:
 yield:
  move.l host(pc),sp
  rts
+.ifdef TURBO
+.include "turbo/jobs.s"
+.else
 refill:
  tst.l resume
  beq.s 1b
@@ -250,9 +295,11 @@ refill:
  move.l resume(pc),sp
  movem.l (sp)+,d0-d7/a0-a6
  rts
+.endif
 host: .long 0
 resume: .long 0
 blocks: .word 0
+.ifndef TURBO
 split:
  move.w d1,d0
  ext.l d0
@@ -270,6 +317,7 @@ mix:
  move.b d0,(a5)+
  rts
 
+.endif
 | Paula reloads a 96 KiB page on its own. Set the following address
 | well before each page boundary, in the same VBlank as the video update.
 prefill:

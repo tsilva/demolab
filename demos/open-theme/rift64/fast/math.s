@@ -1,6 +1,10 @@
 | Reuse the unfilled bitplanes for interpolated functions. Preserve the
 | polynomial cosine for the audio tables so every sample stays identical.
+.ifdef TURBO
+.equ waves,fields+4*IMG+40000
+.else
 .equ waves,fields
+.endif
 .equ logs,waves+4096*4+4
 .equ angles,logs+1024*4+4
 warm:

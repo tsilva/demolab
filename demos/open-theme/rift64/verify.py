@@ -14,7 +14,7 @@ REFERENCE = "07e402929cfda922ffece70b354d7b2bc05a0a7b8e4fdfedc7784d6be8e2bd37"
 PAULA = "f71c532dca38d1deb6dde3871229734056d8aca6fd9264f8b27745721686e450"
 
 
-def check_pixels(video, start, fps=None):
+def check_pixels(video, start, fps=None, limit=30):
     stride = 360 * 287 * 3
     digest = hashlib.sha256()
     first_visible = None
@@ -34,11 +34,11 @@ def check_pixels(video, start, fps=None):
         print(
             f"Tick zero at {start / fps:.3f}s, first visible frame at {first_visible / fps:.3f}s"
         )
-        if first_visible / fps >= 30:
-            raise ValueError("Cold boot took at least 30 seconds")
+        if first_visible / fps >= limit:
+            raise ValueError(f"Cold boot took at least {limit} seconds")
 
 
-def verify(folder, silent=False, click=None, video=None, fast=False):
+def verify(folder, silent=False, click=None, video=None, fast=False, turbo=False):
     log = (folder / "log").read_text(errors="replace")
     for option in (
         "CPU=68020, FPU=0",
@@ -85,14 +85,14 @@ def verify(folder, silent=False, click=None, video=None, fast=False):
         assert 1000 < peak < 32767 and max(map(abs, sounds[-20000:])) < 200
     print("All 2150 PAL ticks, peak PCM", peak)
     fps = None
-    if fast:
+    if fast or turbo:
         fps = float(re.search(r"^AV ([0-9.]+)", log, re.M)[1])
         pcm = (data / "paula.raw").read_bytes()
         if hashlib.sha256(pcm).hexdigest() != PAULA:
             raise ValueError("Upcoming Paula samples differ from RIFT64")
         print("All 336128 music samples match RIFT64", PAULA)
     if video:
-        check_pixels(video, start, fps)
+        check_pixels(video, start, fps, 20 if turbo else 30)
         return
     for begin, end in (
         (0, 320),
@@ -121,12 +121,18 @@ if __name__ == "__main__":
     check.add_argument(
         "--video", type=Path, help="check the full 360x287 RGB24 capture"
     )
-    parser.add_argument(
+    edition = parser.add_mutually_exclusive_group()
+    edition.add_argument(
+        "--turbo",
+        action="store_true",
+        help="require a sub-20-second cold boot and check Paula data from FAST_PCM=1",
+    )
+    edition.add_argument(
         "--fast",
         action="store_true",
         help="check cold boot and Paula data from FAST_PCM=1",
     )
     args = parser.parse_args()
-    if args.fast and (args.silent or not args.video):
-        parser.error("--fast requires a music build and --video")
-    verify(args.folder, args.silent, args.click, args.video, args.fast)
+    if (args.fast or args.turbo) and (args.silent or not args.video):
+        parser.error("--fast and --turbo require a music build and --video")
+    verify(args.folder, args.silent, args.click, args.video, args.fast, args.turbo)

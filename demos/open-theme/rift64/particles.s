@@ -12,7 +12,11 @@ particles:
  move.l #0x01000000,0x40(a6)
  clr.w 0x66(a6)
  move.w #208*64+24,0x58(a6)
+.ifdef TURBO
+ add.l #PLANE*2+16*48,d0
+.else
  add.l #PLANE*2+16*48+4,d0
+.endif
  cmp.l #5*PLANE,d0
  blo 1f
  sub.l #5*PLANE,d0

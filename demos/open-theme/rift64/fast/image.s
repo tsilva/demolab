@@ -1,8 +1,11 @@
+.ifndef TURBO
+.equ paintmem,fields
+.endif
 | Decode the three cropped paintings. The predictor works on compact color
 | indices. A per-field remap restores the actual AGA indices before transpose.
 paintings:
  | Precompute the clipped gradients scaled by the model stride.
- lea fields+4096,a0
+ lea paintmem+4096,a0
  move.w #-255,d0
 1:
  move.w d0,d1
@@ -41,22 +44,38 @@ paintings:
  bsr paint
  lea scratch+IMG,a5
  bsr paint
+.ifdef TURBO
+ movem.l d6-d7/a0/a4,painting
+ rts
+painting: .space 16
+.else
  lea scratch+IMG*4,a5
  bra paint
+.endif
 desc: .space 30
 paint:
- lea fields,a1
+ lea paintmem,a1
  move.w #629,d0
 1:
  move.l #0x08000800,(a1)+
+.ifdef TURBO
+ bsr pollgfx
+.endif
  dbra d0,1b
- lea fields,a1
+ lea paintmem,a1
  clr.b 8191(a1)
  lea 8192(a1),a2
  moveq #0,d0
+.ifdef TURBO
+ move.w #287,d1
+1:
+ move.l d0,(a2)+
+ bsr pollgfx
+.else
  move.w #19999,d1
 1:
  move.l d0,(a2)+
+.endif
  dbra d1,1b
  lea 8192+384(a1),a2
  adda.w (a4),a5
@@ -138,12 +157,32 @@ signed:
  move.b d1,(a2)+
  move.b (a3,d1.w),(a5)+
 nextpixel:
+.ifdef TURBO
+ move.w d4,d0
+ and.w #7,d0
+ bne.s 1f
+ bsr pollgfx
+1:
+.endif
  subq.w #1,d4
  bne xline
  move.w #384,d0
  sub.w 2(a4),d0
  adda.w d0,a5
  adda.w d0,a2
+.ifdef TURBO
+ | Recycle two rows after retaining their last predictor row.
+ cmpa.l #paintmem+8192+3*384,a2
+ blo.s 1f
+ lea -384(a2),a2
+ lea -768(a2),a6
+ moveq #95,d0
+2:
+ move.l (a2)+,(a6)+
+ dbra d0,2b
+ move.l a6,a2
+1:
+.endif
  subq.w #1,d5
  bne yline
  lea 10(a4),a4
@@ -178,7 +217,7 @@ nonzero:
  beq.s zero
  neg.w d0
 zero:
- lea fields,a1
+ lea paintmem,a1
  rts
 bit:
  moveq #12,d1

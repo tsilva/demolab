@@ -288,7 +288,7 @@ function boot(data) {
         d.platform === 'Vectrex' ? '<p class="note">Tested in VecX. Load the cartridge and wait for the startup screen to finish.</p>' :
         d.platform === 'Amiga 1200' && d.download?.extension === 'adf' ?
           '<p class="note">Boot the ADF from DF0: in a PAL Amiga 1200 emulator. The demo starts automatically. ' +
-          (d.id === 'rift64' ? 'With 2 MiB of Chip RAM, the first image appeared about 29 seconds after reset in PUAE. ' : '') +
+          (d.id === 'rift64' ? 'RIFT64 Turbo showed its first image 19.35 seconds after reset in PUAE with 2 MiB of Chip RAM. ' : '') +
           'Click the left mouse button to exit.</p>' : '') +
       ports(runs, d) +
       '</aside></div><section class="block"><h2 class="eyebrow">' + (d.brief ? 'Build brief · summarized' : 'Original prompt') +

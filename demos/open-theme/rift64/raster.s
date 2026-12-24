@@ -11,6 +11,15 @@ raster:
  lea sine(pc),a1
 .ifdef COMPACT
  lea shift,a2
+.ifdef TURBO
+ moveq #40,d2
+ cmp.w #3,d0
+ blo.s 1f
+ lea wideshift,a2
+ moveq #48,d2
+1:
+ move.w d2,fetch
+.endif
  lea sections,a3
 .else
  lea shift(pc),a2
@@ -72,7 +81,11 @@ emit:
 1:
  sub.w d1,d2
  neg.w d2
+.ifdef TURBO
+ sub.w fetch(pc),d2
+.else
  sub.w #40,d2
+.endif
  move.w d2,-6(a0)
  move.w d2,-2(a0)
 2:
@@ -95,17 +108,57 @@ emit:
 endlist:
  move.l #0xfffffffe,(a0)
  rts
+.ifdef TURBO
+fetch: .word 0
+.endif
 still:
+.ifdef TURBO
+ lea 16*48(a4),a4
+.else
  lea 16*48+4(a4),a4
+.endif
  move.l a4,imageptr
 .ifdef FAST
  move.l #0x010244ff,(a0)+
 .else
  move.l #0x010200ff,(a0)+
 .endif
+.ifdef TURBO
+ move.l #0x01080000,(a0)+
+ move.l #0x010a0000,(a0)+
+.else
  move.l #0x01080008,(a0)+
  move.l #0x010a0008,(a0)+
+.endif
  bra endlist
+.ifdef TURBO
+| Consecutive rows need only the change in X plus the 8-byte margin.
+.macro straight branch
+ move.l (a2,d0.w*4),d0
+ move.w d0,6(a0)
+ swap d0
+ cmp.w #0x4e07,d7
+ bne.s 8f
+ mulu.w #48,d1
+ add.w d0,d1
+ lea (a4,d1.w),a5
+ move.l a5,imageptr
+ bra.s 9f
+8:
+ move.w d0,d1
+ sub.w d2,d1
+ move.w d1,-6(a0)
+ move.w d1,-2(a0)
+9:
+ move.w d0,d2
+ subq.w #8,d2
+ lea 16(a0),a0
+ addq.w #1,d4
+ add.w #0x100,d7
+ cmp.w #0xfe07,d7
+ bne \branch
+.endm
+.endif
 shore:
  move.w d3,d0
  move.w d4,d1
@@ -121,8 +174,12 @@ shore:
  asr.w #5,d0
  add.w d3,d0
 1:
+.ifdef TURBO
+ straight shore
+.else
  bsr emit
  bne shore
+.endif
  bra endlist
 logo:
  move.w d5,d6
@@ -141,8 +198,12 @@ logo:
  add.w d3,d0
  move.w d4,d1
  addq.w #3,d6
+.ifdef TURBO
+ straight 1b
+.else
  bsr emit
  bne 1b
+.endif
  bra endlist
 tunnel:
  move.w d6,d0
@@ -152,8 +213,12 @@ tunnel:
  add.w d3,d0
  move.w d4,d1
  addq.w #1,d6
+.ifdef TURBO
+ straight tunnel
+.else
  bsr emit
  bne tunnel
+.endif
  bra endlist
 twister:
  move.w d5,d6

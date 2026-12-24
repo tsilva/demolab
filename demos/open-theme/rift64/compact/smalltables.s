@@ -7,6 +7,28 @@
 colors: .incbin "compact/colors.bin"
 .balign 2
 smalltables:
+.ifdef TURBO
+ lea wideshift,a1
+ moveq #0,d0
+1:
+ move.w d0,d1
+ sub.w #16,d1
+ asr.w #6,d1
+ lsl.w #3,d1
+ move.w d1,(a1)+
+ moveq #79,d1
+ sub.w d0,d1
+ move.w d1,d2
+ and.w #48,d2
+ lsl.w #6,d2
+ and.w #15,d1
+ or.w d2,d1
+ mulu.w #17,d1
+ move.w d1,(a1)+
+ addq.w #1,d0
+ cmp.w #96,d0
+ blo 1b
+.endif
  lea shift,a1
  moveq #0,d0
 1:

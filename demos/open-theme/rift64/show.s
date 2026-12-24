@@ -149,8 +149,13 @@ gfxname: .asciz "graphics.library"
 .equ scratch,ring
 .equ lists,scratch
 .ifdef FAST
+.ifdef TURBO
+.equ trail,pcm+342784
+.equ extra,12*IMG+2048+64+140288
+.else
 .equ trail,pcm+342016
 .equ extra,12*IMG+2048+64+124928
+.endif
 .else
 .equ trail,lists+8192
 .equ extra,12*IMG+2048+64
@@ -194,8 +199,13 @@ show:
  bsr pattern
  move.l front(pc),a0
  bsr pattern
+.ifdef TURBO
+ lea trail,a0
+ move.w #5*PLANE/4-1,d0
+.else
  lea pcm+336128,a0
  move.w #(5*PLANE+5888)/4-1,d0
+.endif
 .else
  lea trail,a0
  move.w #5*PLANE/4-1,d0
@@ -204,6 +214,20 @@ show:
  clr.l (a0)+
  dbra d0,1b
  .ifndef SILENT
+.ifdef TURBO
+ | Duplicate each palette ramp for contiguous reads across a wrap.
+ lea inks,a0
+ lea pcm+336640,a1
+ moveq #23,d0
+1:
+ moveq #31,d1
+2:
+ move.l (a0)+,128(a1)
+ move.l -4(a0),(a1)+
+ dbra d1,2b
+ lea 128(a1),a1
+ dbra d0,1b
+.endif
  bsr prefill
  .endif
  move.w #32,0x9c(a6)
@@ -258,6 +282,20 @@ vb:
  move.l a0,front
  move.l a0,0x80(a6)
  move.w #0,0x88(a6)
+.ifdef TURBO
+ | Switch to 64-bit fetches only on scenes without multiplexed sprites.
+ cmp.w #3,kind
+ blo.s 1f
+ move.w #3,0x1fc(a6)
+ move.w #0x18,0x92(a6)
+ move.w #0xb8,0x94(a6)
+ bra.s 2f
+1:
+ move.w #1,0x1fc(a6)
+ move.w #0x30,0x92(a6)
+ move.w #0xc0,0x94(a6)
+2:
+.endif
  move.w #0x0211,0x100(a6)
  move.w #0x8380,0x96(a6)
  cmp.w #2,kind
@@ -293,7 +331,11 @@ vb:
  cmp.w #4,kind
  bne 2f
  move.l tailptr(pc),d0
+.ifdef TURBO
+ lea trail+5*PLANE+16*48,a1
+.else
  lea trail+5*PLANE+16*48+4,a1
+.endif
  moveq #3,d7
 1:
  move.l d0,(a0)+
@@ -423,6 +465,34 @@ schedule:
  rts
 | Bank 0 is black outside the display. Each pair of banks shares a track.
 palette:
+.ifdef TURBO
+ cmp.w #240,fade
+ bne faded
+ lea pcm+336640,a0
+ move.w kind(pc),d0
+ lsl.w #8,d0
+ lea (a0,d0.w*4),a0
+ lea phases(pc),a1
+ move.w #0x0c00,d6
+ moveq #3,d7
+1:
+ move.w (a1)+,d5
+ lea (a0,d5.w),a3
+ moveq #1,d4
+2:
+ move.w d6,0x106(a6)
+ add.w #0x2000,d6
+ lea 0x180(a6),a2
+ .rept 32
+ move.w (a3)+,(a2)+
+ .endr
+ dbra d4,2b
+ lea 256(a0),a0
+ dbra d7,1b
+ move.w #0x0c00,0x106(a6)
+ rts
+faded:
+.endif
  move.w kind(pc),d0
  lsl.w #8,d0
  add.w d0,d0
@@ -446,6 +516,7 @@ palette:
  move.w d6,0x106(a6)
  add.w #0x2000,d6
  lea 0x180(a6),a2
+.ifndef TURBO
  cmp.w #240,fade
  bne 6f
  moveq #31,d3
@@ -455,6 +526,7 @@ palette:
  and.w #126,d5
  dbra d3,4b
  bra 5f
+.endif
 6:
  moveq #31,d3
 3:
@@ -487,10 +559,24 @@ palette:
 .ifdef COMPACT
 sine: .incbin "tables.bin",0,512
 knot: .incbin "tables.bin",4224
+.ifdef TURBO
+| The nebula uses four planes. Its upper half holds math and paint tables.
+| The final image area is scratch until the flower is transposed.
+.equ transpose,fields+4*IMG+65792
+.equ paintmem,transpose+2048
+.equ latebuf,fields+5*IMG
+.equ wideshift,pcm+397952
+.equ cache,pcm+216064
+.else
 .equ transpose,scratch+6*IMG
+.endif
 vectors: .incbin "compact/detail.bin"
 rects: .incbin "compact/rects.bin"
+.ifdef TURBO
+tape: .incbin "sparse.bin"
+.else
 tape: .incbin "compact/tape.bin"
+.endif
 .ifdef FAST
 .balign 8
 .long 0

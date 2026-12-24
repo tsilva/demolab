@@ -18,11 +18,22 @@ makebraid:
 brow:
  lea base(pc),a0
  move.l a5,a1
+.ifdef TURBO
+ lea paintmem,a2
+ moveq #95,d0
+1:
+ move.l (a0)+,(a1)+
+ .rept 4
+ move.l #-128*Q,(a2)+
+ .endr
+ bsr pollgfx
+.else
  lea scratch+IMG*4,a2
  move.w #383,d0
 1:
  move.b (a0)+,(a1)+
  move.l #-128*Q,(a2)+
+.endif
  dbra d0,1b
  move.l d7,d0
  muls.l #6588397,d0
@@ -69,8 +80,14 @@ cylinder:
  add.w d4,d0
  add.w d4,d0
  move.w d0,J(a6)
+.ifdef TURBO
+ lea paintmem,a2
+bcol:
+ bsr pollgfx
+.else
  lea scratch+IMG*4,a2
 bcol:
+.endif
  move.w d5,d0
  sub.w #192,d0
  swap d0

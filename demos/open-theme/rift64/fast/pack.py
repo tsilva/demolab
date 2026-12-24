@@ -37,7 +37,7 @@ def compress(data):
     return out
 
 
-def packed(data, groups, prefix, run):
+def packed(data, groups, prefix, run, turbo=False):
     stream = compress(data[:prefix])
     for group in groups:
         for index in group + [0]:
@@ -51,6 +51,7 @@ def packed(data, groups, prefix, run):
         f"PREFIX={prefix}",
         "--defsym",
         f"REST={len(data)-prefix}",
+        *(["--defsym", "TURBO=1"] if turbo else []),
         "-o",
         "loader.o",
         "fast/loader.s",

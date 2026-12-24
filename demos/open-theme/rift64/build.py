@@ -23,6 +23,11 @@ editions.add_argument(
     help="build RIFT64-Fast with streamed music and a direct floppy loader",
 )
 editions.add_argument(
+    "--turbo",
+    action="store_true",
+    help="build RIFT64-Turbo with background scene generation",
+)
+editions.add_argument(
     "--silent", action="store_true", help="omit the music and decoder"
 )
 parser.add_argument(
@@ -30,37 +35,48 @@ parser.add_argument(
 )
 args = parser.parse_args()
 silent = args.silent
-if args.fast:
+# The editions share the compact assets and the fast floppy loader.
+fast = args.fast or args.turbo
+compact = args.compact or fast
+if fast:
     from fast.pack import install_boot, packed
 
-    args.compact = True
-name = (
-    "RIFT64-Fast"
-    if args.fast
-    else "RIFT64" if args.compact else "RIFT-Silent" if silent else "RIFT"
-)
-if args.compact:
+if args.turbo:
+    name = "RIFT64-Turbo"
+elif fast:
+    name = "RIFT64-Fast"
+elif compact:
+    name = "RIFT64"
+else:
+    name = "RIFT-Silent" if silent else "RIFT"
+
+if compact:
     for asset, expected in {
         "base": 384,
         "colors": 465,
         "detail": 3848,
-        "fix": 426 if args.fast else 423,
+        "fix": 426 if fast else 423,
         "rects": 23207,
         "tape": 26803,
         "vol": 64,
     }.items():
-        folder = "fast" if args.fast and asset == "fix" else "compact"
+        folder = "fast" if fast and asset == "fix" else "compact"
         path = Path(folder) / (asset + ".bin")
         if path.stat().st_size != expected:
             raise ValueError(f"Unexpected size of {path}")
-if not args.compact and not silent and Path("pulse.bin").stat().st_size != 201600:
+if not compact and not silent and Path("pulse.bin").stat().st_size != 201600:
     raise ValueError("Unexpected audio stream length")
+if args.turbo:
+    from turbo.repack import repack
+
+    Path("sparse.bin").write_bytes(repack(Path("compact/tape.bin").read_bytes()))
 subprocess.run([sys.executable, "tables.py"], check=True)
 run(
     "as",
     *(["--defsym", "SILENT=1"] if silent else []),
-    *(["--defsym", "COMPACT=1"] if args.compact else []),
-    *(["--defsym", "FAST=1"] if args.fast else []),
+    *(["--defsym", "COMPACT=1"] if compact else []),
+    *(["--defsym", "FAST=1"] if fast else []),
+    *(["--defsym", "TURBO=1"] if args.turbo else []),
     "-m68020",
     "--register-prefix-optional",
     "-o",
@@ -107,7 +123,7 @@ while i < len(data):
 data += bytes(-len(data) % 4)
 size = len(data) // 4
 alloc = size + (symbols["extra"] + 3) // 4
-if args.compact:
+if compact:
     # A floppy boot can leave less than a megabyte in the largest free
     # block. Put the decoder workspace and audio in a separate BSS hunk.
     boundary = symbols["ring"] - base
@@ -122,13 +138,19 @@ if args.compact:
         if dest:
             data[offset : offset + 4] = longs(address - boundary)
         groups[dest].append(offset)
-    if args.fast:
+    if fast:
         # Keep the loader and its input below the expanded program.
         prefix = (symbols["vectors"] - base) & ~3
-        data, groups = packed(data, groups, prefix, run)
+        data, groups = packed(data, groups, prefix, run, args.turbo)
         size = len(data) // 4
         first += 16384 // 4
         alloc += 16384 // 4
+        if args.turbo:
+            # Align code-relative bitplanes and the independent trail buffer.
+            assert (symbols["fields"] - base) % 8 == 4
+            first += 2
+            second += 2
+            alloc += 4
     out = (
         longs(1011, 0, 2, 0, 1, first | 0x40000000, second | 0x40000000, 1001, size)
         + data
@@ -145,7 +167,7 @@ else:
 print(
     f"{name}   {len(out):,} bytes   {len(reloc)} relocations   {alloc * 4:,} bytes Chip RAM"
 )
-if args.compact and len(out) >= 64000:
+if compact and len(out) >= 64000:
     raise SystemExit("RIFT64 must fit below 64,000 bytes including the Hunk header")
 Path(name).write_bytes(out)
 if args.disk:
@@ -154,13 +176,13 @@ if args.disk:
     disk = name + ".adf"
     message = (
         "RIFT64  /  Preparing graphics and music. Allow about a minute."
-        if args.compact
+        if compact
         else "RIFT   /   AMIGA 1200   /   Loading..."
     )
     Path("startup-sequence").write_text(
         (
             'Echo "RIFT64 finished"\n'
-            if args.fast
+            if fast
             else f'Echo "{message}"\n' f'SYS:{name}\nEcho "RIFT finished"\n'
         ),
         encoding="ascii",
@@ -172,7 +194,7 @@ if args.disk:
             disk,
             "format",
             "Rift",
-            "DOS1" if args.fast else "DOS0",
+            "DOS1" if fast else "DOS0",
             "+",
             "makedir",
             "S",
@@ -190,7 +212,7 @@ if args.disk:
         ],
         check=True,
     )
-    if args.fast:
+    if fast:
         install_boot(disk, name, out, run)
     if Path(disk).stat().st_size != 901120:
         raise ValueError("Expected a double-density ADF")
