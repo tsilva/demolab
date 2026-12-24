@@ -37,8 +37,17 @@ def compress(data):
     return out
 
 
-def packed(data, groups, prefix, run, turbo=False):
-    stream = compress(data[:prefix])
+def packed(data, groups, prefix, run, turbo=False, warp=False):
+    tail = prefix
+    if warp:
+        from warp.pack import compress as compress_code, drum
+
+        # The 520-byte dictionary ends the prefix. Its 3,328 indices
+        # use a separate model, followed by the unmodified asset tail.
+        stream = compress_code(data[:prefix]) + drum(data[prefix : prefix + 3328])
+        tail += 3328
+    else:
+        stream = compress(data[:prefix])
     for group in groups:
         for index in group + [0]:
             stream.extend(pack(">H", index))
@@ -50,25 +59,40 @@ def packed(data, groups, prefix, run, turbo=False):
         "--defsym",
         f"PREFIX={prefix}",
         "--defsym",
-        f"REST={len(data)-prefix}",
+        f"REST={len(data)-tail}",
         *(["--defsym", "TURBO=1"] if turbo else []),
         "-o",
         "loader.o",
-        "fast/loader.s",
+        "warp/loader.s" if warp else "fast/loader.s",
     )
     run("objcopy", "-O", "binary", "-j", ".text", "loader.o", "loader.bin")
     stub = Path("loader.bin").read_bytes()
     assert len(stub) < 16384
     target = stub.index(pack(">II", 16384, 0))
-    code = stub + data[prefix:]
+    code = stub + data[tail:]
     assert b"RIFT2026" not in code
     return code, [[target], [target + 4]]
 
 
-def install_boot(disk, name, executable, run):
+def install_boot(disk, name, executable, run, warp=False):
     from amitools.fs.ADFSVolume import ADFSVolume
     from amitools.fs.FSString import FSString
     from amitools.fs.blkdev.BlkDevFactory import BlkDevFactory
+
+    if warp:
+        # Keep the first seek short. Start the FFS free-space scan at
+        # the boot tracks, then reopen the volume to verify the extents.
+        dev = BlkDevFactory().open(disk)
+        try:
+            volume = ADFSVolume(dev)
+            volume.open()
+            try:
+                volume.bitmap.find_start_off = 0
+                volume.write_file(executable, FSString(name))
+            finally:
+                volume.close()
+        finally:
+            dev.close()
 
     dev = BlkDevFactory().open(disk, read_only=True)
     try:
@@ -97,6 +121,7 @@ def install_boot(disk, name, executable, run):
         "--register-prefix-optional",
         "--defsym",
         f"MEMSIZE={first+second+64}",
+        *(["--defsym", "WARP=1"] if warp else []),
         "--defsym",
         f"SIZE={4*header[8]}",
         "--defsym",

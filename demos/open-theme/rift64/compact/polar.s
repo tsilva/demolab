@@ -207,6 +207,9 @@ shaft:
  bsr ln
  product #482345
 .endif
+.ifdef WARP
+.include "warp/shaft.s"
+.else
  add.l A(a6),d0
  move.l d0,T(a6)
  lsl.l #2,d0
@@ -352,6 +355,7 @@ walls:
  moveq #0,d0
 4:
  rts
+.endif
 petal:
  move.l R(a6),d0
  cmp.l #10*Q,d0
@@ -361,6 +365,12 @@ petal:
  round0
  rts
 1:
+.ifdef WARP
+ | Both pixels on this ray share the radial leaf index and remainder.
+ move.l Y(a6),d0
+ move.l AX(a6),d4
+ move.l d0,Z(a6)
+.else
 .ifdef FAST
  move.l Y(a6),d0
  sub.l #2514375,d0
@@ -377,6 +387,7 @@ petal:
  move.l d0,d4
  muls.l #322421,d0
  sub.l d0,Z(a6)
+.endif
 leaf:
  move.l Z(a6),d0
  sub.l #136315,d0
@@ -385,7 +396,11 @@ leaf:
  product d0
  move.l #Q,d5
  sub.l d0,d5
+.ifdef WARP
+ ble noleaf
+.else
  ble smaller
+.endif
  move.l Z(a6),d0
  product #2831155
  move.l A(a6),d1
@@ -410,6 +425,7 @@ smaller:
  addq.l #1,d4
  cmp.l #10,d4
  blo leaf
+noleaf:
  moveq #0,d0
  rts
 leafhit:

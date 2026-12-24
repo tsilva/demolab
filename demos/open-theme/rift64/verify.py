@@ -38,7 +38,9 @@ def check_pixels(video, start, fps=None, limit=30):
             raise ValueError(f"Cold boot took at least {limit} seconds")
 
 
-def verify(folder, silent=False, click=None, video=None, fast=False, turbo=False):
+def verify(
+    folder, silent=False, click=None, video=None, fast=False, turbo=False, warp=False
+):
     log = (folder / "log").read_text(errors="replace")
     for option in (
         "CPU=68020, FPU=0",
@@ -85,14 +87,14 @@ def verify(folder, silent=False, click=None, video=None, fast=False, turbo=False
         assert 1000 < peak < 32767 and max(map(abs, sounds[-20000:])) < 200
     print("All 2150 PAL ticks, peak PCM", peak)
     fps = None
-    if fast or turbo:
+    if fast or turbo or warp:
         fps = float(re.search(r"^AV ([0-9.]+)", log, re.M)[1])
         pcm = (data / "paula.raw").read_bytes()
         if hashlib.sha256(pcm).hexdigest() != PAULA:
             raise ValueError("Upcoming Paula samples differ from RIFT64")
         print("All 336128 music samples match RIFT64", PAULA)
     if video:
-        check_pixels(video, start, fps, 20 if turbo else 30)
+        check_pixels(video, start, fps, 10 if warp else 20 if turbo else 30)
         return
     for begin, end in (
         (0, 320),
@@ -123,6 +125,11 @@ if __name__ == "__main__":
     )
     edition = parser.add_mutually_exclusive_group()
     edition.add_argument(
+        "--warp",
+        action="store_true",
+        help="require a sub-10-second cold boot and check Paula data from FAST_PCM=1",
+    )
+    edition.add_argument(
         "--turbo",
         action="store_true",
         help="require a sub-20-second cold boot and check Paula data from FAST_PCM=1",
@@ -133,6 +140,14 @@ if __name__ == "__main__":
         help="check cold boot and Paula data from FAST_PCM=1",
     )
     args = parser.parse_args()
-    if (args.fast or args.turbo) and (args.silent or not args.video):
-        parser.error("--fast and --turbo require a music build and --video")
-    verify(args.folder, args.silent, args.click, args.video, args.fast, args.turbo)
+    if (args.fast or args.turbo or args.warp) and (args.silent or not args.video):
+        parser.error("--fast, --turbo and --warp require a music build and --video")
+    verify(
+        args.folder,
+        args.silent,
+        args.click,
+        args.video,
+        args.fast,
+        args.turbo,
+        args.warp,
+    )

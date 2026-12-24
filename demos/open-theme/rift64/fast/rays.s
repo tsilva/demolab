@@ -10,9 +10,16 @@ polar:
 .endif
  moveq #96,d7
 row:
+.ifdef WARP
+ lea fields+3*IMG+68000,a4
+.else
  lea fields+30000,a4
+.endif
  move.l #-184,d6
 pixel:
+.ifdef WARP
+ bsr pollgfx
+.endif
  tst.w d6
  bgt mirrored
  move.l d6,d0
@@ -25,7 +32,11 @@ pixel:
 1:
  lsl.l #8,d0
  lsl.l #6,d0
+.ifdef WARP
+ bsr genroot
+.else
  bsr root
+.endif
  lsl.l #3,d0
  move.l d0,R(a6)
  move.l d6,d0
@@ -139,3 +150,6 @@ outside:
  rts
 shaft:
  move.l J(a6),d0
+.ifdef WARP
+ bra shaft2
+.endif

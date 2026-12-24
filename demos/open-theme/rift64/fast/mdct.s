@@ -1,4 +1,4 @@
-| Prefill 24 transform blocks. Resume on a private stack each frame,
+| Prefill 58 blocks in Warp and 24 otherwise. Resume on a private stack each frame,
 | yielding before vertical blank. The first block only seeds overlap.
 | Each packed table entry is a signed low sample plus a shifted high
 | sample. Subtract the sign-extended low word before reading the high.
@@ -14,7 +14,7 @@
 levels: .incbin "compact/vol.bin"
 .balign 2
 .ifdef TURBO
-.equ lookup,pcm+398336
+.equ lookup,pcm+398336+TABLEPAD
 | D2 selects the low or high context nibble. Index the chosen table
 | with the low state byte. Return symbol in D1 and update state D6.
 unans:
@@ -29,7 +29,11 @@ unans:
  lsr.l #8,d6
  moveq #0,d0
  move.w d1,d0
+.ifdef WARP
+ mulu.w d0,d6
+.else
  mulu.l d0,d6
+.endif
  swap d1
  moveq #0,d0
  move.b d1,d0
@@ -255,7 +259,11 @@ skipbin:
  bsr detail
 2:
  addq.w #1,blocks
+.ifdef WARP
+ cmp.w #58,blocks
+.else
  cmp.w #24,blocks
+.endif
  bne.s 1f
  bsr pause
 1:
@@ -263,6 +271,17 @@ skipbin:
  blo block
  clr.l resume
  bra.s yield
+.ifdef WARP
+checkpoint:
+ btst #0,0xdff005
+ beq.s 1f
+ cmp.b #49,0xdff006
+ blo.s 1f
+ cmp.w #58,blocks
+ bhs.s pause
+1:
+ rts
+.else
 checkpoint:
  | Yield at scanline 297 or later, leaving time to restore the host.
  cmp.w #24,blocks
@@ -279,6 +298,7 @@ checkpoint:
  bra.s pause
 1:
  rts
+.endif
 pause:
  movem.l d0-d7/a0-a6,-(sp)
  move.l sp,resume

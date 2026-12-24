@@ -160,6 +160,30 @@ still:
 .endm
 .endif
 shore:
+.ifdef WARP
+ move.w d4,d1
+ mulu.w #48,d1
+ move.l (a2,d3.w*4),d0
+ move.w d0,6(a0)
+ swap d0
+ add.w d0,d1
+ lea (a4,d1.w),a5
+ move.l a5,imageptr
+ move.w d0,d2
+ subq.w #8,d2
+ move.w #8,d0
+ move.w 6(a0),d1
+0:
+ move.w d1,6(a0)
+ move.w d0,10(a0)
+ move.w d0,14(a0)
+ lea 16(a0),a0
+ addq.w #1,d4
+ add.w #0x100,d7
+ cmp.w #146,d4
+ blo.s 0b
+water:
+.endif
  move.w d3,d0
  move.w d4,d1
  cmp.w #146,d4
@@ -175,13 +199,36 @@ shore:
  add.w d3,d0
 1:
 .ifdef TURBO
+.ifdef WARP
+ straight water
+.else
  straight shore
+.endif
 .else
  bsr emit
  bne shore
 .endif
  bra endlist
 logo:
+.ifdef WARP
+ cmp.w #38,d5
+ blo.s slowlogo
+ lea 16*48+4(a4),a4
+ move.l a4,imageptr
+ moveq #0,d6
+ move.b d5,d6
+ add.b d6,d6
+ move.w #175,d7
+1:
+ move.w (a1,d6.w*2),d0
+ asr.w #5,d0
+ move.w 48*4+2(a2,d0.w*4),6(a0)
+ lea 16(a0),a0
+ addq.b #3,d6
+ dbra d7,1b
+ bra endlist
+slowlogo:
+.endif
  move.w d5,d6
  add.w d6,d6
 1:

@@ -1,25 +1,27 @@
 | Rotate the knot about two axes, then project its vertices. The rotating
-| five-plane queue leaves four simultaneous exposures on screen.
+| trail queue leaves four simultaneous exposures on screen.
 particles:
  moveq #0,d0
  move.w ticks(pc),d0
- divu.w #5,d0
+ divu.w #TRAILS,d0
  swap d0
  mulu.w #PLANE,d0
  lea trail,a0
  adda.l d0,a0
+.ifndef WARP
  move.l a0,0x54(a6)
  move.l #0x01000000,0x40(a6)
  clr.w 0x66(a6)
  move.w #208*64+24,0x58(a6)
-.ifdef TURBO
- add.l #PLANE*2+16*48,d0
-.else
- add.l #PLANE*2+16*48+4,d0
 .endif
- cmp.l #5*PLANE,d0
+.ifdef TURBO
+ add.l #PLANE*(TRAILS-3)+16*48,d0
+.else
+ add.l #PLANE*(TRAILS-3)+16*48+4,d0
+.endif
+ cmp.l #TRAILS*PLANE,d0
  blo 1f
- sub.l #5*PLANE,d0
+ sub.l #TRAILS*PLANE,d0
 1:
  lea trail,a1
  adda.l d0,a1
@@ -42,9 +44,11 @@ particles:
 .endif
  lea knot+300*3(pc),a3
  lea 104*48+24(a0),a0
+.ifndef WARP
 2:
  btst #6,2(a6)
  bne 2b
+.endif
 3:
  move.b (a1)+,d0
  ext.w d0
@@ -89,3 +93,23 @@ particles:
  cmpa.l a3,a1
  blo 3b
  rts
+.ifdef WARP
+waitblit:
+ btst #6,2(a6)
+ bne.s waitblit
+ rts
+erase:
+ moveq #0,d0
+ move.w ticks(pc),d0
+ addq.w #1,d0
+ divu.w #6,d0
+ swap d0
+ mulu.w #PLANE,d0
+ lea trail,a0
+ adda.l d0,a0
+ move.l a0,0x54(a6)
+ move.l #0x01000000,0x40(a6)
+ clr.w 0x66(a6)
+ move.w #208*64+24,0x58(a6)
+ rts
+.endif

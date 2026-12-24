@@ -7,7 +7,12 @@
     beq quit
     move.l a1,a5
     move.l #MEMSIZE,d0
+.ifdef WARP
+    | MEMF_CHIP only. Warp clears the opening buffer explicitly.
+    moveq #2,d1
+.else
     move.l #0x10002,d1
+.endif
     jsr -198(a6)
     tst.l d0
     beq quit

@@ -26,6 +26,9 @@
  addq.w #1,d0
  dbra d3,2b
  dbra d4,4b
+.ifdef WARP
+ lea audio_data,a0
+.endif
  move.l (a0)+,d6
  move.w #23300,d7
  lea pcm-256,a5
@@ -97,10 +100,19 @@ pending:
  addq.w #2,d1
  lea sums,a2
  move.w #2046,d5
+.ifdef WARP
+ moveq #1,d3
+.else
  moveq #3,d3
+.endif
 3:
+.ifdef WARP
+ move.l d4,a6
+ moveq #3,d4
+.else
  moveq #1,d2
  move.w d2,-(sp)
+.endif
 4:
  .rept 16
  and.w d5,d0
@@ -108,9 +120,14 @@ pending:
  add.l d2,(a2)+
  add.w d1,d0
  .endr
+.ifdef WARP
+ dbra d4,4b
+ move.l a6,d4
+.else
  subq.w #1,(sp)
  bpl 4b
  addq.l #2,sp
+.endif
  bsr checkpoint
  dbra d3,3b
  subq.w #1,d7

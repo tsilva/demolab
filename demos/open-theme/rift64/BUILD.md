@@ -4,7 +4,7 @@ A 43-second flight from a black hole through a twisting light shaft, a chrome br
 
 ## Play
 
-For the quickest cold boot, put `RIFT64-Turbo.adf` in DF0 on a PAL Amiga 1200 with AGA, a 68EC020 and 2 MiB Chip RAM. Reset with the disk inserted. The screen stays dark during preparation. The first visible frame appeared at **19.35 seconds** on the reference emulator. The complete show follows, including the original RIFT64 music. Press the left mouse button to exit. You can also launch `RIFT64-Turbo` directly from AmigaShell. The previous `RIFT64-Fast.adf` boots in 29.11 seconds under the same conditions.
+For the quickest cold boot, put `RIFT64-Warp.adf` in DF0 on a PAL Amiga 1200 with AGA, a 68EC020 and 2 MiB Chip RAM. Reset with the disk inserted. The screen stays dark during preparation. The first visible frame appeared at **9.876 seconds** on the reference emulator. The complete show follows with the original RIFT64 music. Press the left mouse button to exit. You can also launch `RIFT64-Warp` directly from AmigaShell. The previous Turbo and Fast disks booted in 19.35 and 29.11 seconds on the same setup.
 
 For the earlier release, boot `RIFT64.adf` in DF0 on a PAL Amiga 1200 with AGA, a 68EC020 and 2 MiB Chip RAM. The startup sequence launches the program. Allow about 67 seconds from reset on the reference emulator while the 68020 reconstructs the artwork and music. The original `RIFT.adf` starts in about 36 seconds and has higher fidelity audio. Use `RIFT-Silent.adf` for silent playback.
 
@@ -15,6 +15,7 @@ From AmigaShell, run `RIFT64`, `RIFT` or `RIFT-Silent` directly. Transfer the bi
 Use Python 3.11 or later and GNU Binutils targeting m68k-elf. The reference build used Binutils 2.47. Put the cross tools on PATH or set `CROSS` to an alternative prefix. Building a disk also needs `xdftool` from amitools. The commands below replace the named build products in the working directory.
 
 ```sh
+python3 build.py --warp --disk
 python3 build.py --turbo --disk
 python3 build.py --fast --disk
 python3 build.py --compact --disk
@@ -22,10 +23,12 @@ python3 build.py --disk
 python3 build.py --silent --disk
 ```
 
-Omit `--disk` for the standalone executable. Each ADF is an 880 KiB floppy. Turbo and Fast use DOS1 (FFS) and need the amitools Python module in the same interpreter as the build script. The other editions use DOS0. Filesystem timestamps can change an ADF hash. To verify the executable in a disk image, extract it with `xdftool RIFT64.adf read RIFT64` in a separate directory and compare it with the original.
+Omit `--disk` for the standalone executable. Each ADF is an 880 KiB floppy. Warp, Turbo and Fast use DOS1 (FFS) and need the amitools Python module in the same interpreter as the build script. The other editions use DOS0. Filesystem timestamps can change an ADF hash. To verify the executable in a disk image, extract it with `xdftool RIFT64.adf read RIFT64` in a separate directory and compare it with the original.
 
 | Reference file | Bytes | SHA-256 |
 | --- | ---: | --- |
+| RIFT64-Warp | 63,516 | `c90c6142690925849384853ef072f0dde26c5f8c1a6741ce88a16a74c795ed3d` |
+| RIFT64-Warp.adf | 901,120 | `03bab927f8842981ddb0e19e74c2a59b2d8a0248f184ab047249d0e1b2d48c81` |
 | RIFT64-Turbo | 63,424 | `b206e0734bfc16244833411535ac936ec6f4cc42b5b94e9c5add30f3409a07f7` |
 | RIFT64-Turbo.adf | 901,120 | `72f4ea44c75b5df10464e3e966ffc859bb18d53b06a61a21e899a35b107937f1` |
 | RIFT64-Fast | 62,852 | `7349d3d93d3bfcd8de2a0056a3a37f1b3242311c3753f55d335afddea816c6ff` |
@@ -36,6 +39,16 @@ Omit `--disk` for the standalone executable. Each ADF is an 880 KiB floppy. Turb
 | RIFT.adf | 901,120 | `4fd7f31d54d1fb6f312ac15014db00650938a736823a6847f0b60bd25f154869` |
 | RIFT-Silent | 115,084 | `5f0a5ecb3794222f1227ba7508e8b5c701921e8fa239477b2999020b58e5c586` |
 | RIFT-Silent.adf | 901,120 | `9ccfea32534bd35888c91d2be90be03753ff7d638c0c564ab5a1d58045f5f6f5` |
+
+## How Warp starts in under 10 seconds
+
+Warp uses 1,203,772 bytes of Chip RAM and leaves 484 bytes free under the 64,000-byte executable limit. The boot block reads the same standalone executable that AmigaDOS runs. Keep the ADF intact because the boot block records the file's physical sector locations.
+
+* The disk builder places the executable near the boot tracks to shorten the first seek. The loader allocates Chip RAM and the program clears the opening buffer explicitly. A shortest-path LZ parser and byte rANS compress the program and lookup tables. A separate model packs transitions between the original percussion gain indices losslessly.
+* Only the opening picture needs to be ready at tick zero. The compiled paintings in `warp/paint.bin` use the same palette indices as the compact artwork. Each record in `warp/models.bin` maps local gradients to eight residual distributions. The decoder saves its position between pictures.
+* Playback begins after a 58-block prefill. The scheduler switches between audio and graphics on independent stacks, giving music priority below a 13-tick lead. The title, tunnel, braid, nebula and flower finished at ticks 86, 529, 747, 852 and 1561 in the reference run. Their first cues are 320, 642, 962, 1282 and 1602.
+* The tunnel interpolates periodic lighting and depth tables. Both halves of the flower reuse the same radial calculation. Three additional ink corrections restore the reference pixels. The flower reads cached rays in order as the audio decoder reclaims that memory. Its final transpose uses samples that Paula has already played.
+* A sixth particle plane lets the blitter erase the next destination while the 68020 projects the current knot. Four exposures remain visible.
 
 ## How Turbo starts in under 20 seconds
 
@@ -92,6 +105,16 @@ VIDEO=show.rgb ./check /path/to/puae_libretro.dylib test-boot.adf 6050 50 2>log
 python3 verify.py --video show.rgb
 ```
 
+For Warp, use the same harness and test directory. Capture the full display and the samples queued for Paula. The check fails if the first visible frame arrives at or after 10 seconds.
+
+```sh
+cp RIFT64-Warp.adf test-boot.adf
+FAST_PCM=1 VIDEO=show.rgb ./check /path/to/puae_libretro.dylib test-boot.adf 3200 100 2>log
+python3 verify.py --warp --video show.rgb
+```
+
+On the packaged Warp disk, tick zero occurred at frame 488 and the first visible image at frame 493 (9.876 seconds at 49.920410 Hz). All 2,150 frames and 336,128 decoded mono samples matched on both the boot disk and a separate AmigaDOS launch. Normal completion and an early click at frame 1000 returned to AmigaDOS. The timing margin is about 0.12 seconds on this emulator. ROM and drive timing can change the result.
+
 For Turbo, use the same compiled harness and test directory. The verifier requires the first visible frame before 20 seconds and compares all upcoming Paula samples against RIFT64.
 
 ```sh
@@ -116,4 +139,4 @@ The harness writes a trace, sampled PPMs and stereo PCM to `test/`. Allow 2.2 GB
 
 To test another edition, substitute its disk and pass `--silent` for silent playback. To test early exit, append `3463` to the RIFT64 emulator command before the redirection, then run `python3 verify.py --click 3463`. Adjust the click frame if your core boots at a different speed.
 
-All five disks completed 2,150 consecutive display ticks. Every RIFT64 frame matched the original RIFT capture byte for byte. The recording crops the active area from PUAE, scales it four times with nearest-neighbor sampling and aligns the emulator audio to the 50 Hz timeline. PUAE approximates CPU timing. Physical hardware and Commodore Kickstart remain untested.
+All six disks completed 2,150 consecutive display ticks. Every RIFT64 frame matched the original RIFT capture byte for byte. The recording crops the active area from PUAE, scales it four times with nearest-neighbor sampling and aligns the emulator audio to the 50 Hz timeline. PUAE approximates CPU timing. Physical hardware and Commodore Kickstart remain untested.

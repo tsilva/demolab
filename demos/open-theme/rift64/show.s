@@ -59,7 +59,18 @@ start:
  move.w #0x0c00,0x106(a6)
  move.w #0,0x180(a6)
 .ifdef FAST
+ .ifdef WARP
+ lea scratch,a0
+ move.w #IMG/4-1,d0
+1:
+ clr.l (a0)+
+ dbra d0,1b
+ .endif
  bsr init
+ .ifdef WARP
+ bsr warm
+ bsr tables
+ .endif
  bsr decode_music
  lea 0xdff000,a6
  bsr smalltables
@@ -143,6 +154,16 @@ adk: .word 0
 gfxname: .asciz "graphics.library"
 .balign 4
 .equ PLANE,48*208
+| Warp can erase the next trail while projecting into the current one.
+.ifdef WARP
+.equ TRAILS,6
+.equ TABLEPAD,PLANE
+.equ ROOTSPACE,8256
+.else
+.equ TRAILS,5
+.equ TABLEPAD,0
+.equ ROOTSPACE,0
+.endif
 .equ IMG,PLANE*8
 .equ ring,fields+6*IMG
 .ifdef COMPACT
@@ -151,7 +172,7 @@ gfxname: .asciz "graphics.library"
 .ifdef FAST
 .ifdef TURBO
 .equ trail,pcm+342784
-.equ extra,12*IMG+2048+64+140288
+.equ extra,12*IMG+2048+64+140288+TABLEPAD+ROOTSPACE
 .else
 .equ trail,pcm+342016
 .equ extra,12*IMG+2048+64+124928
@@ -201,14 +222,14 @@ show:
  bsr pattern
 .ifdef TURBO
  lea trail,a0
- move.w #5*PLANE/4-1,d0
+ move.w #TRAILS*PLANE/4-1,d0
 .else
  lea pcm+336128,a0
- move.w #(5*PLANE+5888)/4-1,d0
+ move.w #(TRAILS*PLANE+5888)/4-1,d0
 .endif
 .else
  lea trail,a0
- move.w #5*PLANE/4-1,d0
+ move.w #TRAILS*PLANE/4-1,d0
 .endif
 1:
  clr.l (a0)+
@@ -263,6 +284,9 @@ main:
  bsr sparks
  cmp.w #4,kind
  bne 1f
+.ifdef WARP
+ bsr erase
+.endif
  bsr particles
 1:
  .ifndef SILENT
@@ -332,9 +356,9 @@ vb:
  bne 2f
  move.l tailptr(pc),d0
 .ifdef TURBO
- lea trail+5*PLANE+16*48,a1
+ lea trail+TRAILS*PLANE+16*48,a1
 .else
- lea trail+5*PLANE+16*48+4,a1
+ lea trail+TRAILS*PLANE+16*48+4,a1
 .endif
  moveq #3,d7
 1:
@@ -342,7 +366,7 @@ vb:
  add.l #PLANE,d0
  cmpa.l d0,a1
  bne 3f
- sub.l #5*PLANE,d0
+ sub.l #TRAILS*PLANE,d0
 3:
  dbra d7,1b
  bra 4f
@@ -367,6 +391,9 @@ vb:
  cmp.w #2150,ticks
  blo main
 finished:
+.ifdef WARP
+ bsr waitblit
+.endif
  rts
 .ascii "RIFT2026"
 shown: .word 0xffff
@@ -552,7 +579,11 @@ faded:
  dbra d7,1b
  move.w #0x0c00,0x106(a6)
  rts
+.ifdef WARP
+.include "warp/sparks.s"
+.else
 .include "sparks.s"
+.endif
 .include "raster.s"
 .include "particles.s"
 .balign 4
@@ -565,17 +596,28 @@ knot: .incbin "tables.bin",4224
 .equ transpose,fields+4*IMG+65792
 .equ paintmem,transpose+2048
 .equ latebuf,fields+5*IMG
-.equ wideshift,pcm+397952
+.equ wideshift,pcm+397952+TABLEPAD
+.equ roots,pcm+416832+TABLEPAD
 .equ cache,pcm+216064
 .else
 .equ transpose,scratch+6*IMG
 .endif
+.ifdef WARP
+| Code, image models and the audio tables share the LZ stream.
+pics: .incbin "warp/models.bin"
+.balign 4
+tape: .incbin "sparse.bin",0,1024
+vectors: .incbin "compact/detail.bin"
+imagebits: .incbin "warp/paint.bin"
+audio_data: .incbin "sparse.bin",1024
+.else
 vectors: .incbin "compact/detail.bin"
 rects: .incbin "compact/rects.bin"
 .ifdef TURBO
 tape: .incbin "sparse.bin"
 .else
 tape: .incbin "compact/tape.bin"
+.endif
 .endif
 .ifdef FAST
 .balign 8

@@ -1,5 +1,5 @@
 | Rebuild the display tables in the free tail of the work area.
-.equ shift,pcm+393216
+.equ shift,pcm+393216+TABLEPAD
 .equ sections,shift+384
 .equ perspective,sections+512
 .equ inks,perspective+512

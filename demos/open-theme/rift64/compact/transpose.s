@@ -1,4 +1,4 @@
-| Transpose eight pixels at once. Turbo defers the last three fields.
+| Transpose eight pixels at once. Turbo defers three fields and Warp defers five.
 | The sound lookup and Copper areas are scratch until playback starts.
 init:
  bsr generate
@@ -117,6 +117,7 @@ braidcopy:
  adda.l #7*PLANE,a5
  adda.l #IMG,a0
 .ifdef TURBO
+.ifndef WARP
  | Initial call handles fields 0..2. Later calls handle one field each.
  cmp.w #2,d7
  bls.s 1f
@@ -124,6 +125,7 @@ braidcopy:
  cmp.w #2,d7
  bne nextfield
 1:
+.endif
 .else
  dbra d7,nextfield
 .endif

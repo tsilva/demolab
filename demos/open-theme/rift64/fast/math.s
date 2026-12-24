@@ -92,7 +92,11 @@ ln:
 1:
  lsl.l d3,d0
 2:
+.ifdef WARP
+ ext.l d3
+.else
  muls.w #1,d3
+.endif
  muls.l #-726817,d3
  move.l d3,-(sp)
  sub.l #Q,d0
@@ -132,7 +136,28 @@ slow:
  asr.l #4,d0
  rts
 root:
- | Normalize to a 64..255 table index, then refine twice with Newton steps.
+.ifdef WARP
+ cmp.l #Q/16,d0
+ blo.s genroot
+ cmp.l #Q,d0
+ bhi.s genroot
+ move.l d0,d1
+ lsr.l #7,d1
+ and.w #-4,d1
+ lea roots,a0
+ adda.w d1,a0
+ move.l (a0)+,d1
+ move.l (a0),d2
+ sub.l d1,d2
+ and.w #511,d0
+ muls.w d2,d0
+ asr.l #8,d0
+ asr.l #1,d0
+ add.l d1,d0
+ rts
+genroot:
+.endif
+ | Normalize to a 64..255 table index, then refine once in Warp or twice otherwise.
  bfffo d0{#0:#32},d1
  moveq #25,d2
  sub.w d1,d2
@@ -158,9 +183,22 @@ root:
  neg.w d2
  lsr.l d2,d3
 2:
+.ifdef WARP
+ move.l d0,d1
+ moveq #12,d2
+ lsr.l d2,d1
+ swap d0
+ clr.w d0
+ lsl.l #4,d0
+ divu.l d3,d1:d0
+ add.l d3,d0
+ lsr.l #1,d0
+ rts
+.else
  move.l d0,d2
  moveq #1,d1
  bra.s iterate
+.endif
 newton:
  | Newton steps for sqrt(d0/Q)*Q. The input is strictly positive.
  bfffo d0{#0:#32},d1

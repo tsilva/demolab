@@ -20,7 +20,7 @@ Open the printed loopback address. Stop the server with Ctrl+C. Rebuild and relo
 5. For a port, add a file visitors can open directly on the target system or in its emulator. Record its extension, button label and SHA-256 in `download`. Boot or run the packaged file before adding it to `site/downloads/`.
 6. Run the tests and open the entry from the gallery. Verify the playable download, source archive, trajectory chart, comparison view, and the actual player when linked. Check playback at phone width, then use the Fullscreen button below the video. Browsers without native fullscreen expand the player to fill the page viewport.
 
-For RIFT64, use the [Turbo build](../demos/open-theme/rift64/BUILD.md) and its complete DOS1 ADF. The boot block loads the executable directly from its disk sectors. Rebuilding the filesystem separately would invalidate those locations. The gallery checks both DOS0 and DOS1 boot blocks.
+For RIFT64, use the [Warp build](../demos/open-theme/rift64/BUILD.md) and its complete DOS1 ADF. The boot block loads the executable directly from its disk sectors. Rebuilding the filesystem separately would invalidate those locations. The gallery checks both DOS0 and DOS1 boot blocks.
 
 For the original Game Boy, publish the uncompressed `.gb` cartridge with the label **GB ROM**. Follow the [Syzygy build instructions](../demos/open-theme/syzygy-game-boy/README.md) to reproduce the cartridge and check playback in Gambatte.
 
@@ -82,7 +82,7 @@ To feature a run, add its slug to `featuredIds` in `site/hero.js` in presentatio
 
 Times are seconds from the start of the creation turn or OpenCode build session. `duration` measures the recording. `seconds` measures the build session, including testing. Syzygy port briefs summarize the requests. Each port uses the original Apple Silicon demo as its reference. The Atari and PlayStation builds shared one session. We split it after the Atari recording command, before the first PlayStation source files. Initial setup counts toward Atari, and final packaging and checks for both count toward PlayStation. IBM PC CGA, NES and Vectrex also shared a session. The first phase ends with CGA packaging and the second ends after NES packaging. Vectrex includes final checks and packaging for the trio. Each call appears once. These times measure consecutive phases, including tools and setup, so costs are estimates for the work in each phase. The Amiga port had a flexible size target. The Mac prompts are reproduced as given.
 
-The RIFT64 download and executable metadata describe the Turbo build. Its brief includes the 20-second cold boot target. The trajectory and cost cover the two original creation turns, building RIFT and reducing it below 64,000 bytes. They exclude the pause between requests, both startup optimizations and release work. The cost estimate uses the same historical GPT-6.3 Astra rates as TIDAL.
+The RIFT64 download and executable metadata describe the Warp build. Its brief includes the 10-second cold boot target. The trajectory and cost cover the two original creation turns, building RIFT and reducing it below 64,000 bytes. They exclude the pause between requests, all three startup optimizations and release work. The cost estimate uses the same historical GPT-6.3 Astra rates as TIDAL.
 
 Each `calls` row has six fields in order.
 

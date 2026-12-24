@@ -28,6 +28,11 @@ editions.add_argument(
     help="build RIFT64-Turbo with background scene generation",
 )
 editions.add_argument(
+    "--warp",
+    action="store_true",
+    help="build RIFT64-Warp with only the opening scene prepared at boot",
+)
+editions.add_argument(
     "--silent", action="store_true", help="omit the music and decoder"
 )
 parser.add_argument(
@@ -36,12 +41,15 @@ parser.add_argument(
 args = parser.parse_args()
 silent = args.silent
 # The editions share the compact assets and the fast floppy loader.
-fast = args.fast or args.turbo
+turbo = args.turbo or args.warp
+fast = args.fast or turbo
 compact = args.compact or fast
 if fast:
     from fast.pack import install_boot, packed
 
-if args.turbo:
+if args.warp:
+    name = "RIFT64-Warp"
+elif turbo:
     name = "RIFT64-Turbo"
 elif fast:
     name = "RIFT64-Fast"
@@ -66,7 +74,11 @@ if compact:
             raise ValueError(f"Unexpected size of {path}")
 if not compact and not silent and Path("pulse.bin").stat().st_size != 201600:
     raise ValueError("Unexpected audio stream length")
-if args.turbo:
+if args.warp:
+    for asset, expected in (("warp/models.bin", 1647), ("warp/paint.bin", 24338)):
+        if Path(asset).stat().st_size != expected:
+            raise ValueError(f"Unexpected size of {asset}")
+if turbo:
     from turbo.repack import repack
 
     Path("sparse.bin").write_bytes(repack(Path("compact/tape.bin").read_bytes()))
@@ -76,7 +88,8 @@ run(
     *(["--defsym", "SILENT=1"] if silent else []),
     *(["--defsym", "COMPACT=1"] if compact else []),
     *(["--defsym", "FAST=1"] if fast else []),
-    *(["--defsym", "TURBO=1"] if args.turbo else []),
+    *(["--defsym", "TURBO=1"] if turbo else []),
+    *(["--defsym", "WARP=1"] if args.warp else []),
     "-m68020",
     "--register-prefix-optional",
     "-o",
@@ -140,12 +153,13 @@ if compact:
         groups[dest].append(offset)
     if fast:
         # Keep the loader and its input below the expanded program.
-        prefix = (symbols["vectors"] - base) & ~3
-        data, groups = packed(data, groups, prefix, run, args.turbo)
+        vectors = symbols["vectors"] - base
+        prefix = vectors + 520 if args.warp else vectors & ~3
+        data, groups = packed(data, groups, prefix, run, turbo, args.warp)
         size = len(data) // 4
         first += 16384 // 4
         alloc += 16384 // 4
-        if args.turbo:
+        if turbo:
             # Align code-relative bitplanes and the independent trail buffer.
             assert (symbols["fields"] - base) % 8 == 4
             first += 2
@@ -203,9 +217,7 @@ if args.disk:
             "startup-sequence",
             "S",
             "+",
-            "write",
-            name,
-            "+",
+            *([] if args.warp else ["write", name, "+"]),
             "boot",
             "write",
             "boot.bin",
@@ -213,6 +225,6 @@ if args.disk:
         check=True,
     )
     if fast:
-        install_boot(disk, name, out, run)
+        install_boot(disk, name, out, run, args.warp)
     if Path(disk).stat().st_size != 901120:
         raise ValueError("Expected a double-density ADF")
