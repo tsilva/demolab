@@ -48,6 +48,13 @@
     "sha256": "9b01b1fc91a077e5f0720bf79a9f6dc3f8e50c9b549e6ae5405eeb31bd8439f2",
     "size": 138762212
   },
+  "rift64": {
+    "release": "recordings-2026-12-24",
+    "asset": "rift64-faststart",
+    "resolution": "1152×704",
+    "sha256": "fa2301c9ba58c3a1696643940ee8889b3891cc1f48c78c9dbb113990aee3a51c",
+    "size": 39762168
+  },
   "singularity-deepseek": {
     "release": "recordings-2026-12-17",
     "resolution": "1920×1080",

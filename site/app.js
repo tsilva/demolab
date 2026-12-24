@@ -287,7 +287,9 @@ function boot(data) {
         d.platform === 'NES' ? '<p class="note">Tested in FCEUmm. Open the ROM in an NTSC NES emulator with CNROM support.</p>' :
         d.platform === 'Vectrex' ? '<p class="note">Tested in VecX. Load the cartridge and wait for the startup screen to finish.</p>' :
         d.platform === 'Amiga 1200' && d.download?.extension === 'adf' ?
-          '<p class="note">Boot the ADF from DF0: in a PAL Amiga 1200 emulator. The demo starts automatically. Click the left mouse button to exit.</p>' : '') +
+          '<p class="note">Boot the ADF from DF0: in a PAL Amiga 1200 emulator. The demo starts automatically. ' +
+          (d.id === 'rift64' ? 'Allow about 67 seconds from reset with 2 MiB of Chip RAM. ' : '') +
+          'Click the left mouse button to exit.</p>' : '') +
       ports(runs, d) +
       '</aside></div><section class="block"><h2 class="eyebrow">' + (d.brief ? 'Build brief · summarized' : 'Original prompt') +
       '</h2><blockquote>' + escapeText(d.prompt) + '</blockquote></section>' +

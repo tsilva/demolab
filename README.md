@@ -36,6 +36,7 @@ The tables follow the [DemoLab archive](https://demolab.tsilva.eu/#archive), wit
 | Model | Released | Demo source | Target platform | Bytes | Run data | Recording |
 | --- | --- | --- | --- | ---: | --- | --- |
 | DeepSeek 4.1 Flash 1214 | 2026-12-14 | [SINGULARITY](demos/open-theme/singularity-deepseek) | Apple Silicon | 53,176 | [JSON](data/singularity-deepseek.json) | [Watch](https://youtu.be/E7Nk7pRS4aY) |
+| GPT-6.3 Astra | 2026-12-11 | [RIFT64](demos/open-theme/rift64) | Amiga 1200 | 63,668 | [JSON](data/rift64.json) | [Watch](https://youtu.be/VXMBMJnZF6A) |
 | GPT-6.3 Astra | 2026-12-11 | [Syzygy](demos/open-theme/syzygy) | Apple Silicon | 52,688 | [JSON](data/syzygy.json) | [Watch](https://youtu.be/hmYiEN690I0) |
 | GPT-6.3 Astra | 2026-12-11 | [Syzygy (port)](demos/open-theme/syzygy-a1200) | Amiga 1200 | 62,992 | [JSON](data/syzygy-a1200.json) | [Watch](https://youtu.be/wZWWyctWltU) |
 | GPT-6.3 Astra | 2026-12-11 | [Syzygy (port)](demos/open-theme/syzygy-atari2600) | Atari 2600 | 32,768 | [JSON](data/syzygy-atari2600.json) | [Watch](https://youtu.be/2UDOwyxRK1U) |

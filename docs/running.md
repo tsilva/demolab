@@ -24,6 +24,8 @@ Open the [Game Boy ROM](../site/downloads/syzygy-game-boy.gb) in Gambatte. Start
 
 Run the [IBM PC COM file](https://demolab.tsilva.eu/downloads/syzygy-ibm-pc-cga.com) in DOS with CGA graphics. Load the [NES cartridge](https://demolab.tsilva.eu/downloads/syzygy-nes.nes) in an NTSC emulator with CNROM support or the [Vectrex cartridge](https://demolab.tsilva.eu/downloads/syzygy-vectrex.vec) in VecX.
 
+Boot the [RIFT64 ADF](https://demolab.tsilva.eu/downloads/rift64.adf) from DF0 on a PAL Amiga 1200 with 2 MiB of Chip RAM. Allow about 67 seconds from reset for the graphics and music to load. Left-click to exit. See the [RIFT64 build guide](../demos/open-theme/rift64/BUILD.md) for the other editions and pixel comparison.
+
 Boot the [Syzygy ADF](https://demolab.tsilva.eu/downloads/syzygy-a1200.adf) or [TIDAL ADF](https://demolab.tsilva.eu/downloads/tidal.adf) from DF0: in a PAL Amiga 1200 emulator. The demos start automatically. To rebuild them, follow the guides for [Syzygy](../demos/open-theme/syzygy-a1200/BUILD.md) and [TIDAL](../demos/open-theme/tidal/BUILD.md).
 
 For the other builds, use the command in each run's JSON file.

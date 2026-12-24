@@ -101,15 +101,16 @@ test('harness versions reflect each build, including the later ports', () => {
       assert.equal(d.harnessVersion,'2.5.1');
     } else {
       assert.equal(d.harness,'Codex Desktop');
-      assert.equal(d.harnessVersion,d.portOf === 'syzygy' ? '26.1212.21740' : '26.1209.22210');
+      const version = d.portOf === 'syzygy' ? '26.1212.21740' : '26.1209.22210';
+      assert.equal(d.harnessVersion,d.id === 'rift64' ? '26.1215.41732' : version);
     }
   }
 });
 
 test('gallery search respects the active comparison and release order', () => {
   const all = comparisonRows(catalog,'all');
-  assert.equal(searchRows(all,'').length,21);
-  assert.equal(searchRows(all,' codex desktop ').length,20);
+  assert.equal(searchRows(all,'').length,22);
+  assert.equal(searchRows(all,' codex desktop ').length,21);
   assert.equal(searchRows(all,'26.1212.21740')[0].id,'syzygy-a1200');
   assert.equal(searchRows(comparisonRows(catalog,'porto'),'OpenCode').length,0);
   assert.equal(searchRows(comparisonRows(catalog,'singularity'),'OpenCode')[0].id,'singularity-deepseek');
@@ -119,7 +120,7 @@ test('gallery search respects the active comparison and release order', () => {
 
 test('gallery sections show each run once and sort within themes', () => {
   const sections = archiveSections(catalog,'');
-  assert.deepEqual(sections.map(s => [s.id,s.rows.length]),[['open',17],['porto',4]]);
+  assert.deepEqual(sections.map(s => [s.id,s.rows.length]),[['open',18],['porto',4]]);
   assert.deepEqual(sections.flatMap(s => s.rows.map(d => d.id)).sort(),catalog.map(d => d.id).sort());
   for (const {rows} of sections) assert.ok(rows.every((d,i) => !i || d.released <= rows[i-1].released));
   assert.deepEqual(archiveSections(catalog,'Syzygy').map(s => s.id),['open']);
@@ -131,12 +132,12 @@ test('gallery sections show each run once and sort within themes', () => {
 test('target platform is independent of theme and the port links to the original', () => {
   const [section] = archiveSections(catalog,'Amiga 1200');
   assert.equal(section.id,'open');
-  assert.deepEqual(section.rows.map(d => d.id),['syzygy-a1200','tidal']);
+  assert.deepEqual(section.rows.map(d => d.id),['rift64','syzygy-a1200','tidal']);
   assert.equal(run('syzygy-a1200').portOf,'syzygy');
   assert.equal(run('syzygy-a1200').group,run('syzygy').group);
   assert.equal(searchRows(catalog,'Apple silicon').length,12);
-  assert.deepEqual(comparisonRows(catalog,'open','platform',true).slice(0,2),section.rows);
-  assert.deepEqual(comparisonRows(catalog,'open','platform',false).slice(-2),section.rows);
+  assert.deepEqual(comparisonRows(catalog,'open','platform',true).slice(0,section.rows.length),section.rows);
+  assert.deepEqual(comparisonRows(catalog,'open','platform',false).slice(-section.rows.length),section.rows);
 });
 
 test('archive platform icons preserve the visible labels and fall back to escaped text', () => {

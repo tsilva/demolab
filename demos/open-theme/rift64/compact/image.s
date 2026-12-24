@@ -1,0 +1,185 @@
+| Decode the three cropped paintings. The predictor works on compact color
+| indices. A per-field remap restores the actual AGA indices before transpose.
+paintings:
+ lea rects,a0
+ lea desc(pc),a1
+ moveq #2,d0
+1:
+ move.l (a0)+,(a1)+
+ move.w (a0)+,(a1)+
+ moveq #0,d1
+ move.w (a0)+,d1
+ move.l a0,(a1)+
+ adda.w d1,a0
+ dbra d0,1b
+ move.l (a0)+,d6
+ moveq #-1,d7
+ lea desc(pc),a4
+ lea scratch,a5
+ bsr paint
+ lea scratch+IMG,a5
+ bsr paint
+ lea scratch+IMG*4,a5
+ bra paint
+desc: .space 30
+paint:
+ lea fields,a1
+ move.w #629,d0
+1:
+ move.l #0x08000800,(a1)+
+ dbra d0,1b
+ lea fields,a1
+ lea 8192(a1),a2
+ moveq #0,d0
+ move.w #19999,d1
+1:
+ move.l d0,(a2)+
+ dbra d1,1b
+ lea 8192+384(a1),a2
+ adda.w (a4),a5
+ move.w 4(a4),d5
+ move.l 6(a4),a3
+yline:
+ move.w 2(a4),d4
+xline:
+ | Context = 25 * q(left - diagonal) + 5 * q(up - diagonal)
+ |           + q(upper right - up), where q clips to [-2, 2].
+ moveq #0,d0
+ move.b -1(a2),d0
+ moveq #0,d1
+ move.b -384(a2),d1
+ moveq #0,d2
+ move.b -385(a2),d2
+ sub.w d2,d0
+ sub.w d2,d1
+ moveq #0,d3
+ move.b -383(a2),d3
+ sub.w d1,d3
+ sub.w d2,d3
+ .macro limit reg
+ cmp.w #2,\reg
+ ble.s 1f
+ moveq #2,\reg
+1:
+ cmp.w #-2,\reg
+ bge.s 2f
+ moveq #-2,\reg
+2:
+ .endm
+ limit d0
+ limit d1
+ limit d3
+ muls.w #25,d0
+ muls.w #5,d1
+ add.w d1,d0
+ add.w d3,d0
+ move.w d0,-(sp)
+ bpl.s 1f
+ neg.w d0
+1:
+ muls.w #40,d0
+ adda.w d0,a1
+ bsr value
+ move.w (sp)+,d1
+ bpl.s 1f
+ neg.w d0
+1:
+ moveq #0,d1
+ move.b -1(a2),d1
+ moveq #0,d2
+ move.b -384(a2),d2
+ cmp.w d1,d2
+ bhs.s 2f
+ exg d1,d2
+2:
+ moveq #0,d3
+ move.b -385(a2),d3
+ cmp.w d2,d3
+ bhs.s 3f
+ cmp.w d1,d3
+ bls.s 4f
+ add.w d2,d1
+ sub.w d3,d1
+ bra.s 3f
+4:
+ move.w d2,d1
+3:
+ add.b d0,d1
+ move.b d1,(a2)+
+ move.b (a3,d1.w),(a5)+
+ subq.w #1,d4
+ bne xline
+ move.w #384,d0
+ sub.w 2(a4),d0
+ adda.w d0,a5
+ adda.w d0,a2
+ subq.w #1,d5
+ bne yline
+ lea 10(a4),a4
+ rts
+| Signed magnitude. Zero gets a single decision. Otherwise a unary length
+| and a binary suffix follow the sign. Carry returns the decoded decision.
+value:
+ moveq #0,d0
+ bsr bit
+ bcc.s zero
+ moveq #2,d0
+ bsr bit
+ scs -(sp)
+ moveq #2,d0
+1:
+ addq.w #2,d0
+ bsr bit
+ bcs 1b
+ moveq #1,d3
+ add.w #16,d0
+ bra.s 2f
+1:
+ bsr bit
+ addx.w d3,d3
+2:
+ subq.w #2,d0
+ cmp.w #20,d0
+ bhs 1b
+ move.w d3,d0
+ tst.b (sp)+
+ beq.s zero
+ neg.w d0
+zero:
+ lea fields,a1
+ rts
+bit:
+ moveq #12,d1
+ move.l d7,d2
+ lsr.l d1,d2
+ moveq #0,d1
+ move.w (a1,d0.w),d1
+ mulu.l d1,d2
+ cmp.l d2,d6
+ bhs.s one
+ move.l d2,d7
+ neg.w d1
+ add.w #4096,d1
+ lsr.w #5,d1
+ add.w d1,(a1,d0.w)
+ cmp.l #0x1000000,d7
+ bhs.s 1f
+ lsl.l #8,d7
+ lsl.l #8,d6
+ move.b (a0)+,d6
+1:
+ andi.b #0xee,ccr
+ rts
+one:
+ sub.l d2,d6
+ sub.l d2,d7
+ lsr.w #5,d1
+ sub.w d1,(a1,d0.w)
+ cmp.l #0x1000000,d7
+ bhs.s 1f
+ lsl.l #8,d7
+ lsl.l #8,d6
+ move.b (a0)+,d6
+1:
+ ori.b #17,ccr
+ rts

@@ -80,6 +80,8 @@ To feature a run, add its slug to `featuredIds` in `site/hero.js` in presentatio
 
 Times are seconds from the start of the creation turn or OpenCode build session. `duration` measures the recording. `seconds` measures the build session, including testing. Syzygy port briefs summarize the requests. Each port uses the original Apple Silicon demo as its reference. The Atari and PlayStation builds shared one session. We split it after the Atari recording command, before the first PlayStation source files. Initial setup counts toward Atari, and final packaging and checks for both count toward PlayStation. IBM PC CGA, NES and Vectrex also shared a session. The first phase ends with CGA packaging and the second ends after NES packaging. Vectrex includes final checks and packaging for the trio. Each call appears once. These times measure consecutive phases, including tools and setup, so costs are estimates for the work in each phase. The Amiga port had a flexible size target. The Mac prompts are reproduced as given.
 
+RIFT64 combines two creation turns. The first built RIFT and the second reduced the executable below 64,000 bytes. The timeline excludes the pause between requests and the release work. The brief summarizes both requests. The cost estimate uses the same historical GPT-6.3 Astra rates as TIDAL.
+
 Each `calls` row has six fields in order.
 
 | Field | Meaning |
