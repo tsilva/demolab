@@ -101,7 +101,9 @@ def validate(d):
                 else:
                     binary = archive.read(d['binary'])
         elif ext == 'adf':
-            assert len(file) == 901120 and file.startswith(b'DOS\0')
+            # Original and Fast File System disks use the same end-around carry checksum.
+            assert len(file) == 901120 and file[:4] in (b'DOS\0', b'DOS\1')
+            assert sum(unpack_from('>256I', file)) % 0xffffffff == 0, f'Invalid boot block in {path.name}'
         elif ext == 'chd':
             assert file.startswith(b'MComprHD')
         elif ext not in {'tap', 'z80'}:

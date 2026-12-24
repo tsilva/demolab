@@ -37,6 +37,9 @@ atanpoly: .long 55508,-234643,333173,-33735,-345165,-154,1048567,0
 logpoly: .long 10611,-55182,137119,-233663,342857,-523456,1048531,1
 sinpoly: .long 44,-3323,139805,-2796201,16777216
 exppoly: .long 4886040,-24414881,57352141,-85116419,86661648,-57338810,18873689
+.ifdef FAST
+.include "fast/math.s"
+.else
 ln:
  bfffo d0{#0:#32},d3
  sub.w #11,d3
@@ -112,6 +115,7 @@ root:
  .endr
  move.l d3,d0
  rts
+.endif
 | a6 holds per-ray temporaries. Two point-symmetric fields share polar math.
 .equ R,0
 .equ A,4
@@ -128,6 +132,9 @@ root:
 .equ Y,48
 | Output both fields offset by one IMG. Only rows 8 through 104 and
 | columns 8 through 376 can reach the viewport after point reflection.
+.ifdef FAST
+.include "fast/rays.s"
+.else
 polar:
  lea -56(sp),sp
  move.l sp,a6
@@ -199,6 +206,7 @@ shaft:
  add.l #6*Q,d0
  bsr ln
  product #482345
+.endif
  add.l A(a6),d0
  move.l d0,T(a6)
  lsl.l #2,d0
@@ -353,8 +361,13 @@ petal:
  round0
  rts
 1:
+.ifdef FAST
+ move.l Y(a6),d0
+ sub.l #2514375,d0
+.else
  bsr ln
  sub.l #2514375,d0
+.endif
  move.l d0,Z(a6)
  sub.l #308000,d0
  bpl.s 2f

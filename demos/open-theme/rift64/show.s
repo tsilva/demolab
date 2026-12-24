@@ -12,11 +12,13 @@ start:
  bsr palcheck
  tst.w d0
  beq fail
+.ifndef FAST
  bsr init
 .ifdef COMPACT
  bsr decode_music
  bsr detail
  bsr smalltables
+.endif
 .endif
  move.l 4.w,a6
  lea gfxname(pc),a1
@@ -48,9 +50,21 @@ start:
  move.w d0,adk
  bsr off
  move.w #0x0200,0x100(a6)
+.ifdef FAST
+ | AGA 32-bit fetches leave memory cycles for the audio decoder.
+ move.w #1,0x1fc(a6)
+.else
  move.w #0,0x1fc(a6)
+.endif
  move.w #0x0c00,0x106(a6)
  move.w #0,0x180(a6)
+.ifdef FAST
+ bsr init
+ bsr decode_music
+ lea 0xdff000,a6
+ bsr smalltables
+ lea 0xdff000,a6
+.endif
  bsr show
  bsr safe
  .ifndef SILENT
@@ -58,6 +72,9 @@ start:
  clr.w 0xb8(a6)
  .endif
  bsr off
+.ifdef FAST
+ clr.w 0x1fc(a6)
+.endif
  move.w #0x0011,0x10c(a6)
  move.w #0x2100,0x1e4(a6)
  move.w #0,0x180(a6)
@@ -131,11 +148,20 @@ gfxname: .asciz "graphics.library"
 .ifdef COMPACT
 .equ scratch,ring
 .equ lists,scratch
+.ifdef FAST
+.equ trail,pcm+342016
+.equ extra,12*IMG+2048+64+124928
+.else
 .equ trail,lists+8192
 .equ extra,12*IMG+2048+64
+.endif
 .include "compact/compact.s"
 .include "compact/transpose.s"
+.ifdef FAST
+.include "fast/mdct.s"
+.else
 .include "compact/mdct.s"
+.endif
 .include "compact/smalltables.s"
 .include "compact/detail.s"
 .else
@@ -152,7 +178,11 @@ show:
  move.w #0xfeb1,0x90(a6)
  move.w #0x2000,0x1e4(a6)
  move.w #0x30,0x92(a6)
+.ifdef FAST
+ move.w #0xc0,0x94(a6)
+.else
  move.w #0xc8,0x94(a6)
+.endif
  move.w #0x200,0x104(a6)
  move.w #0x11,0x10c(a6)
  move.w #0x8240,0x96(a6)
@@ -160,8 +190,16 @@ show:
  move.l a0,front
  lea 4096(a0),a0
  move.l a0,back
+.ifdef FAST
+ bsr pattern
+ move.l front(pc),a0
+ bsr pattern
+ lea pcm+336128,a0
+ move.w #(5*PLANE+5888)/4-1,d0
+.else
  lea trail,a0
  move.w #5*PLANE/4-1,d0
+.endif
 1:
  clr.l (a0)+
  dbra d0,1b
@@ -169,8 +207,34 @@ show:
  bsr prefill
  .endif
  move.w #32,0x9c(a6)
+.ifdef FAST
+ | Reuse the invariant words in both Copper lists. The particle scene
+ | overwrites their headers, so restore each once when it ends.
+ bra.s main
+pattern:
+ move.l #0x4e07fffe,d0
+1:
+ move.l d0,(a0)+
+ move.l #0x01020000,(a0)+
+ move.l #0x01080008,(a0)+
+ move.l #0x010a0008,(a0)+
+ add.l #0x1000000,d0
+ cmp.l #0xfe07fffe,d0
+ blo 1b
+ rts
+.endif
 main:
  bsr schedule
+.ifdef FAST
+ cmp.w #1602,ticks
+ beq.s 6f
+ cmp.w #1603,ticks
+ bne.s 7f
+6:
+ move.l back(pc),a0
+ bsr pattern
+7:
+.endif
  bsr raster
  bsr sparks
  cmp.w #4,kind
@@ -180,6 +244,10 @@ main:
  .ifndef SILENT
  bsr audio
  .endif
+.ifdef FAST
+ bsr refill
+ lea 0xdff000,a6
+.endif
 vb:
  btst #5,0x1f(a6)
  beq vb
@@ -423,7 +491,12 @@ knot: .incbin "tables.bin",4224
 vectors: .incbin "compact/detail.bin"
 rects: .incbin "compact/rects.bin"
 tape: .incbin "compact/tape.bin"
+.ifdef FAST
+.balign 8
+.long 0
+.else
 .balign 4
+.endif
 .else
 sine: .incbin "tables.bin",0,768
 .ifndef SILENT

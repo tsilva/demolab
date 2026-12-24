@@ -77,12 +77,17 @@ emit:
  move.w d2,-2(a0)
 2:
  move.w d1,d2
+.ifdef FAST
+ move.w 2(a2,d0.w*4),6(a0)
+ lea 16(a0),a0
+.else
  move.w d7,(a0)+
  move.w #0xfffe,(a0)+
  move.w #0x102,(a0)+
  move.w 2(a2,d0.w*4),(a0)+
  move.l #0x01080008,(a0)+
  move.l #0x010a0008,(a0)+
+.endif
  addq.w #1,d4
  add.w #0x100,d7
  cmp.w #0xfe07,d7
@@ -93,7 +98,11 @@ endlist:
 still:
  lea 16*48+4(a4),a4
  move.l a4,imageptr
+.ifdef FAST
+ move.l #0x010244ff,(a0)+
+.else
  move.l #0x010200ff,(a0)+
+.endif
  move.l #0x01080008,(a0)+
  move.l #0x010a0008,(a0)+
  bra endlist

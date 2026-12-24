@@ -11,6 +11,18 @@ smalltables:
  moveq #0,d0
 1:
  move.w d0,d1
+.ifdef FAST
+ asr.w #5,d1
+ lsl.w #2,d1
+ move.w d1,(a1)+
+ moveq #47,d1
+ sub.w d0,d1
+ move.w d1,d2
+ and.w #16,d2
+ lsl.w #6,d2
+ and.w #15,d1
+ or.w d2,d1
+.else
  lsr.w #4,d1
  subq.w #1,d1
  add.w d1,d1
@@ -18,6 +30,7 @@ smalltables:
  move.w d0,d1
  not.w d1
  and.w #15,d1
+.endif
  mulu.w #17,d1
  move.w d1,(a1)+
  addq.w #1,d0
@@ -33,6 +46,9 @@ smalltables:
  subq.b #1,d0
  bcc 1b
  moveq #112,d0
+.ifdef FAST
+ moveq #0,d2
+.endif
 1:
  move.l #48640,d1
  move.w d0,d2

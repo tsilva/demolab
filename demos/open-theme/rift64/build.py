@@ -18,6 +18,11 @@ editions.add_argument(
     "--compact", action="store_true", help="build RIFT64 with the compressed soundtrack"
 )
 editions.add_argument(
+    "--fast",
+    action="store_true",
+    help="build RIFT64-Fast with streamed music and a direct floppy loader",
+)
+editions.add_argument(
     "--silent", action="store_true", help="omit the music and decoder"
 )
 parser.add_argument(
@@ -25,19 +30,29 @@ parser.add_argument(
 )
 args = parser.parse_args()
 silent = args.silent
-name = "RIFT64" if args.compact else "RIFT-Silent" if silent else "RIFT"
+if args.fast:
+    from fast.pack import install_boot, packed
+
+    args.compact = True
+name = (
+    "RIFT64-Fast"
+    if args.fast
+    else "RIFT64" if args.compact else "RIFT-Silent" if silent else "RIFT"
+)
 if args.compact:
     for asset, expected in {
         "base": 384,
         "colors": 465,
         "detail": 3848,
-        "fix": 423,
+        "fix": 426 if args.fast else 423,
         "rects": 23207,
         "tape": 26803,
         "vol": 64,
     }.items():
-        if (Path("compact") / (asset + ".bin")).stat().st_size != expected:
-            raise ValueError(f"Unexpected size of compact/{asset}.bin")
+        folder = "fast" if args.fast and asset == "fix" else "compact"
+        path = Path(folder) / (asset + ".bin")
+        if path.stat().st_size != expected:
+            raise ValueError(f"Unexpected size of {path}")
 if not args.compact and not silent and Path("pulse.bin").stat().st_size != 201600:
     raise ValueError("Unexpected audio stream length")
 subprocess.run([sys.executable, "tables.py"], check=True)
@@ -45,6 +60,7 @@ run(
     "as",
     *(["--defsym", "SILENT=1"] if silent else []),
     *(["--defsym", "COMPACT=1"] if args.compact else []),
+    *(["--defsym", "FAST=1"] if args.fast else []),
     "-m68020",
     "--register-prefix-optional",
     "-o",
@@ -106,6 +122,13 @@ if args.compact:
         if dest:
             data[offset : offset + 4] = longs(address - boundary)
         groups[dest].append(offset)
+    if args.fast:
+        # Keep the loader and its input below the expanded program.
+        prefix = (symbols["vectors"] - base) & ~3
+        data, groups = packed(data, groups, prefix, run)
+        size = len(data) // 4
+        first += 16384 // 4
+        alloc += 16384 // 4
     out = (
         longs(1011, 0, 2, 0, 1, first | 0x40000000, second | 0x40000000, 1001, size)
         + data
@@ -135,7 +158,11 @@ if args.disk:
         else "RIFT   /   AMIGA 1200   /   Loading..."
     )
     Path("startup-sequence").write_text(
-        f'Echo "{message}"\n' f'SYS:{name}\nEcho "RIFT finished"\n',
+        (
+            'Echo "RIFT64 finished"\n'
+            if args.fast
+            else f'Echo "{message}"\n' f'SYS:{name}\nEcho "RIFT finished"\n'
+        ),
         encoding="ascii",
     )
     subprocess.run(
@@ -145,7 +172,7 @@ if args.disk:
             disk,
             "format",
             "Rift",
-            "DOS0",
+            "DOS1" if args.fast else "DOS0",
             "+",
             "makedir",
             "S",
@@ -163,5 +190,7 @@ if args.disk:
         ],
         check=True,
     )
+    if args.fast:
+        install_boot(disk, name, out, run)
     if Path(disk).stat().st_size != 901120:
         raise ValueError("Expected a double-density ADF")

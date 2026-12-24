@@ -9,16 +9,16 @@
   "harness": "Codex Desktop",
   "harnessVersion": "26.1215.41732",
   "effort": "high",
-  "prompt": "Create a spectacular Amiga 1200 demo that fits on one floppy. Then shrink the executable below 64 KB, including the music, while preserving every visual.",
+  "prompt": "Create a spectacular Amiga 1200 demo that fits on one floppy. Then shrink the executable below 64 KB, including the music, while preserving every visual. Cut cold boot time to under 30 seconds without changing the visuals or music.",
   "brief": true,
-  "bytes": 63668,
-  "sha256": "d76755d1e8e86845f2bbd27e72f6a218425951d35b913d2cbe2772102bb1d80c",
-  "command": "python3 build.py --compact --disk",
-  "binary": "RIFT64",
+  "bytes": 62852,
+  "sha256": "7349d3d93d3bfcd8de2a0056a3a37f1b3242311c3753f55d335afddea816c6ff",
+  "command": "python3 build.py --fast --disk",
+  "binary": "RIFT64-Fast",
   "download": {
     "format": "ADF",
     "extension": "adf",
-    "sha256": "dcd95d48f25f6a8ceeea5f14edb8af60e0c561137518909c00e4d0a233406173"
+    "sha256": "34b539239c7e3b6c876a7832ca96f06aeb9ce5f0abc9ff8e276a8abfd0927a18"
   },
   "duration": 43.0,
   "resolution": "1152×704",

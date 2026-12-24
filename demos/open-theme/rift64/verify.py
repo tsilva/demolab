@@ -6,27 +6,39 @@ import hashlib
 from pathlib import Path
 import re
 
-
 # SHA-256 of concatenated, uncropped RGB24 frames from the original RIFT floppy.
 REFERENCE = "07e402929cfda922ffece70b354d7b2bc05a0a7b8e4fdfedc7784d6be8e2bd37"
 
 
-def check_pixels(video, start):
+# 1,313 decoded blocks of 256 signed mono samples in the released RIFT64.
+PAULA = "f71c532dca38d1deb6dde3871229734056d8aca6fd9264f8b27745721686e450"
+
+
+def check_pixels(video, start, fps=None):
     stride = 360 * 287 * 3
     digest = hashlib.sha256()
+    first_visible = None
     with video.open("rb") as f:
         f.seek(start * stride)
         for tick in range(2150):
             frame = f.read(stride)
             if len(frame) != stride:
                 raise ValueError(f"Truncated RGB24 frame at tick {tick}")
+            if first_visible is None and any(frame):
+                first_visible = start + tick
             digest.update(frame)
     if digest.hexdigest() != REFERENCE:
         raise ValueError(f"Video differs from RIFT. Got {digest.hexdigest()}")
     print("All 2150 frames match RIFT", REFERENCE)
+    if fps is not None:
+        print(
+            f"Tick zero at {start / fps:.3f}s, first visible frame at {first_visible / fps:.3f}s"
+        )
+        if first_visible / fps >= 30:
+            raise ValueError("Cold boot took at least 30 seconds")
 
 
-def verify(folder, silent=False, click=None, video=None):
+def verify(folder, silent=False, click=None, video=None, fast=False):
     log = (folder / "log").read_text(errors="replace")
     for option in (
         "CPU=68020, FPU=0",
@@ -72,8 +84,15 @@ def verify(folder, silent=False, click=None, video=None):
     else:
         assert 1000 < peak < 32767 and max(map(abs, sounds[-20000:])) < 200
     print("All 2150 PAL ticks, peak PCM", peak)
+    fps = None
+    if fast:
+        fps = float(re.search(r"^AV ([0-9.]+)", log, re.M)[1])
+        pcm = (data / "paula.raw").read_bytes()
+        if hashlib.sha256(pcm).hexdigest() != PAULA:
+            raise ValueError("Upcoming Paula samples differ from RIFT64")
+        print("All 336128 music samples match RIFT64", PAULA)
     if video:
-        check_pixels(video, start)
+        check_pixels(video, start, fps)
         return
     for begin, end in (
         (0, 320),
@@ -99,6 +118,15 @@ if __name__ == "__main__":
     parser.add_argument("--silent", action="store_true")
     check = parser.add_mutually_exclusive_group()
     check.add_argument("--click", type=int)
-    check.add_argument("--video", type=Path, help="check the full 360x287 RGB24 capture")
+    check.add_argument(
+        "--video", type=Path, help="check the full 360x287 RGB24 capture"
+    )
+    parser.add_argument(
+        "--fast",
+        action="store_true",
+        help="check cold boot and Paula data from FAST_PCM=1",
+    )
     args = parser.parse_args()
-    verify(args.folder, args.silent, args.click, args.video)
+    if args.fast and (args.silent or not args.video):
+        parser.error("--fast requires a music build and --video")
+    verify(args.folder, args.silent, args.click, args.video, args.fast)

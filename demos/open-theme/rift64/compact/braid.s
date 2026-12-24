@@ -111,9 +111,13 @@ bcol:
  clr.w d0
  lsl.l #4,d0
  divu.l d2,d1:d0
+.ifdef FAST
+ bsr atan
+.else
  lea atanpoly(pc),a0
  moveq #6,d3
  bsr poly
+.endif
  move.l d0,d2
  move.l U(a6),d0
  abs0

@@ -1,10 +1,21 @@
 | 8 ms high-band residuals quantized against short waveform vectors
 | taken from the same recording. Index, offset, sign and scale per block.
 detail:
+.ifdef FAST
+ move.l a0,-(sp)
+ lea -256(a5),a0
+ lea vectors,a1
+ lea 520(a1),a2
+ move.w blocks(pc),d2
+ sub.w #393,d2
+ lea (a2,d2.w*4),a2
+ move.w #3,-(sp)
+.else
  lea pcm+100352,a0
  lea vectors,a1
  lea 520(a1),a2
  move.w #3327,d7
+.endif
 1:
  moveq #0,d0
  move.b (a2)+,d0
@@ -33,5 +44,13 @@ detail:
  asr.w #4,d3
  add.b d3,(a0)+
  dbra d2,3b
+.ifdef FAST
+ bsr checkpoint
+ subq.w #1,(sp)
+ bpl 1b
+ addq.l #2,sp
+ move.l (sp)+,a0
+.else
  dbra d7,1b
+.endif
  rts

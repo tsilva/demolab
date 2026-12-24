@@ -1,9 +1,16 @@
 .include "compact/polar.s"
 .include "compact/braid.s"
+.ifdef FAST
+.include "fast/image.s"
+.else
 .include "compact/image.s"
+.endif
 | The fixed-point approximations disagree with the original NumPy artwork
-| at 139 samples. Apply (offset, ink) pairs before mirroring and recoloring.
+| at a few samples. Apply (offset, ink) pairs before mirroring and recoloring.
 generate:
+.ifdef FAST
+ bsr warm
+.endif
  lea scratch+2*IMG+8*384+8,a5
  bsr polar
  | The flower was adjacent to the tunnel for the shared polar pass.
@@ -31,5 +38,9 @@ correct:
  bra.s correct
 1:
  rts
+.ifdef FAST
+fixes: .incbin "fast/fix.bin"
+.else
 fixes: .incbin "compact/fix.bin"
+.endif
 .balign 2

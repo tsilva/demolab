@@ -4,30 +4,43 @@ A 43-second flight from a black hole through a twisting light shaft, a chrome br
 
 ## Play
 
-Boot `RIFT64.adf` in DF0 on a PAL Amiga 1200 with AGA, a 68EC020 and 2 MiB Chip RAM. The startup sequence launches the program. Allow about 67 seconds from reset on the reference emulator while the 68020 reconstructs the artwork and music. The original `RIFT.adf` starts in about 36 seconds and has higher fidelity audio. Use `RIFT-Silent.adf` for silent playback.
+For the quickest cold boot, put `RIFT64-Fast.adf` in DF0 on a PAL Amiga 1200 with AGA, a 68EC020 and 2 MiB Chip RAM. Reset with the disk inserted. The screen stays dark during preparation. The first visible frame appeared at **29.11 seconds** on the reference emulator. The complete show follows, including the original RIFT64 music. Press the left mouse button to exit. You can also launch `RIFT64-Fast` directly from AmigaShell.
 
-From AmigaShell, run `RIFT64`, `RIFT` or `RIFT-Silent` directly. Transfer the binary intact and use `Protect RIFT64 +e` if execute permission is missing. Save your work first. During playback the demo takes over the display and suspends normal multitasking. Both music editions also use Paula. Press the left mouse button to leave early or let the final scene fade out. Expect high contrast, rapid motion and quick cuts.
+For the earlier release, boot `RIFT64.adf` in DF0 on a PAL Amiga 1200 with AGA, a 68EC020 and 2 MiB Chip RAM. The startup sequence launches the program. Allow about 67 seconds from reset on the reference emulator while the 68020 reconstructs the artwork and music. The original `RIFT.adf` starts in about 36 seconds and has higher fidelity audio. Use `RIFT-Silent.adf` for silent playback.
+
+From AmigaShell, run `RIFT64`, `RIFT` or `RIFT-Silent` directly. Transfer the binary intact and use `Protect RIFT64 +e` if execute permission is missing. Save your work first. During playback the demo takes over the display and suspends normal multitasking. All music editions also use Paula. Press the left mouse button to leave early or let the final scene fade out. Expect high contrast, rapid motion and quick cuts.
 
 ## Build from a working copy
 
 Use Python 3.11 or later and GNU Binutils targeting m68k-elf. The reference build used Binutils 2.47. Put the cross tools on PATH or set `CROSS` to an alternative prefix. Building a disk also needs `xdftool` from amitools. The commands below replace the named build products in the working directory.
 
 ```sh
+python3 build.py --fast --disk
 python3 build.py --compact --disk
 python3 build.py --disk
 python3 build.py --silent --disk
 ```
 
-Omit `--disk` for the standalone executable. Each ADF is an 880 KiB DOS0 floppy. Filesystem timestamps can change its hash. To verify the executable in a disk image, extract it with `xdftool RIFT64.adf read RIFT64` in a separate directory and compare it with the original.
+Omit `--disk` for the standalone executable. Each ADF is an 880 KiB floppy. The fast edition uses DOS1 (FFS) and needs the amitools Python module in the same interpreter as the build script. The other editions use DOS0. Filesystem timestamps can change its hash. To verify the executable in a disk image, extract it with `xdftool RIFT64.adf read RIFT64` in a separate directory and compare it with the original.
 
 | Reference file | Bytes | SHA-256 |
 | --- | ---: | --- |
+| RIFT64-Fast | 62,852 | `7349d3d93d3bfcd8de2a0056a3a37f1b3242311c3753f55d335afddea816c6ff` |
+| RIFT64-Fast.adf | 901,120 | `34b539239c7e3b6c876a7832ca96f06aeb9ce5f0abc9ff8e276a8abfd0927a18` |
 | RIFT64 | 63,668 | `d76755d1e8e86845f2bbd27e72f6a218425951d35b913d2cbe2772102bb1d80c` |
 | RIFT64.adf | 901,120 | `dcd95d48f25f6a8ceeea5f14edb8af60e0c561137518909c00e4d0a233406173` |
 | RIFT | 319,148 | `cd3feeec2c8f2e127aca9e7deb1490d7533de4efb47ead11e3b880988a4d742a` |
 | RIFT.adf | 901,120 | `4fd7f31d54d1fb6f312ac15014db00650938a736823a6847f0b60bd25f154869` |
 | RIFT-Silent | 115,084 | `5f0a5ecb3794222f1227ba7508e8b5c701921e8fa239477b2999020b58e5c586` |
 | RIFT-Silent.adf | 901,120 | `9ccfea32534bd35888c91d2be90be03753ff7d638c0c564ab5a1d58045f5f6f5` |
+
+## Faster startup
+
+The fast build keeps the same paintings, music stream, percussion detail and animation timeline. It reserves 1,165,988 bytes of Chip RAM. Its executable includes the decoder, all assets, a small LZ unpacker and two relocation lists. The build rejects executables of 64,000 bytes or more.
+
+* The 310-byte floppy loader reads the executable's data blocks before DOS starts, checks the sum, runs the program and then starts DOS. The startup script prints the exit message. Rebuild the disk after moving or replacing files, since the loader uses the original sector locations. The executable works independently of the loader.
+* The generator caches intermediate results shared by opposite rays, interpolates fixed-point functions and skips flower columns outside the viewport. The fast correction table restores 140 rounding differences. Flat areas of the paintings take a shorter path through the same prediction model.
+* AGA fetches 32 bits at a time. Both Copper lists reuse their constant instructions. The audio decoder prepares 24 transform blocks at startup, then calculates paired samples during spare frame time. It yields before vertical blank so picture updates can keep their original cadence.
 
 ## Fitting RIFT64 below 64,000 bytes
 
@@ -67,8 +80,18 @@ VIDEO=show.rgb ./check /path/to/puae_libretro.dylib test-boot.adf 6050 50 2>log
 python3 verify.py --video show.rgb
 ```
 
+For the fast disk, use the same compiled harness and test directory. This check captures the next samples in Chip RAM on every tick and compares them with the decoded RIFT64 reference. It also checks the first visible frame against the 30-second limit using the core's reported frame rate.
+
+```sh
+cp RIFT64-Fast.adf test-boot.adf
+FAST_PCM=1 VIDEO=show.rgb ./check /path/to/puae_libretro.dylib test-boot.adf 4150 50 2>log
+python3 verify.py --fast --video show.rgb
+```
+
+The packaged fast disk reached tick zero at frame 1448 and the first visible image at frame 1453 (29.106 seconds at 49.920410 Hz). The earlier disk reached tick zero at frame 3343 and the first visible image at frame 3348 (67.067 seconds). All 2,150 uncropped frames and all 336,128 decoded mono samples matched. An early mouse click at emulator frame 1800 returned to AmigaDOS, as did normal completion.
+
 The harness writes a trace, sampled PPMs and stereo PCM to `test/`. Allow 2.2 GB for the RGB24 capture. The verifier locates tick zero, checks the timeline and audio, then hashes all 2,150 uncropped 360 by 287 frames against the original RIFT floppy. Use the same PUAE display options and core for pixel comparisons. To run a lighter motion check, omit both `VIDEO=show.rgb` and `--video show.rgb`.
 
 To test another edition, substitute its disk and pass `--silent` for silent playback. To test early exit, append `3463` to the RIFT64 emulator command before the redirection, then run `python3 verify.py --click 3463`. Adjust the click frame if your core boots at a different speed.
 
-All three disks completed 2,150 consecutive display ticks. Every RIFT64 frame matched the original RIFT capture byte for byte. The recording crops the active area from PUAE, scales it four times with nearest-neighbor sampling and aligns the emulator audio to the 50 Hz timeline. PUAE approximates CPU timing. Physical hardware and Commodore Kickstart remain untested.
+All four disks completed 2,150 consecutive display ticks. Every RIFT64 frame matched the original RIFT capture byte for byte. The recording crops the active area from PUAE, scales it four times with nearest-neighbor sampling and aligns the emulator audio to the 50 Hz timeline. PUAE approximates CPU timing. Physical hardware and Commodore Kickstart remain untested.

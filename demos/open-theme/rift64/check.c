@@ -146,6 +146,10 @@ typedef struct {
   float ratio;
   double fps, sample_rate;
 } Info;
+static unsigned be32(const unsigned char *p) {
+  return ((unsigned)p[0] << 24) | ((unsigned)p[1] << 16) | (p[2] << 8) | p[3];
+}
+
 int main(int argc, char **argv) {
   if (argc < 4)
     return 1;
@@ -187,6 +191,12 @@ int main(int argc, char **argv) {
   unsigned char *ram = call(get_memory_data, void *(*)(unsigned))(2);
   size_t n = call(get_memory_size, size_t (*)(unsigned))(2);
   fprintf(stderr, "RAM size %zu\n", n);
+  FILE *pcm = NULL;
+  if (getenv("FAST_PCM")) {
+    pcm = fopen("test/paula.raw", "wb");
+    if (!pcm)
+      return 8;
+  }
   int offset = -1;
   FILE *trace = fopen("test/trace", "w");
   for (frame = 0; frame < atoi(argv[3]); frame++) {
@@ -194,17 +204,30 @@ int main(int argc, char **argv) {
     if (offset >= 0 && memcmp(ram + offset - 8, "RIFT2026", 8))
       offset = -1;
     if (offset < 0 && frame >= 220 && frame % 5 == 0 && ram)
-      for (int j = 0; j + 20 < n; j += 2) {
+      for (int j = 0; j + 24 <= n; j += 2) {
         if (ram[j] == 82 && !memcmp(ram + j, "RIFT2026", 8)) {
           offset = j + 8;
         }
       }
     if (offset >= 0) {
       unsigned char *v = ram + offset;
+      // Each frame, inspect upcoming Chip RAM samples ahead of Paula DMA.
+      // Checking just the final buffer would miss transient underruns.
+      unsigned tick = v[0] * 256 + v[1];
+      if (pcm && tick < 2100) {
+        size_t front = be32(v + 8), back = be32(v + 12);
+        size_t base = (front < back ? front : back) + 204800;
+        if (base + 336128 > n)
+          return 9;
+        // PAL consumes just under 160 bytes per tick at period 444.
+        fwrite(ram + base + tick * 160, 1, tick == 2099 ? 288 : 160, pcm);
+      }
       fprintf(trace, "%d %d %d %ld\n", frame, v[0] * 256 + v[1],
               v[2] * 256 + v[3], ftell(audio) / 4);
     }
   }
+  if (pcm)
+    fclose(pcm);
   fclose(trace);
   call(unload_game, void (*)(void))();
   call(deinit, void (*)(void))();
